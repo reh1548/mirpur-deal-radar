@@ -14,7 +14,13 @@ import pytest
 
 from src import cli
 from src.models import DealsPayload, RawProduct, StoreId
-from src.scrapers import BaseAdapter, ShwapnoAdapter
+from src.scrapers import (
+    AgoraAdapter,
+    BaseAdapter,
+    MeenaBazarAdapter,
+    PrinceBazarAdapter,
+    ShwapnoAdapter,
+)
 
 FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "shwapno_sample.json"
 FIXED_TS = datetime(2026, 12, 19, 2, 0, tzinfo=timezone.utc)
@@ -364,3 +370,23 @@ def test_cli_requires_subcommand() -> None:
     with pytest.raises(SystemExit) as exc_info:
         cli.main([])
     assert exc_info.value.code != 0
+
+
+def test_build_live_adapters_registers_all_implemented_stores() -> None:
+    adapters = cli.build_live_adapters()
+    try:
+        assert [type(a) for a in adapters] == [
+            ShwapnoAdapter,
+            AgoraAdapter,
+            MeenaBazarAdapter,
+            PrinceBazarAdapter,
+        ]
+        assert [a.store_id for a in adapters] == [
+            "shwapno",
+            "agora",
+            "meenabazar",
+            "princebazar",
+        ]
+    finally:
+        for adapter in adapters:
+            adapter.close()

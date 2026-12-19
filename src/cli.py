@@ -27,7 +27,15 @@ from src.models import (
     load_staples_config,
     load_stores_config,
 )
-from src.scrapers import AdapterResult, BaseAdapter, ShwapnoAdapter, run_adapters
+from src.scrapers import (
+    AdapterResult,
+    AgoraAdapter,
+    BaseAdapter,
+    MeenaBazarAdapter,
+    PrinceBazarAdapter,
+    ShwapnoAdapter,
+    run_adapters,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +48,12 @@ DEFAULT_SHWAPNO_FIXTURE_PATH = (
 
 def build_live_adapters() -> list[BaseAdapter]:
     """Instantiate all implemented store adapters for a live scrape."""
-    return [ShwapnoAdapter()]
+    return [
+        ShwapnoAdapter(),
+        AgoraAdapter(),
+        MeenaBazarAdapter(),
+        PrinceBazarAdapter(),
+    ]
 
 
 def load_dry_run_results(

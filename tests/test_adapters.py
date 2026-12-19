@@ -22,8 +22,17 @@ from src.models import (
     load_stores_config,
 )
 from src.scrapers import (
+    AGORA_OFFER_URLS,
     AdapterResult,
+    AgoraAdapter,
+    AgoraScraper,
     BaseAdapter,
+    MEENABAZAR_OFFERS_URL,
+    MeenaBazarAdapter,
+    MeenaBazarScraper,
+    PRINCEBAZAR_OFFER_URLS,
+    PrinceBazarAdapter,
+    PrinceBazarScraper,
     SHWAPNO_DEALS_PAGE_URL,
     SHWAPNO_DEALS_URL,
     SHWAPNO_FALLBACK_CAMPAIGN_ID,
@@ -41,6 +50,13 @@ from src.scrapers.base import (
 FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "shwapno_sample.json"
 DEALS_PAGE_FIXTURE_PATH = (
     Path(__file__).resolve().parent / "fixtures" / "shwapno_deals_page.html"
+)
+AGORA_FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "agora_sample.html"
+MEENABAZAR_FIXTURE_PATH = (
+    Path(__file__).resolve().parent / "fixtures" / "meenabazar_sample.json"
+)
+PRINCEBAZAR_FIXTURE_PATH = (
+    Path(__file__).resolve().parent / "fixtures" / "princebazar_sample.json"
 )
 FIXED_TS = datetime(2026, 12, 19, 2, 0, tzinfo=timezone.utc)
 
@@ -97,6 +113,23 @@ def shwapno_fixture() -> dict[str, Any]:
 @pytest.fixture(scope="module")
 def shwapno_deals_page_html() -> str:
     return DEALS_PAGE_FIXTURE_PATH.read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def agora_fixture_html() -> str:
+    return AGORA_FIXTURE_PATH.read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def meenabazar_fixture() -> dict[str, Any]:
+    with MEENABAZAR_FIXTURE_PATH.open("r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+@pytest.fixture(scope="module")
+def princebazar_fixture() -> dict[str, Any]:
+    with PRINCEBAZAR_FIXTURE_PATH.open("r", encoding="utf-8") as handle:
+        return json.load(handle)
 
 
 def _single_campaign_html(campaign_id: str = SHWAPNO_FALLBACK_CAMPAIGN_ID) -> str:
@@ -926,3 +959,630 @@ def test_shwapno_fixture_integrates_with_normalizer_and_scorer(
     assert by_store["shwapno"].status == "ok"
     assert by_store["shwapno"].deal_count == len(payload.top_deals)
     assert by_store["shwapno"].staple_savings_total > 0
+
+
+# ---------------------------------------------------------------------------
+# Agora fixture parsing, edge cases, and mocked HTTP scraping
+# ---------------------------------------------------------------------------
+
+
+def test_agora_scraper_alias_matches_adapter() -> None:
+    assert AgoraScraper is AgoraAdapter
+
+
+def test_agora_parse_fixture_products(agora_fixture_html: str) -> None:
+    products = AgoraAdapter.parse_html(agora_fixture_html, scraped_at=FIXED_TS)
+    assert len(products) == 18
+    assert all(isinstance(p, RawProduct) for p in products)
+    assert all(p.store_id == "agora" for p in products)
+    assert all(p.scraped_at == FIXED_TS for p in products)
+    assert all(p.regular_price >= p.sale_price > 0 for p in products)
+
+    by_id = {p.external_id: p for p in products}
+    assert len(by_id) == 18
+
+    # Staple with explicit TK OFF discount
+    atta = by_id["10000280"]
+    assert atta.name == "Fresh atta white 2kg pkt"
+    assert atta.regular_price == 140.0
+    assert atta.sale_price == 124.0
+    assert atta.in_stock is True
+    assert atta.url == "https://agorasuperstores.com/product-details/fresh-atta?prod_id=10000280"
+    assert atta.image_url is not None and "10000280.png" in atta.image_url
+
+    # Float-noise data-price rounded cleanly
+    tayas = by_id["10012367"]
+    assert tayas.sale_price == 120.0
+    assert tayas.regular_price == 140.0
+
+    # HTML entity unescaped and decimal TK OFF preserved
+    hellmann = by_id["10016978"]
+    assert hellmann.name == "HELLMANN'S REAL MAYONNAISE 250GM JAR"
+    assert hellmann.sale_price == 382.5
+    assert hellmann.regular_price == 425.0
+
+    # Non-numeric B1G1 / B2G1 badges keep regular_price == sale_price
+    assert by_id["10015655"].regular_price == by_id["10015655"].sale_price == 420.0
+    assert by_id["10016796"].regular_price == by_id["10016796"].sale_price == 200.0
+
+    # Out-of-stock cards flagged properly
+    oos_ids = [p.external_id for p in products if not p.in_stock]
+    assert oos_ids == ["10913", "11517"]
+
+
+def test_agora_parse_edge_cases() -> None:
+    html_doc = """
+    <div id="productGrid">
+      <!-- Percent off, query prod_id fallback, title fallback, relative href -->
+      <div class="product-item">
+        <div class="veg-card">
+          <a href="/product-details/pct-item?prod_id=9001">
+            <img src="https://cdn.example/9001.png">
+            <h5 class="allProduct-title">Soybean Oil 1L</h5>
+            <p class="allProduct-subtext"></p>
+            <p class="allProduct-subtext">20% OFF</p>
+            <p class="allProduct-price" data-price="160">৳ 160</p>
+          </a>
+          <button class="allProduct-add-btn add-to-cart">Add To Cart</button>
+        </div>
+      </div>
+      <!-- Out of stock via button text without disabled attr -->
+      <div class="product-item">
+        <div class="veg-card">
+          <a href="https://agorasuperstores.com/product-details/oos?prod_id=9002"></a>
+          <h5 class="allProduct-title">Sugar 1kg</h5>
+          <button class="allProduct-add-btn add-to-cart" data-prod-id="9002" data-price="130">Out of Stock</button>
+        </div>
+      </div>
+      <!-- Malformed cards skipped cleanly -->
+      <div class="product-item"><div class="veg-card"><h5 class="allProduct-title">No ID</h5></div></div>
+      <div class="product-item"><div class="veg-card">
+        <button class="add-to-cart" data-prod-id="9003" data-price="50">Add To Cart</button>
+      </div></div>
+      <div class="product-item"><div class="veg-card">
+        <h5 class="allProduct-title">Bad Price</h5>
+        <button class="add-to-cart" data-prod-id="9004" data-price="0">Add To Cart</button>
+      </div></div>
+    </div>
+    """
+    products = AgoraAdapter.parse_html(html_doc, scraped_at=FIXED_TS)
+    assert [p.external_id for p in products] == ["9001", "9002"]
+
+    oil, sugar = products
+    assert oil.name == "Soybean Oil 1L"
+    assert oil.sale_price == 160.0
+    assert oil.regular_price == 200.0
+    assert oil.url == "https://agorasuperstores.com/product-details/pct-item?prod_id=9001"
+    assert oil.in_stock is True
+
+    assert sugar.in_stock is False
+    assert sugar.regular_price == 130.0
+    assert sugar.sale_price == 130.0
+
+
+@pytest.mark.parametrize(
+    "bad_html",
+    [
+        "",
+        "<html><body>No grid here</body></html>",
+        '<html><body><div id="other"></div></body></html>',
+    ],
+)
+def test_agora_parse_html_rejects_schema_change(bad_html: str) -> None:
+    with pytest.raises(ValueError, match="Unexpected Agora HTML payload"):
+        AgoraAdapter.parse_html(bad_html)
+
+
+def test_agora_offer_urls_validation() -> None:
+    with pytest.raises(ValueError, match="offer_urls"):
+        AgoraAdapter(offer_urls=())
+
+
+def test_agora_scrape_deduplicates_prefers_higher_discount_and_isolates_failure(
+    agora_fixture_html: str,
+) -> None:
+    clock = FakeClock()
+    route_a = "https://agorasuperstores.com/route-a"
+    route_b = "https://agorasuperstores.com/route-b"
+    route_c = "https://agorasuperstores.com/route-c"
+
+    # route_b repeats prod_id 10000280 with a larger discount (30 TK OFF vs 16 TK OFF)
+    route_b_html = """
+    <div id="productGrid">
+      <div class="product-item">
+        <div class="veg-card">
+          <a href="https://agorasuperstores.com/product-details/fresh-atta?prod_id=10000280">
+            <h5 class="allProduct-title">Fresh Atta</h5>
+            <p class="allProduct-subtext">Fresh atta white 2kg pkt</p>
+            <p class="allProduct-subtext">30 TK OFF</p>
+            <p class="allProduct-price" data-price="110">৳ 110</p>
+          </a>
+          <button class="allProduct-add-btn add-to-cart" data-prod-id="10000280" data-price="110">Add To Cart</button>
+        </div>
+      </div>
+    </div>
+    """
+
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        seen_urls.append(url)
+        if url == route_a:
+            return httpx.Response(200, text=agora_fixture_html)
+        if url == route_b:
+            return httpx.Response(200, text=route_b_html)
+        return httpx.Response(404, text="Not found")
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = AgoraAdapter(
+            offer_urls=(route_a, route_b, route_c),
+            client=client,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        products = adapter.scrape()
+
+    assert seen_urls == [route_a, route_b, route_c]
+    assert len(clock.sleeps) == 2
+    assert all(
+        DEFAULT_MIN_DELAY_SECONDS <= delay <= DEFAULT_MAX_DELAY_SECONDS
+        for delay in clock.sleeps
+    )
+    assert len(products) == 18
+    by_id = {p.external_id: p for p in products}
+    assert by_id["10000280"].sale_price == 110.0
+    assert by_id["10000280"].regular_price == 140.0
+
+
+def test_agora_safe_scrape_403_never_retries() -> None:
+    clock = FakeClock()
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        return httpx.Response(403, text="Forbidden")
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = AgoraAdapter(
+            client=client,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        result = adapter.safe_scrape()
+
+    assert result.store_id == "agora"
+    assert result.status == "failed"
+    assert result.products == []
+    assert seen_urls == list(AGORA_OFFER_URLS)
+    assert result.error_message is not None and "403" in result.error_message
+
+
+# ---------------------------------------------------------------------------
+# Meena Bazar fixture parsing, edge cases, and mocked HTTP scraping
+# ---------------------------------------------------------------------------
+
+
+def test_meenabazar_scraper_alias_matches_adapter() -> None:
+    assert MeenaBazarScraper is MeenaBazarAdapter
+
+
+def test_meenabazar_parse_fixture_products(meenabazar_fixture: dict[str, Any]) -> None:
+    products = MeenaBazarAdapter.parse_payload(meenabazar_fixture, scraped_at=FIXED_TS)
+    assert len(products) == 24
+    assert all(isinstance(p, RawProduct) for p in products)
+    assert all(p.store_id == "meenabazar" for p in products)
+    assert all(p.scraped_at == FIXED_TS for p in products)
+    assert all(p.regular_price >= p.sale_price > 0 for p in products)
+
+    by_id = {p.external_id: p for p in products}
+    assert len(by_id) == 24
+
+    juice = by_id["68970"]
+    assert juice.name == "Aaram Apple Fruit Juice 1ltr"
+    assert juice.regular_price == 415.0
+    assert juice.sale_price == 207.5
+    assert juice.in_stock is True
+    assert juice.url == "https://meenabazaronline.com/product/AaramAppleFruitJuice1ltr/68970"
+    assert juice.image_url is not None and juice.image_url.startswith("https://")
+
+    rice = by_id["36487"]
+    assert rice.name == "Aci Nutrilife Low Gi Rice Pack 1kg"
+    assert rice.regular_price == 120.0
+    assert rice.sale_price == 100.0
+
+
+def test_meenabazar_parse_edge_cases() -> None:
+    payload = {
+        "code": 201,
+        "status": "success",
+        "data": [
+            # UnitDiscount fallback, out of stock, ItemExternalId/ItemDescription fallback
+            {
+                "ItemExternalId": "EXT-1",
+                "ItemDescription": "Test  Dal  1kg",
+                "UnitSalesPrice": "150.00",
+                "DiscountSalesPrice": None,
+                "UnitDiscount": "25.00",
+                "StockQuantity": "0.000",
+                "ItemSlug": "",
+            },
+            # DisPercent fallback
+            {
+                "ItemId": "MB-2",
+                "ItemDisplayName": "Test Oil 1L",
+                "UnitSalesPrice": "200.00",
+                "DiscountSalesPrice": 0,
+                "UnitDiscount": 0,
+                "DisPercent": "10.00",
+                "StockQuantity": "5.0",
+                "ItemSlug": "test-oil-1l",
+            },
+            # Malformed items skipped
+            "not-a-dict",
+            {"ItemDisplayName": "No ID", "UnitSalesPrice": "100"},
+            {"ItemId": "MB-NONAME", "ItemDisplayName": "   ", "UnitSalesPrice": "100"},
+            {"ItemId": "MB-ZERO", "ItemDisplayName": "Zero", "UnitSalesPrice": "0"},
+            {
+                "ItemId": "MB-INVERTED",
+                "ItemDisplayName": "Inverted",
+                "UnitSalesPrice": "100",
+                "DiscountSalesPrice": "120",
+            },
+        ],
+    }
+
+    products = MeenaBazarAdapter.parse_payload(payload, scraped_at=FIXED_TS)
+    assert [p.external_id for p in products] == ["EXT-1", "MB-2"]
+
+    p0, p1 = products
+    assert p0.name == "Test Dal 1kg"
+    assert p0.regular_price == 150.0
+    assert p0.sale_price == 125.0
+    assert p0.in_stock is False
+    assert p0.url == "https://meenabazaronline.com/offer"
+
+    assert p1.regular_price == 200.0
+    assert p1.sale_price == 180.0
+    assert p1.in_stock is True
+    assert p1.url == "https://meenabazaronline.com/product/test-oil-1l/MB-2"
+
+
+@pytest.mark.parametrize(
+    "bad_payload",
+    [
+        [],
+        {},
+        {"code": 205, "message": "message", "status": "failed", "data": None},
+        {"code": 201, "status": "success", "data": "not-a-list"},
+        None,
+    ],
+)
+def test_meenabazar_parse_payload_rejects_schema_change(bad_payload: Any) -> None:
+    with pytest.raises(ValueError, match="Unexpected Meena Bazar API payload"):
+        MeenaBazarAdapter.parse_payload(bad_payload)
+
+
+def test_meenabazar_init_validation() -> None:
+    with pytest.raises(ValueError, match="page_size"):
+        MeenaBazarAdapter(page_size=0)
+    with pytest.raises(ValueError, match="max_pages"):
+        MeenaBazarAdapter(max_pages=0)
+
+
+def test_meenabazar_scrape_paginates_rate_limits_and_deduplicates() -> None:
+    clock = FakeClock()
+    seen_requests: list[httpx.Request] = []
+
+    def make_item(item_id: str, total: int) -> dict[str, Any]:
+        return {
+            "ItemId": item_id,
+            "ItemDisplayName": f"Item {item_id} 1kg",
+            "ItemSlug": f"item-{item_id}",
+            "UnitSalesPrice": "100.00",
+            "DiscountSalesPrice": "85.00",
+            "StockQuantity": "5.000",
+            "TotalItem": str(total),
+        }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_requests.append(request)
+        start_sl = int(request.url.params["StartSl"])
+        if start_sl == 1:
+            return httpx.Response(
+                201,
+                json={"code": 201, "status": "success", "data": [make_item("1", 3), make_item("2", 3)]},
+            )
+        return httpx.Response(
+            201,
+            json={"code": 201, "status": "success", "data": [make_item("2", 3), make_item("3", 3)]},
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = MeenaBazarAdapter(
+            client=client,
+            page_size=2,
+            max_pages=5,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        products = adapter.scrape()
+
+    assert len(seen_requests) == 2
+    assert str(seen_requests[0].url).startswith(MEENABAZAR_OFFERS_URL)
+    assert seen_requests[0].url.params["StartSl"] == "1"
+    assert seen_requests[1].url.params["StartSl"] == "3"
+    assert seen_requests[0].url.params["SubUnitId"] == "1100"
+    assert len(clock.sleeps) == 1
+    assert DEFAULT_MIN_DELAY_SECONDS <= clock.sleeps[0] <= DEFAULT_MAX_DELAY_SECONDS
+    assert [p.external_id for p in products] == ["1", "2", "3"]
+
+
+def test_meenabazar_safe_scrape_http_205_failed_payload() -> None:
+    clock = FakeClock()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            205,
+            json={"code": 205, "message": "message", "status": "failed", "data": None},
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = MeenaBazarAdapter(
+            client=client,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        result = adapter.safe_scrape()
+
+    assert result.store_id == "meenabazar"
+    assert result.status == "failed"
+    assert result.products == []
+    assert result.error_message is not None and "ValueError" in result.error_message
+
+
+# ---------------------------------------------------------------------------
+# Prince Bazar fixture parsing, edge cases, and mocked HTTP scraping
+# ---------------------------------------------------------------------------
+
+
+def test_princebazar_scraper_alias_matches_adapter() -> None:
+    assert PrinceBazarScraper is PrinceBazarAdapter
+
+
+def test_princebazar_parse_fixture_products(princebazar_fixture: dict[str, Any]) -> None:
+    products = PrinceBazarAdapter.parse_payload(princebazar_fixture, scraped_at=FIXED_TS)
+    assert len(products) == 26
+    assert all(isinstance(p, RawProduct) for p in products)
+    assert all(p.store_id == "princebazar" for p in products)
+    assert all(p.scraped_at == FIXED_TS for p in products)
+    assert all(p.regular_price >= p.sale_price > 0 for p in products)
+
+    by_id = {p.external_id: p for p in products}
+    assert len(by_id) == 26
+
+    # Integer MaximumDiscountAmount
+    savory = by_id["843"]
+    assert savory.regular_price == 100.0
+    assert savory.sale_price == 95.0
+    assert savory.in_stock is True
+    assert savory.url == "https://princebazarbd.com/product/savory-agar-agar-plastic-jar-20gm-mirpur1"
+    assert savory.image_url is not None and savory.image_url.startswith(
+        "https://ba.princebazarbd.com/admin/"
+    )
+
+    # Decimal string MaximumDiscountAmount
+    pickle = by_id["5768"]
+    assert pickle.regular_price == 180.0
+    assert pickle.sale_price == 160.0
+
+    # MaximumDiscountPercent
+    paratha = by_id["3384"]
+    assert paratha.regular_price == 345.0
+    assert paratha.sale_price == 289.8
+
+    # units[0].pivot.price preferred over CurrentSellingPrice
+    franks = by_id["110592"]
+    assert franks.regular_price == 180.0
+    assert franks.sale_price == 151.2
+
+    freshener = by_id["109866"]
+    assert freshener.regular_price == 340.0
+    assert freshener.sale_price == 300.0
+
+    # Out of Stock items preserved with in_stock=False
+    oos_ids = sorted(p.external_id for p in products if not p.in_stock)
+    assert oos_ids == ["1059", "8344"]
+
+
+def test_princebazar_parse_edge_cases() -> None:
+    payload = {
+        "success": True,
+        "data": [
+            # Both pct (20% = 40) and amount (25 * scale 2 = 50) -> capped at min(40, 50) = 40
+            {
+                "ItemId": 101,
+                "ItemName": "Dual Discount Oil 1L",
+                "CurrentSellingPrice": 200,
+                "MaximumDiscountPercent": 20,
+                "MaximumDiscountAmount": 25,
+                "stock_status": "",
+                "stock_qty": "3.00",
+                "ItemImage": "https://cdn.example/oil.jpg",
+                "units": [{"pivot": {"price": 200}, "discount_scale": 2}],
+            },
+            # Loose item with negative stock_qty but stock_status "In Stock" -> in_stock=True
+            {
+                "ItemId": 102,
+                "ItemName": "Beef Special 1kg",
+                "CurrentSellingPrice": 1140,
+                "MaximumDiscountAmount": "120.0000",
+                "stock_status": "In Stock",
+                "stock_qty": "-50.00",
+                "slug": "beef-special-1kg",
+            },
+            # Malformed items skipped
+            "not-a-dict",
+            {"ItemName": "No ID", "CurrentSellingPrice": 100},
+            {"ItemId": 103, "ItemName": "   ", "CurrentSellingPrice": 100},
+            {"ItemId": 104, "ItemName": "Zero Price", "CurrentSellingPrice": 0},
+            {
+                "ItemId": 105,
+                "ItemName": "Over Discounted",
+                "CurrentSellingPrice": 50,
+                "MaximumDiscountAmount": 60,
+            },
+        ],
+    }
+
+    products = PrinceBazarAdapter.parse_payload(payload, scraped_at=FIXED_TS)
+    assert [p.external_id for p in products] == ["101", "102"]
+
+    p0, p1 = products
+    assert p0.regular_price == 200.0
+    assert p0.sale_price == 160.0
+    assert p0.in_stock is True
+    assert p0.url == "https://princebazarbd.com/discount-items"
+    assert p0.image_url == "https://cdn.example/oil.jpg"
+
+    assert p1.regular_price == 1140.0
+    assert p1.sale_price == 1020.0
+    assert p1.in_stock is True
+    assert p1.url == "https://princebazarbd.com/product/beef-special-1kg"
+
+
+@pytest.mark.parametrize(
+    "bad_payload",
+    [
+        [],
+        {},
+        {"success": False, "data": []},
+        {"success": True, "data": "not-a-list"},
+        None,
+    ],
+)
+def test_princebazar_parse_payload_rejects_schema_change(bad_payload: Any) -> None:
+    with pytest.raises(ValueError, match="Unexpected Prince Bazar API payload"):
+        PrinceBazarAdapter.parse_payload(bad_payload)
+
+
+def test_princebazar_init_validation() -> None:
+    with pytest.raises(ValueError, match="offer_urls"):
+        PrinceBazarAdapter(offer_urls=())
+    with pytest.raises(ValueError, match="branch_id"):
+        PrinceBazarAdapter(branch_id=0)
+
+
+def test_princebazar_scrape_deduplicates_prefers_higher_discount_and_isolates_failure() -> None:
+    clock = FakeClock()
+    ep_a, ep_b, ep_c = PRINCEBAZAR_OFFER_URLS
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        assert request.url.params.get("branch_id") == "1"
+        base = str(request.url).split("?")[0]
+        if base == ep_a:
+            return httpx.Response(
+                200,
+                json={
+                    "success": True,
+                    "data": [
+                        {
+                            "ItemId": 500,
+                            "ItemName": "Aci Pure Atta 2kg",
+                            "CurrentSellingPrice": 140,
+                            "MaximumDiscountAmount": 10,
+                            "stock_status": "In Stock",
+                        }
+                    ],
+                },
+            )
+        if base == ep_b:
+            return httpx.Response(
+                200,
+                json={
+                    "success": True,
+                    "data": [
+                        {
+                            "ItemId": 500,
+                            "ItemName": "Aci Pure Atta 2kg",
+                            "CurrentSellingPrice": 140,
+                            "MaximumDiscountAmount": 25,
+                            "stock_status": "In Stock",
+                        },
+                        {
+                            "ItemId": 501,
+                            "ItemName": "Pusti Soyabean Oil 5Ltr",
+                            "CurrentSellingPrice": 1015,
+                            "MaximumDiscountAmount": 40,
+                            "stock_status": "In Stock",
+                        },
+                    ],
+                },
+            )
+        return httpx.Response(500, text="Server error")
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = PrinceBazarAdapter(
+            client=client,
+            max_retries=0,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        products = adapter.scrape()
+
+    assert len(seen_urls) == 3
+    assert len(clock.sleeps) == 2
+    assert [p.external_id for p in products] == ["500", "501"]
+    assert products[0].sale_price == 115.0  # kept higher discount from ep_b
+
+
+def test_princebazar_safe_scrape_403_never_retries() -> None:
+    clock = FakeClock()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(403, text="Forbidden")
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = PrinceBazarAdapter(
+            client=client,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        result = adapter.safe_scrape()
+
+    assert result.store_id == "princebazar"
+    assert result.status == "failed"
+    assert result.products == []
+    assert result.error_message is not None and "403" in result.error_message
+
+
+# ---------------------------------------------------------------------------
+# Cross-store pipeline integration (offline fixtures)
+# ---------------------------------------------------------------------------
+
+
+def test_all_new_fixtures_integrate_with_normalizer_and_scorer(
+    agora_fixture_html: str,
+    meenabazar_fixture: dict[str, Any],
+    princebazar_fixture: dict[str, Any],
+) -> None:
+    raw = (
+        AgoraAdapter.parse_html(agora_fixture_html, scraped_at=FIXED_TS)
+        + MeenaBazarAdapter.parse_payload(meenabazar_fixture, scraped_at=FIXED_TS)
+        + PrinceBazarAdapter.parse_payload(princebazar_fixture, scraped_at=FIXED_TS)
+    )
+    normalized = normalize_products(raw)
+    payload = score_deals(
+        normalized,
+        load_stores_config(),
+        load_staples_config(),
+        generated_at=FIXED_TS,
+    )
+    assert isinstance(payload, DealsPayload)
+    by_store = {s.store_id: s for s in payload.store_summaries}
+    for sid in ("agora", "meenabazar", "princebazar"):
+        assert by_store[sid].status == "ok"
+        assert by_store[sid].deal_count > 0
+        assert by_store[sid].staple_savings_total > 0

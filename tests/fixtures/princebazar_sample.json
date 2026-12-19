@@ -1,0 +1,1068 @@
+{
+  "success": true,
+  "data": [
+    {
+      "ItemId": 843,
+      "ItemName": "Savory Agar Agar Plastic Jar-20gm",
+      "ItemCode": "3020050548595",
+      "Barcode": "3020050548595",
+      "slug": "savory-agar-agar-plastic-jar-20gm-mirpur1",
+      "ItemImage": "public/princeProductImage/savory-agar-agar-plastic-jar-20gm-6aba2bc1028e4.jpg",
+      "CurrentSellingPrice": 100,
+      "ibos_price": 100,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 5,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 4,
+      "MinorCategoryId": 7,
+      "stock_qty": "11.00",
+      "stock_status": "In Stock",
+      "weight_grams": 20,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 100,
+            "ibos_price": "100.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 1163,
+      "ItemName": "Saad Savory Breadcrumbs Jar -180gm",
+      "ItemCode": "4011503005245",
+      "Barcode": "4011503005245",
+      "slug": "saad-savory-breadcrumbs-jar-180gm-mirpur1",
+      "ItemImage": "public/princeProductImage/69956a3ee3206.png",
+      "CurrentSellingPrice": 180,
+      "ibos_price": 180,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 10,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 4,
+      "MinorCategoryId": 7,
+      "stock_qty": "23.00",
+      "stock_status": "In Stock",
+      "weight_grams": 180,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 180,
+            "ibos_price": "180.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 2076,
+      "ItemName": "Roja Diet Paratha -975gm 15Pcs",
+      "ItemCode": "5566390002512",
+      "Barcode": "5566390002512",
+      "slug": "roja-diet-paratha-975gm-15pcs-mirpur1",
+      "ItemImage": "public/princeProductImage/69a7de456c7f2.jpg",
+      "CurrentSellingPrice": 220,
+      "ibos_price": 220,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 20,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 5,
+      "MinorCategoryId": 14,
+      "stock_qty": "15.00",
+      "stock_status": "In Stock",
+      "weight_grams": 975,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 220,
+            "ibos_price": "220.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 3125,
+      "ItemName": "Dabur Honey Squezeepack-400gm",
+      "ItemCode": "745125887135",
+      "Barcode": "745125887135",
+      "slug": "dabur-honey-squezeepack-400gm-mirpur1",
+      "ItemImage": "public/princeProductImage/dabur-honey-squezeepack-400gm-6ae821afeaedb.png",
+      "CurrentSellingPrice": 470,
+      "ibos_price": 470,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 55,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 151,
+      "MinorCategoryId": null,
+      "stock_qty": "28.00",
+      "stock_status": "In Stock",
+      "weight_grams": 400,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 470,
+            "ibos_price": "470.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 1059,
+      "ItemName": "Pusti Black Tea -400g",
+      "ItemCode": "3885403900402",
+      "Barcode": "3885403900402",
+      "slug": "pusti-black-tea-400g-mirpur1",
+      "ItemImage": "public/princeProductImage/6ab361664b1d2.jpg",
+      "CurrentSellingPrice": 200,
+      "ibos_price": 200,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": "0.0000",
+      "MaximumDiscountAmount": "20.0000",
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 10,
+      "MinorCategoryId": 27,
+      "stock_qty": "0.00",
+      "stock_status": "Out of Stock",
+      "weight_grams": 400,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 200,
+            "ibos_price": "200.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 5768,
+      "ItemName": "Prince Olive Pickle -400gm",
+      "ItemCode": "8857650184008",
+      "Barcode": "8857650184008",
+      "slug": "prince-olive-pickle-400gm-mirpur1",
+      "ItemImage": "public/princeProductImage/6a8d239fc9295.png",
+      "CurrentSellingPrice": 180,
+      "ibos_price": 180,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": "0.0000",
+      "MaximumDiscountAmount": "20.0000",
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 7,
+      "MinorCategoryId": 18,
+      "stock_qty": "22.00",
+      "stock_status": "In Stock",
+      "weight_grams": 400,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 180,
+            "ibos_price": "180.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 46206,
+      "ItemName": "Pran Olive Pickle-1000gm",
+      "ItemCode": "PKL000299",
+      "Barcode": "PKL000299",
+      "slug": "pran-olive-pickle-1000gm-mirpur1",
+      "ItemImage": "public/princeProductImage/pran-olive-pickle-1000gm-6abd123fd3d13.png",
+      "CurrentSellingPrice": 440,
+      "ibos_price": 440,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": "0.0000",
+      "MaximumDiscountAmount": "50.0000",
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 7,
+      "MinorCategoryId": null,
+      "stock_qty": "22.00",
+      "stock_status": "In Stock",
+      "weight_grams": 1000,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 440,
+            "ibos_price": "440.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 3384,
+      "ItemName": "Quality Premium Paratha 20Pcs-1300g",
+      "ItemCode": "782548956918",
+      "Barcode": "782548956918",
+      "slug": "quality-premium-paratha-20pcs-1300g-mirpur1",
+      "ItemImage": "public/princeProductImage/quality-premiun-paratha-20pcs-1300g-6accb97a92af1.webp",
+      "CurrentSellingPrice": 345,
+      "ibos_price": 345,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": 16,
+      "MaximumDiscountAmount": null,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 5,
+      "MinorCategoryId": 14,
+      "stock_qty": "31.00",
+      "stock_status": "In Stock",
+      "weight_grams": 1300,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 345,
+            "ibos_price": "345.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 9051,
+      "ItemName": "Sajeeb Tomato Ketchup-1Kg",
+      "ItemCode": "8941170038818",
+      "Barcode": "8941170038818",
+      "slug": "sajeeb-tomato-ketchup-1kg-mirpur1",
+      "ItemImage": "public/princeProductImage/sajeeb-tomato-ketchup-1kg-6b07cb02617e6.webp",
+      "CurrentSellingPrice": 300,
+      "ibos_price": 300,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": 10,
+      "MaximumDiscountAmount": null,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 7,
+      "MinorCategoryId": null,
+      "stock_qty": "7.00",
+      "stock_status": "In Stock",
+      "weight_grams": 1000,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 300,
+            "ibos_price": "300.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 9052,
+      "ItemName": "Sajeeb Tomato Ketchup(340G)",
+      "ItemCode": "8941170038825",
+      "Barcode": "8941170038825",
+      "slug": "sajeeb-tomato-ketchup340g-mirpur1",
+      "ItemImage": "public/princeProductImage/69f88b40df303.webp",
+      "CurrentSellingPrice": 115,
+      "ibos_price": 115,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": 10,
+      "MaximumDiscountAmount": null,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 7,
+      "MinorCategoryId": 17,
+      "stock_qty": "30.00",
+      "stock_status": "In Stock",
+      "weight_grams": 340,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 115,
+            "ibos_price": "115.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 9053,
+      "ItemName": "Shezan Tomato Ketchup-340g",
+      "ItemCode": "8941170038832",
+      "Barcode": "8941170038832",
+      "slug": "shezan-tomato-ketchup-340g-mirpur1",
+      "ItemImage": "public/princeProductImage/6a801f87cefa1.jpg",
+      "CurrentSellingPrice": 115,
+      "ibos_price": 115,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": 10,
+      "MaximumDiscountAmount": null,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 7,
+      "MinorCategoryId": null,
+      "stock_qty": "12.00",
+      "stock_status": "In Stock",
+      "weight_grams": 340,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 115,
+            "ibos_price": "115.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 56114,
+      "ItemName": "Kazi Farm Eggs -12pcs+Box",
+      "ItemCode": "EGG000006",
+      "Barcode": "EGG000006",
+      "slug": "kazi-farm-eggs-12pcsbox-mirpur1",
+      "ItemImage": "public/princeProductImage/6ab3675ed3caf.png",
+      "CurrentSellingPrice": 141,
+      "ibos_price": 135,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": "0.0000",
+      "MaximumDiscountAmount": "6.0000",
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 3,
+      "MinorCategoryId": null,
+      "stock_qty": "607.00",
+      "stock_status": "In Stock",
+      "weight_grams": null,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 141,
+            "ibos_price": "135.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 113847,
+      "ItemName": "Horlicks-500gm Jar",
+      "ItemCode": "8906105101500",
+      "Barcode": "8906105101500",
+      "slug": "horlicks-500gm-jar-mirpur1",
+      "ItemImage": "public/princeProductImage/horlicks-500gm-jar-6ad073b6356fa.webp",
+      "CurrentSellingPrice": 500,
+      "ibos_price": 450,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 50,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 12,
+      "MinorCategoryId": 36,
+      "stock_qty": "88.00",
+      "stock_status": "In Stock",
+      "weight_grams": 500,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 500,
+            "ibos_price": "450.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 1169,
+      "ItemName": "Shrimp Fish (Golda) 35-40pcs",
+      "ItemCode": "4019",
+      "Barcode": "4019",
+      "slug": "shrimp-fish-golda-35-40pcs-mirpur1",
+      "ItemImage": "public/princeProductImage/6a81591eb616a.png",
+      "CurrentSellingPrice": 750,
+      "ibos_price": 720,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": "0.0000",
+      "MaximumDiscountAmount": "30.0000",
+      "BranchId": 1,
+      "ItemCategoryId": 3,
+      "ItemSubCategoryId": 15,
+      "MinorCategoryId": null,
+      "stock_qty": "36.78",
+      "stock_status": "In Stock",
+      "weight_grams": 1000,
+      "ecom_category": {
+        "id": 3,
+        "name": "Fish"
+      },
+      "units": [
+        {
+          "id": 2,
+          "name": "kg",
+          "price_is_estimate": true,
+          "pivot": {
+            "price": 750,
+            "ibos_price": "720.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        },
+        {
+          "id": 9,
+          "name": "gm",
+          "price_is_estimate": true,
+          "pivot": {
+            "price": 187.5,
+            "ibos_price": "180.0000",
+            "quantity": 250
+          },
+          "discount_scale": 0.25
+        },
+        {
+          "id": 9,
+          "name": "gm",
+          "price_is_estimate": true,
+          "pivot": {
+            "price": 375,
+            "ibos_price": "360.0000",
+            "quantity": 500
+          },
+          "discount_scale": 0.5
+        }
+      ]
+    },
+    {
+      "ItemId": 110592,
+      "ItemName": "Chicken Franks-300gm",
+      "ItemCode": "788364724113",
+      "Barcode": "788364724113",
+      "slug": "chicken-franks-300gm-mirpur1",
+      "ItemImage": "public/princeProductImage/chicken-franks-300gm-6ac39ca55f8fe.webp",
+      "CurrentSellingPrice": 190,
+      "ibos_price": 190,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": 16,
+      "MaximumDiscountAmount": null,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 5,
+      "MinorCategoryId": 14,
+      "stock_qty": "29.00",
+      "stock_status": "In Stock",
+      "weight_grams": 300,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 180,
+            "ibos_price": "180.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 109866,
+      "ItemName": "Angelic Wild Lavender Air Freshener-300ml",
+      "ItemCode": "8941196260026",
+      "Barcode": "8941196260026",
+      "slug": "angelic-wild-lavender-air-freshener-300ml-mirpur14",
+      "ItemImage": "public/princeProductImage/69a198246940c.webp",
+      "CurrentSellingPrice": 360,
+      "ibos_price": 360,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 40,
+      "BranchId": 14,
+      "ItemCategoryId": 23,
+      "ItemSubCategoryId": 103,
+      "MinorCategoryId": null,
+      "stock_qty": "23.00",
+      "stock_status": "In Stock",
+      "weight_grams": 300,
+      "ecom_category": {
+        "id": 23,
+        "name": "Cleaning Supplies"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 340,
+            "ibos_price": "340.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 8344,
+      "ItemName": "Roja Deshi Classic Paratha-1300gm",
+      "ItemCode": "8941149792352",
+      "Barcode": "8941149792352",
+      "slug": "roja-deshi-classic-paratha-1300gm-mirpur1",
+      "ItemImage": "public/princeProductImage/6a9cf2aea0bb0.webp",
+      "CurrentSellingPrice": 340,
+      "ibos_price": 340,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 50,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 5,
+      "MinorCategoryId": 14,
+      "stock_qty": "0.00",
+      "stock_status": "Out of Stock",
+      "weight_grams": 1300,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 340,
+            "ibos_price": "340.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 3812,
+      "ItemName": "Aci Pure Atta 2kg",
+      "ItemCode": "8153003000361",
+      "Barcode": "8153003000361",
+      "slug": "aci-pure-atta-2kg-mirpur1",
+      "ItemImage": "public/princeProductImage/698814de99908.jpg",
+      "CurrentSellingPrice": 140,
+      "ibos_price": 140,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 20,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 4,
+      "MinorCategoryId": 6,
+      "stock_qty": "286.00",
+      "stock_status": "In Stock",
+      "weight_grams": 2000,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 140,
+            "ibos_price": "140.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 3825,
+      "ItemName": "Aci Nutrilife Brown Atta 2kg",
+      "ItemCode": "8153003001085",
+      "Barcode": "8153003001085",
+      "slug": "aci-nutrilife-brown-atta-2kg-mirpur1",
+      "ItemImage": "public/princeProductImage/698815f87d43e.jpg",
+      "CurrentSellingPrice": 150,
+      "ibos_price": 150,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 10,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 4,
+      "MinorCategoryId": 6,
+      "stock_qty": "83.00",
+      "stock_status": "In Stock",
+      "weight_grams": 2000,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 150,
+            "ibos_price": "150.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 4144,
+      "ItemName": "Jhatpot Chicken Strips - 250gm",
+      "ItemCode": "841165122813",
+      "Barcode": "841165122813",
+      "slug": "jhatpot-chicken-strips-250gm-mirpur1",
+      "ItemImage": "public/princeProductImage/jhatpot-chicken-strips-250gm-6ab9ef3bb785e.jpg",
+      "CurrentSellingPrice": 280,
+      "ibos_price": 280,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 30,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 5,
+      "MinorCategoryId": 14,
+      "stock_qty": "11.00",
+      "stock_status": "In Stock",
+      "weight_grams": 250,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 280,
+            "ibos_price": "280.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 4746,
+      "ItemName": "Jhatpat Chicken Nuggets 300g",
+      "ItemCode": "846656007990",
+      "Barcode": "846656007990",
+      "slug": "jhatpat-chicken-nuggets-300g-mirpur1",
+      "ItemImage": "public/princeProductImage/69a7c353e7f54.webp",
+      "CurrentSellingPrice": 250,
+      "ibos_price": 250,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 25,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 5,
+      "MinorCategoryId": 14,
+      "stock_qty": "8.00",
+      "stock_status": "In Stock",
+      "weight_grams": 300,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 250,
+            "ibos_price": "250.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 7603,
+      "ItemName": "Radhuni  Chicken fry Mix-75g",
+      "ItemCode": "8941100511909",
+      "Barcode": "8941100511909",
+      "slug": "radhuni-chicken-fry-mix-75g-mirpur1",
+      "ItemImage": "public/princeProductImage/6a899577a1994.webp",
+      "CurrentSellingPrice": 80,
+      "ibos_price": 80,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 10,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 142,
+      "MinorCategoryId": null,
+      "stock_qty": "77.00",
+      "stock_status": "In Stock",
+      "weight_grams": 75,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 80,
+            "ibos_price": "80.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 8509,
+      "ItemName": "Pusti Atta -2kg",
+      "ItemCode": "8941153500981",
+      "Barcode": "8941153500981",
+      "slug": "pusti-atta-2kg-mirpur1-2",
+      "ItemImage": "public/princeProductImage/69f1eea5487a6.jpg",
+      "CurrentSellingPrice": 140,
+      "ibos_price": 140,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 20,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 4,
+      "MinorCategoryId": 6,
+      "stock_qty": "94.00",
+      "stock_status": "In Stock",
+      "weight_grams": 2000,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 140,
+            "ibos_price": "140.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 8707,
+      "ItemName": "Savory Chicken Masala-100gm",
+      "ItemCode": "8941158069384",
+      "Barcode": "8941158069384",
+      "slug": "savory-chicken-masala-100gm-mirpur1",
+      "ItemImage": "public/princeProductImage/69956ac63049e.jpg",
+      "CurrentSellingPrice": 95,
+      "ibos_price": 95,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 10,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 142,
+      "MinorCategoryId": null,
+      "stock_qty": "17.00",
+      "stock_status": "In Stock",
+      "weight_grams": 100,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 95,
+            "ibos_price": "95.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 8855,
+      "ItemName": "Farmland FCMP Milk-1kg",
+      "ItemCode": "8941160030143",
+      "Barcode": "8941160030143",
+      "slug": "farmland-fcmp-milk-1kg-mirpur1",
+      "ItemImage": "public/princeProductImage/69da336ee4c02.webp",
+      "CurrentSellingPrice": 790,
+      "ibos_price": 790,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 50,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 12,
+      "MinorCategoryId": 36,
+      "stock_qty": "52.00",
+      "stock_status": "In Stock",
+      "weight_grams": 1000,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 790,
+            "ibos_price": "790.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    },
+    {
+      "ItemId": 8948,
+      "ItemName": "Fresh Atta-2kg",
+      "ItemCode": "8941161108025",
+      "Barcode": "8941161108025",
+      "slug": "fresh-atta-2kg-mirpur1",
+      "ItemImage": "public/princeProductImage/6986c6f6e318a.webp",
+      "CurrentSellingPrice": 130,
+      "ibos_price": 130,
+      "buy_get_offer": "0",
+      "buy_get_quantity": null,
+      "buy_get_free_quantity": null,
+      "buy_get_offer_label": null,
+      "MaximumDiscountPercent": null,
+      "MaximumDiscountAmount": 15,
+      "BranchId": 1,
+      "ItemCategoryId": 2,
+      "ItemSubCategoryId": 4,
+      "MinorCategoryId": 6,
+      "stock_qty": "285.00",
+      "stock_status": "In Stock",
+      "weight_grams": 2000,
+      "ecom_category": {
+        "id": 2,
+        "name": "Food"
+      },
+      "units": [
+        {
+          "id": 5,
+          "name": "pcs",
+          "price_is_estimate": false,
+          "pivot": {
+            "price": 130,
+            "ibos_price": "130.0000",
+            "quantity": 1
+          },
+          "discount_scale": 1
+        }
+      ]
+    }
+  ],
+  "message": []
+}
