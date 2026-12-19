@@ -1,0 +1,19 @@
+{
+  "name": "Mirpur Deal Radar",
+  "short_name": "Deal Radar",
+  "description": "Weekly grocery deal aggregator with net landed trip verdicts for Pallabi & Mirpur 11, Dhaka.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

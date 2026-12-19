@@ -1,0 +1,22 @@
+# Python / virtualenvs
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Secrets & OS
+.env
+.env.*
+.DS_Store
+Thumbs.db

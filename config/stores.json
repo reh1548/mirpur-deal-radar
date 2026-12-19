@@ -1,0 +1,36 @@
+{
+  "stores": [
+    {
+      "store_id": "chaldal",
+      "display_name": "Chaldal",
+      "location": "Online Delivery",
+      "transport_type": "delivery",
+      "transport_cost": 59.0,
+      "free_delivery_threshold": 1500.0
+    },
+    {
+      "store_id": "shwapno",
+      "display_name": "Shwapno",
+      "location": "Mirpur 10 / 11 (Bata)",
+      "transport_type": "rickshaw_rt",
+      "transport_cost": 80.0,
+      "free_delivery_threshold": null
+    },
+    {
+      "store_id": "meenabazar",
+      "display_name": "Meena Bazar",
+      "location": "Mirpur 10 / 12",
+      "transport_type": "rickshaw_rt",
+      "transport_cost": 90.0,
+      "free_delivery_threshold": null
+    },
+    {
+      "store_id": "agora",
+      "display_name": "Agora",
+      "location": "ECB Chattar",
+      "transport_type": "rickshaw_rt",
+      "transport_cost": 100.0,
+      "free_delivery_threshold": null
+    }
+  ]
+}

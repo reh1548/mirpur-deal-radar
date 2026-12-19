@@ -1,0 +1,182 @@
+{
+  "categories": [
+    {
+      "id": "rice",
+      "name": "Rice",
+      "keywords": [
+        "rice",
+        "miniket",
+        "najirshail",
+        "nazirshail",
+        "chinigura",
+        "basmati",
+        "চাল",
+        "চাউল",
+        "মিনিকেট",
+        "নাজিরশাইল"
+      ],
+      "exclude_keywords": [
+        "rice cooker",
+        "rice vinegar",
+        "rice paper"
+      ]
+    },
+    {
+      "id": "soybean_oil",
+      "name": "Soybean Oil",
+      "keywords": [
+        "soybean oil",
+        "soyabean oil",
+        "soya oil",
+        "সয়াবিন তেল",
+        "ভোজ্য তেল",
+        "তেল"
+      ],
+      "exclude_keywords": [
+        "hair oil",
+        "baby oil",
+        "coconut oil",
+        "body oil",
+        "essential oil",
+        "massage oil",
+        "নারকেল তেল",
+        "চুলের তেল"
+      ]
+    },
+    {
+      "id": "egg",
+      "name": "Egg",
+      "keywords": [
+        "egg",
+        "eggs",
+        "ডিম"
+      ],
+      "exclude_keywords": [
+        "eggplant",
+        "egg noodle",
+        "egg noodles",
+        "egg roll"
+      ]
+    },
+    {
+      "id": "chicken",
+      "name": "Chicken",
+      "keywords": [
+        "chicken",
+        "broiler",
+        "sonali",
+        "মুরগি",
+        "মুরগী",
+        "চিকেন"
+      ],
+      "exclude_keywords": [
+        "chicken noodle",
+        "chicken noodles",
+        "chicken soup",
+        "chicken flavor",
+        "chicken flavour",
+        "chicken chips"
+      ]
+    },
+    {
+      "id": "lentil",
+      "name": "Lentil",
+      "keywords": [
+        "lentil",
+        "lentils",
+        "dal",
+        "daal",
+        "masoor",
+        "mosur",
+        "moshur",
+        "moong dal",
+        "mug dal",
+        "ডাল",
+        "মসুর"
+      ],
+      "exclude_keywords": [
+        "ডালডা"
+      ]
+    },
+    {
+      "id": "milk",
+      "name": "Milk",
+      "keywords": [
+        "milk",
+        "দুধ"
+      ],
+      "exclude_keywords": [
+        "coconut milk",
+        "almond milk",
+        "soy milk",
+        "milkshake",
+        "milk chocolate",
+        "body milk",
+        "cleansing milk",
+        "নারকেল দুধ"
+      ]
+    },
+    {
+      "id": "onion",
+      "name": "Onion",
+      "keywords": [
+        "onion",
+        "onions",
+        "পেঁয়াজ",
+        "পিয়াজ",
+        "পেয়াজ"
+      ],
+      "exclude_keywords": [
+        "onion rings",
+        "onion chips",
+        "onion powder"
+      ]
+    },
+    {
+      "id": "potato",
+      "name": "Potato",
+      "keywords": [
+        "potato",
+        "potatoes",
+        "আলু"
+      ],
+      "exclude_keywords": [
+        "potato chips",
+        "potato crackers",
+        "আলু চিপস",
+        "চিপস"
+      ]
+    },
+    {
+      "id": "sugar",
+      "name": "Sugar",
+      "keywords": [
+        "sugar",
+        "চিনি"
+      ],
+      "exclude_keywords": [
+        "sugar free",
+        "sugar-free",
+        "sugarfree",
+        "চিনিমুক্ত",
+        "চিনিগুড়া",
+        "চিনিগুঁড়া"
+      ]
+    },
+    {
+      "id": "flour",
+      "name": "Flour",
+      "keywords": [
+        "flour",
+        "atta",
+        "maida",
+        "moyda",
+        "আটা",
+        "ময়দা"
+      ],
+      "exclude_keywords": [
+        "flour sifter"
+      ]
+    }
+  ]
+}

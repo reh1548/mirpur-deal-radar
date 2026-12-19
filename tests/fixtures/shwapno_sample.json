@@ -1,0 +1,2690 @@
+{
+    "products": [
+        {
+            "name": "Miniket Rice Premium Loose Kg",
+            "sku": "2400213",
+            "orderMinimumQuantity": 500,
+            "orderMaximumQuantity": 10000000,
+            "orderPackageQuantity": 500,
+            "allowExpressDelivery": false,
+            "seName": "miniket-rice-loose-p-jirashail",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳70",
+                "oldPriceValue": 70,
+                "price": "৳66",
+                "priceValue": 66,
+                "discountAmountValue": 4,
+                "discountAmount": "৳4",
+                "unitPrice": "৳66",
+                "unitPriceValue": 66,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e1115075f231ec519a_Miniket-Rice-Loose-Premium_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e1115075f231ec519a_Miniket-Rice-Loose-Premium_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e1115075f231ec519a_Miniket-Rice-Loose-Premium_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e1115075f231ec519a_Miniket-Rice-Loose-Premium_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Miniket-Rice-Loose-Premium_1",
+                "alternateText": "Miniket-Rice-Loose-Premium_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Kg",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 20,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "uomOptions": [
+                {
+                    "name": "1kg",
+                    "unitValue": 1000,
+                    "isPreSelected": true,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01f4310037bf287fcb62",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01f4310037bf287fcb6c"
+                },
+                {
+                    "name": "500gm",
+                    "unitValue": 500,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01f4310037bf287fcb62",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01f4310037bf287fcb6d"
+                },
+                {
+                    "name": "5kg",
+                    "unitValue": 5000,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01f4310037bf287fcb62",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01f4310037bf287fcb6b"
+                },
+                {
+                    "name": "10kg",
+                    "unitValue": 10000,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01f4310037bf287fcb62",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01f4310037bf287fcb6a"
+                }
+            ],
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "696e01f4310037bf287fcb62"
+        },
+        {
+            "name": "Nazirshail Rice Standard Loose Kg",
+            "sku": "2400135",
+            "orderMinimumQuantity": 500,
+            "orderMaximumQuantity": 10000000,
+            "orderPackageQuantity": 500,
+            "allowExpressDelivery": false,
+            "seName": "nazirshail-rice-loose-p-paijam",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳65",
+                "oldPriceValue": 65,
+                "price": "৳63",
+                "priceValue": 63,
+                "discountAmountValue": 2,
+                "discountAmount": "৳2",
+                "unitPrice": "৳63",
+                "unitPriceValue": 63,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94de115075f231ec4ff2_Nazirshail-Rice-Standard_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94de115075f231ec4ff2_Nazirshail-Rice-Standard_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94de115075f231ec4ff2_Nazirshail-Rice-Standard_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94de115075f231ec4ff2_Nazirshail-Rice-Standard_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Nazirshail-Rice-Standard_1",
+                "alternateText": "Nazirshail-Rice-Standard_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Kg",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 20,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "uomOptions": [
+                {
+                    "name": "1kg",
+                    "unitValue": 1000,
+                    "isPreSelected": true,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01ed310037bf287fc2af",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01ed310037bf287fc442"
+                },
+                {
+                    "name": "500gm",
+                    "unitValue": 500,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01ed310037bf287fc2af",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01ed310037bf287fc443"
+                },
+                {
+                    "name": "5kg",
+                    "unitValue": 5000,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01ed310037bf287fc2af",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01ed310037bf287fc441"
+                },
+                {
+                    "name": "10kg",
+                    "unitValue": 10000,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01ed310037bf287fc2af",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01ed310037bf287fc440"
+                }
+            ],
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "696e01ed310037bf287fc2af"
+        },
+        {
+            "name": "Alu (Potato) Regular Loose Kg",
+            "sku": "2400818",
+            "orderMinimumQuantity": 1000,
+            "orderMaximumQuantity": 5000,
+            "orderPackageQuantity": 1000,
+            "allowExpressDelivery": false,
+            "seName": "new-alu-loose-kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳30",
+                "oldPriceValue": 30,
+                "price": "৳25",
+                "priceValue": 25,
+                "discountAmountValue": 5,
+                "discountAmount": "৳5",
+                "unitPrice": "৳25",
+                "unitPriceValue": 25,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6b009bd8e848ae7b336e82a3_Alu-Potato-Regular-Loose-Kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6b009bd8e848ae7b336e82a3_Alu-Potato-Regular-Loose-Kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6b009bd8e848ae7b336e82a3_Alu-Potato-Regular-Loose-Kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6b009bd8e848ae7b336e82a3_Alu-Potato-Regular-Loose-Kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Alu-Potato-Regular-Loose-Kg_1",
+                "alternateText": "Alu-Potato-Regular-Loose-Kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Kg",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 20,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "uomOptions": [
+                {
+                    "name": "1kg",
+                    "unitValue": 1000,
+                    "isPreSelected": true,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e027a310037bf2881247d",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e027a310037bf28812547"
+                },
+                {
+                    "name": "5kg",
+                    "unitValue": 5000,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e027a310037bf2881247d",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696f14c2ca24ea9c1a9a2528"
+                }
+            ],
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "696e027a310037bf2881247d"
+        },
+        {
+            "name": "BR 28 Rice Loose Kg",
+            "sku": "2400136",
+            "orderMinimumQuantity": 500,
+            "orderMaximumQuantity": 10000000,
+            "orderPackageQuantity": 500,
+            "allowExpressDelivery": false,
+            "seName": "miniket-rice-loose-s-brri-28",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳62",
+                "oldPriceValue": 62,
+                "price": "৳59",
+                "priceValue": 59,
+                "discountAmountValue": 3,
+                "discountAmount": "৳3",
+                "unitPrice": "৳59",
+                "unitPriceValue": 59,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94df115075f231ec5030_Miniket-Rice-Loose-Standard_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94df115075f231ec5030_Miniket-Rice-Loose-Standard_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94df115075f231ec5030_Miniket-Rice-Loose-Standard_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94df115075f231ec5030_Miniket-Rice-Loose-Standard_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Miniket-Rice-Loose-Standard_1",
+                "alternateText": "Miniket-Rice-Loose-Standard_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Kg",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 20,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "uomOptions": [
+                {
+                    "name": "1kg",
+                    "unitValue": 1000,
+                    "isPreSelected": true,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01ed310037bf287fc461",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01ee310037bf287fc4bc"
+                },
+                {
+                    "name": "500gm",
+                    "unitValue": 500,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01ed310037bf287fc461",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01ee310037bf287fc4bd"
+                },
+                {
+                    "name": "5kg",
+                    "unitValue": 5000,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01ed310037bf287fc461",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01ee310037bf287fc4bb"
+                },
+                {
+                    "name": "10kg",
+                    "unitValue": 10000,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01ed310037bf287fc461",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01ee310037bf287fc4ba"
+                }
+            ],
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "696e01ed310037bf287fc461"
+        },
+        {
+            "name": "Moshur Dal Loose Standard Kg",
+            "sku": "2400122",
+            "orderMinimumQuantity": 250,
+            "orderMaximumQuantity": 10000000,
+            "orderPackageQuantity": 250,
+            "allowExpressDelivery": false,
+            "seName": "moshur-dal-loose-standard-11",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳105",
+                "oldPriceValue": 105,
+                "price": "৳95",
+                "priceValue": 95,
+                "discountAmountValue": 10,
+                "discountAmount": "৳10",
+                "unitPrice": "৳95",
+                "unitPriceValue": 95,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94de115075f231ec4fd1_Moshur-Dal-Loose-Standard_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94de115075f231ec4fd1_Moshur-Dal-Loose-Standard_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94de115075f231ec4fd1_Moshur-Dal-Loose-Standard_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94de115075f231ec4fd1_Moshur-Dal-Loose-Standard_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Moshur-Dal-Loose-Standard_1",
+                "alternateText": "Moshur-Dal-Loose-Standard_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Kg",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 20,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "uomOptions": [
+                {
+                    "name": "1kg",
+                    "unitValue": 1000,
+                    "isPreSelected": true,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01ec310037bf287fc0eb",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01ec310037bf287fc1ff"
+                },
+                {
+                    "name": "500gm",
+                    "unitValue": 500,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01ec310037bf287fc0eb",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01ec310037bf287fc200"
+                },
+                {
+                    "name": "250gm",
+                    "unitValue": 250,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01ec310037bf287fc0eb",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01ec310037bf287fc201"
+                }
+            ],
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "696e01ec310037bf287fc0eb"
+        },
+        {
+            "name": "Chinigura Rice Loose (P) (BRRI-34) Kg",
+            "sku": "2400217",
+            "orderMinimumQuantity": 500,
+            "orderMaximumQuantity": 10000000,
+            "orderPackageQuantity": 500,
+            "allowExpressDelivery": false,
+            "seName": "chinigura-rice-loose-p-brri-34",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳200",
+                "oldPriceValue": 200,
+                "price": "৳185",
+                "priceValue": 185,
+                "discountAmountValue": 15,
+                "discountAmount": "৳15",
+                "unitPrice": "৳185",
+                "unitPriceValue": 185,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e1115075f231ec51d9_Chinigura-Rice-Loose-Premium_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e1115075f231ec51d9_Chinigura-Rice-Loose-Premium_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e1115075f231ec51d9_Chinigura-Rice-Loose-Premium_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e1115075f231ec51d9_Chinigura-Rice-Loose-Premium_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Chinigura-Rice-Loose-Premium_1",
+                "alternateText": "Chinigura-Rice-Loose-Premium_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Kg",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 20,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "uomOptions": [
+                {
+                    "name": "1kg",
+                    "unitValue": 1000,
+                    "isPreSelected": true,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01f5310037bf287fcbe6",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01f5310037bf287fcbf6"
+                },
+                {
+                    "name": "5kg",
+                    "unitValue": 5000,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01f5310037bf287fcbe6",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01f5310037bf287fcbf7"
+                },
+                {
+                    "name": "500gm",
+                    "unitValue": 500,
+                    "isPreSelected": false,
+                    "displayOrder": 0,
+                    "isStockSubscribed": false,
+                    "productId": "696e01f5310037bf287fcbe6",
+                    "stock": "InStock",
+                    "price": {
+                        "priceValue": 0,
+                        "discountAmountValue": 0,
+                        "unitPriceValue": 0,
+                        "discountMaxQuantity": 0,
+                        "discountMinQuantity": 0
+                    },
+                    "orderMinimumQuantity": 0,
+                    "orderMaximumQuantity": 0,
+                    "orderPackageQuantity": 0,
+                    "id": "696e01f5310037bf287fcbf8"
+                }
+            ],
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "696e01f5310037bf287fcbe6"
+        },
+        {
+            "name": "Fresh Super Premium Salt 1kg",
+            "sku": "2400643",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 2,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "fresh-super-premium-salt-1-kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳42",
+                "oldPriceValue": 42,
+                "price": "৳37",
+                "priceValue": 37,
+                "discountAmountValue": 5,
+                "discountAmount": "৳5",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94ea115075f231ec570c_Fresh-Super-Premium-Salt-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94ea115075f231ec570c_Fresh-Super-Premium-Salt-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94ea115075f231ec570c_Fresh-Super-Premium-Salt-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94ea115075f231ec570c_Fresh-Super-Premium-Salt-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Fresh-Super-Premium-Salt-1kg_1",
+                "alternateText": "Fresh-Super-Premium-Salt-1kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed5f4029080802d039bb"
+        },
+        {
+            "name": "Aroma Chinigura Rice 1kg",
+            "sku": "2401522",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 5,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-aroma-chinigura-rice-1kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳220",
+                "oldPriceValue": 220,
+                "price": "৳195",
+                "priceValue": 195,
+                "discountAmountValue": 25,
+                "discountAmount": "৳25",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f6115075f231ec6039_ACI-Aroma-Chinigura-Rice-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f6115075f231ec6039_ACI-Aroma-Chinigura-Rice-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f6115075f231ec6039_ACI-Aroma-Chinigura-Rice-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f6115075f231ec6039_ACI-Aroma-Chinigura-Rice-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Aroma-Chinigura-Rice-1kg_1",
+                "alternateText": "ACI-Aroma-Chinigura-Rice-1kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Hot",
+                    "backgroundColor": "#f8c807",
+                    "active": true
+                },
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed634029080802d03a54"
+        },
+        {
+            "name": "ACI Pure Salt 1kg",
+            "sku": "2400029",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 3,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-pure-salt-1kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳42",
+                "oldPriceValue": 42,
+                "price": "৳37",
+                "priceValue": 37,
+                "discountAmountValue": 5,
+                "discountAmount": "৳5",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/668fd5d6067663f5e6472f3b_ACI-Pure-Salt-1Kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/668fd5d6067663f5e6472f3b_ACI-Pure-Salt-1Kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/668fd5d6067663f5e6472f3b_ACI-Pure-Salt-1Kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/668fd5d6067663f5e6472f3b_ACI-Pure-Salt-1Kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Pure-Salt-1Kg_1",
+                "alternateText": "ACI-Pure-Salt-1Kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed5a4029080802d0391f"
+        },
+        {
+            "name": "ACI Pure Atta 2kg",
+            "sku": "2400059",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 12,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-pure-atta-2kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳140",
+                "oldPriceValue": 140,
+                "price": "৳125",
+                "priceValue": 125,
+                "discountAmountValue": 15,
+                "discountAmount": "৳15",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94d8115075f231ec4f8d_ACI-Pure-Atta-2kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94d8115075f231ec4f8d_ACI-Pure-Atta-2kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94d8115075f231ec4f8d_ACI-Pure-Atta-2kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94d8115075f231ec4f8d_ACI-Pure-Atta-2kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Pure-Atta-2kg_1",
+                "alternateText": "ACI-Pure-Atta-2kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed5b4029080802d03943"
+        },
+        {
+            "name": "Sunshine Atta 2kg",
+            "sku": "2401357",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 3,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "sunshine-atta-2-kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳140",
+                "oldPriceValue": 140,
+                "price": "৳120",
+                "priceValue": 120,
+                "discountAmountValue": 20,
+                "discountAmount": "৳20",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/66963bfe414c61225be9c5e0_Sunshine-Atta-2kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/66963bfe414c61225be9c5e0_Sunshine-Atta-2kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/66963bfe414c61225be9c5e0_Sunshine-Atta-2kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/66963bfe414c61225be9c5e0_Sunshine-Atta-2kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Sunshine-Atta-2kg_1",
+                "alternateText": "Sunshine-Atta-2kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "66570c05a30da7ca620c64f1"
+        },
+        {
+            "name": "ACI Pure Mustard Oil 1Ltr.",
+            "sku": "2400082",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-pure-mustard-oil-1liter",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳380",
+                "oldPriceValue": 380,
+                "price": "৳330",
+                "priceValue": 330,
+                "discountAmountValue": 50,
+                "discountAmount": "৳50",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94db115075f231ec4fad_ACI-Pure-Mustard-Oil-1L_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94db115075f231ec4fad_ACI-Pure-Mustard-Oil-1L_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94db115075f231ec4fad_ACI-Pure-Mustard-Oil-1L_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94db115075f231ec4fad_ACI-Pure-Mustard-Oil-1L_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Pure-Mustard-Oil-1L_1",
+                "alternateText": "ACI-Pure-Mustard-Oil-1L_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed5c4029080802d0395b"
+        },
+        {
+            "name": "Fresh Suji 500gm",
+            "sku": "2401548",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "fresh-suji-500-gm",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳50",
+                "oldPriceValue": 50,
+                "price": "৳45",
+                "priceValue": 45,
+                "discountAmountValue": 5,
+                "discountAmount": "৳5",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/68284f96902cefa39820b89f_Fresh-Suji-500gm_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/68284f96902cefa39820b89f_Fresh-Suji-500gm_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/68284f96902cefa39820b89f_Fresh-Suji-500gm_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/68284f96902cefa39820b89f_Fresh-Suji-500gm_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Fresh-Suji-500gm_1",
+                "alternateText": "Fresh-Suji-500gm_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "66570bd4a30da7ca620c2dba"
+        },
+        {
+            "name": "Aroma Chinigura Rice 2kg",
+            "sku": "2401827",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 2,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "ACI-Aroma-Chinigura-Rice-2kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳440",
+                "oldPriceValue": 440,
+                "price": "৳390",
+                "priceValue": 390,
+                "discountAmountValue": 50,
+                "discountAmount": "৳50",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/680e38dd26241b2e2fa3b85a_ACI-Aroma-Chinigura-Rice-2kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/680e38dd26241b2e2fa3b85a_ACI-Aroma-Chinigura-Rice-2kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/680e38dd26241b2e2fa3b85a_ACI-Aroma-Chinigura-Rice-2kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/680e38dd26241b2e2fa3b85a_ACI-Aroma-Chinigura-Rice-2kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Aroma-Chinigura-Rice-2kg_1",
+                "alternateText": "ACI-Aroma-Chinigura-Rice-2kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "66570bcea30da7ca620c26c4"
+        },
+        {
+            "name": "Fortune Rice Bran Oil 5Ltr. (Pet)",
+            "sku": "2401308",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "fortune-rice-bran-oil-pet-5-liter",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳1,185",
+                "oldPriceValue": 1185,
+                "price": "৳1,090",
+                "priceValue": 1090,
+                "discountAmountValue": 95,
+                "discountAmount": "৳95",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f3115075f231ec5ddf_Fortune-Rice-Bran-Oil-5L-Pet_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f3115075f231ec5ddf_Fortune-Rice-Bran-Oil-5L-Pet_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f3115075f231ec5ddf_Fortune-Rice-Bran-Oil-5L-Pet_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f3115075f231ec5ddf_Fortune-Rice-Bran-Oil-5L-Pet_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Fortune-Rice-Bran-Oil-5L-Pet_1",
+                "alternateText": "Fortune-Rice-Bran-Oil-5L-Pet_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed634029080802d03a39"
+        },
+        {
+            "name": "Sunshine Maida 2kg",
+            "sku": "2401359",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "sunshine-maida-2-kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳170",
+                "oldPriceValue": 170,
+                "price": "৳155",
+                "priceValue": 155,
+                "discountAmountValue": 15,
+                "discountAmount": "৳15",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/680e38b126241b2e2fa3aa7c_Sunshine-Maida-2kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/680e38b126241b2e2fa3aa7c_Sunshine-Maida-2kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/680e38b126241b2e2fa3aa7c_Sunshine-Maida-2kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/680e38b126241b2e2fa3aa7c_Sunshine-Maida-2kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Sunshine-Maida-2kg_1",
+                "alternateText": "Sunshine-Maida-2kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "66570bd8a30da7ca620c3205"
+        },
+        {
+            "name": "Aroma Mustard Oil 500ml",
+            "sku": "2401706",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-aroma-mustard-oil-500ml",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳200",
+                "oldPriceValue": 200,
+                "price": "৳170",
+                "priceValue": 170,
+                "discountAmountValue": 30,
+                "discountAmount": "৳30",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/6681353bf077212bd74ef558_ACI-Aroma-Mustard-Oil-500ml_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/6681353bf077212bd74ef558_ACI-Aroma-Mustard-Oil-500ml_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/6681353bf077212bd74ef558_ACI-Aroma-Mustard-Oil-500ml_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/6681353bf077212bd74ef558_ACI-Aroma-Mustard-Oil-500ml_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Aroma-Mustard-Oil-500ml_1",
+                "alternateText": "ACI-Aroma-Mustard-Oil-500ml_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed654029080802d03a7b"
+        },
+        {
+            "name": "ACI Pure Maida 1kg",
+            "sku": "2400062",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-pure-maida-1-kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳90",
+                "oldPriceValue": 90,
+                "price": "৳80",
+                "priceValue": 80,
+                "discountAmountValue": 10,
+                "discountAmount": "৳10",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94d9115075f231ec4f95_ACI-Pure-Maida-1Kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94d9115075f231ec4f95_ACI-Pure-Maida-1Kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94d9115075f231ec4f95_ACI-Pure-Maida-1Kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94d9115075f231ec4f95_ACI-Pure-Maida-1Kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Pure-Maida-1Kg_1",
+                "alternateText": "ACI-Pure-Maida-1Kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed5b4029080802d03949"
+        },
+        {
+            "name": "Fresh Chinigura Rice 1kg",
+            "sku": "2401257",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 5,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "Fresh-Chinigura-Rice-1kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳230",
+                "oldPriceValue": 230,
+                "price": "৳215",
+                "priceValue": 215,
+                "discountAmountValue": 15,
+                "discountAmount": "৳15",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/680e38e626241b2e2fa3b90f_Fresh-Chinigura-Rice-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/680e38e626241b2e2fa3b90f_Fresh-Chinigura-Rice-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/680e38e626241b2e2fa3b90f_Fresh-Chinigura-Rice-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/680e38e626241b2e2fa3b90f_Fresh-Chinigura-Rice-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Fresh-Chinigura-Rice-1kg_1",
+                "alternateText": "Fresh-Chinigura-Rice-1kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "66570c09e56e15b1377e0fd9"
+        },
+        {
+            "name": "Akij Essential Premium Basmati 1kg",
+            "sku": "2402011",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "akij-essential-premium-basmati-1-kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳480",
+                "oldPriceValue": 480,
+                "price": "৳430",
+                "priceValue": 430,
+                "discountAmountValue": 50,
+                "discountAmount": "৳50",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6926aee5c17ff57800d9919b_Akij-Essential-Premium-Basmati-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6926aee5c17ff57800d9919b_Akij-Essential-Premium-Basmati-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6926aee5c17ff57800d9919b_Akij-Essential-Premium-Basmati-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6926aee5c17ff57800d9919b_Akij-Essential-Premium-Basmati-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Akij-Essential-Premium-Basmati-1kg_1",
+                "alternateText": "Akij-Essential-Premium-Basmati-1kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "6923d838445304f609f23633"
+        },
+        {
+            "name": "Akij Essential Suji 500gm",
+            "sku": "2402009",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "akij-essential-suji-500-gm",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳48",
+                "oldPriceValue": 48,
+                "price": "৳43",
+                "priceValue": 43,
+                "discountAmountValue": 5,
+                "discountAmount": "৳5",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6926aee0c17ff57800d99182_Akij-Essential-Suji-500gm_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6926aee0c17ff57800d99182_Akij-Essential-Suji-500gm_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6926aee0c17ff57800d99182_Akij-Essential-Suji-500gm_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6926aee0c17ff57800d99182_Akij-Essential-Suji-500gm_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Akij-Essential-Suji-500gm_1",
+                "alternateText": "Akij-Essential-Suji-500gm_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "6923d836445304f609f22739"
+        },
+        {
+            "name": "Sunshine Suji 500gm",
+            "sku": "2401360",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 3,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "sunshine-suji-500-gm",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳50",
+                "oldPriceValue": 50,
+                "price": "৳40",
+                "priceValue": 40,
+                "discountAmountValue": 10,
+                "discountAmount": "৳10",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/66963be8414c61225be9c4c5_Sunshine-Suji-500gm_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/66963be8414c61225be9c4c5_Sunshine-Suji-500gm_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/66963be8414c61225be9c4c5_Sunshine-Suji-500gm_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/66963be8414c61225be9c4c5_Sunshine-Suji-500gm_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Sunshine-Suji-500gm_1",
+                "alternateText": "Sunshine-Suji-500gm_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "66570bfda30da7ca620c5cb6"
+        },
+        {
+            "name": "Fortune Mustard Oil 500ml",
+            "sku": "2401727",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "Fortune-Mustard-Oil-500ml",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳195",
+                "oldPriceValue": 195,
+                "price": "৳165",
+                "priceValue": 165,
+                "discountAmountValue": 30,
+                "discountAmount": "৳30",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/6853e22d0c1fa0ca8bae4483_Fortune-Mustard-Oil-500ml_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/6853e22d0c1fa0ca8bae4483_Fortune-Mustard-Oil-500ml_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/6853e22d0c1fa0ca8bae4483_Fortune-Mustard-Oil-500ml_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/6853e22d0c1fa0ca8bae4483_Fortune-Mustard-Oil-500ml_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Fortune-Mustard-Oil-500ml_1",
+                "alternateText": "Fortune-Mustard-Oil-500ml_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": true,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "66570be5a30da7ca620c3f71"
+        },
+        {
+            "name": "ACI Pure Miniket (Jirashail) Rice 5kg",
+            "sku": "2400477",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-pure-premium-miniket-rice-5kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳480",
+                "oldPriceValue": 480,
+                "price": "৳460",
+                "priceValue": 460,
+                "discountAmountValue": 20,
+                "discountAmount": "৳20",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e6115075f231ec54d5_ACI-Pure-Premium-Miniket-Rice-5kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e6115075f231ec54d5_ACI-Pure-Premium-Miniket-Rice-5kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e6115075f231ec54d5_ACI-Pure-Premium-Miniket-Rice-5kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e6115075f231ec54d5_ACI-Pure-Premium-Miniket-Rice-5kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Pure-Premium-Miniket-Rice-5kg_1",
+                "alternateText": "ACI-Pure-Premium-Miniket-Rice-5kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Hot",
+                    "backgroundColor": "#f8c807",
+                    "active": true
+                },
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed5e4029080802d039a3"
+        },
+        {
+            "name": "ACI Pure Suji 500gm",
+            "sku": "2400067",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-pure-suji-500gm",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳50",
+                "oldPriceValue": 50,
+                "price": "৳45",
+                "priceValue": 45,
+                "discountAmountValue": 5,
+                "discountAmount": "৳5",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94da115075f231ec4f9d_ACI-Pure-Suji-500gm_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94da115075f231ec4f9d_ACI-Pure-Suji-500gm_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94da115075f231ec4f9d_ACI-Pure-Suji-500gm_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94da115075f231ec4f9d_ACI-Pure-Suji-500gm_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Pure-Suji-500gm_1",
+                "alternateText": "ACI-Pure-Suji-500gm_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed5b4029080802d0394f"
+        },
+        {
+            "name": "Fresh Rice Bran Oil 2Ltr.",
+            "sku": "2402005",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 2,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "fresh-rice-bran-oil-2-ltr",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳470",
+                "oldPriceValue": 470,
+                "price": "৳455",
+                "priceValue": 455,
+                "discountAmountValue": 15,
+                "discountAmount": "৳15",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6a8d07093c40c13404178685_Fresh-Rice-Bran-Oil-2Ltr-_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6a8d07093c40c13404178685_Fresh-Rice-Bran-Oil-2Ltr-_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6a8d07093c40c13404178685_Fresh-Rice-Bran-Oil-2Ltr-_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6a8d07093c40c13404178685_Fresh-Rice-Bran-Oil-2Ltr-_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Fresh-Rice-Bran-Oil-2Ltr-_1",
+                "alternateText": "Fresh-Rice-Bran-Oil-2Ltr-_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "68e612679710a4067f0d93e7"
+        },
+        {
+            "name": "Ecorganic Sunflower Oil 5Ltr.",
+            "sku": "2401841",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "Ecorganic-Sunflower-Oil-5Ltr-",
+            "showReviewInProductBox": false,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳2,250",
+                "oldPriceValue": 2250,
+                "price": "৳2,150",
+                "priceValue": 2150,
+                "discountAmountValue": 100,
+                "discountAmount": "৳100",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/686230ec240a7f4c4c8933d6_2401841_1.jpeg",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/686230ec240a7f4c4c8933d6_2401841_1.jpeg",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/686230ec240a7f4c4c8933d6_2401841_1.jpeg",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/686230ec240a7f4c4c8933d6_2401841_1.jpeg",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Picture of Ecorganic Sunflower Oil 5Ltr.",
+                "alternateText": "Picture of Ecorganic Sunflower Oil 5Ltr."
+            },
+            "enableBuyNow": false,
+            "unit": "",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "66570ba5e56e15b1377d9ea1"
+        },
+        {
+            "name": "Akij Essential Mustard Oil 1Ltr.",
+            "sku": "2402015",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "akij-essential-mustard-oil-1-ltr",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳370",
+                "oldPriceValue": 370,
+                "price": "৳330",
+                "priceValue": 330,
+                "discountAmountValue": 40,
+                "discountAmount": "৳40",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6926aee9c17ff57800d991a4_Akij-Essential-Mustard-Oil-1Ltr-_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6926aee9c17ff57800d991a4_Akij-Essential-Mustard-Oil-1Ltr-_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6926aee9c17ff57800d991a4_Akij-Essential-Mustard-Oil-1Ltr-_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6926aee9c17ff57800d991a4_Akij-Essential-Mustard-Oil-1Ltr-_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Akij-Essential-Mustard-Oil-1Ltr-_1",
+                "alternateText": "Akij-Essential-Mustard-Oil-1Ltr-_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "6923d83a445304f609f244e8"
+        },
+        {
+            "name": "Ondoliva Extra Virgin Olive Oil 1Ltr. ES (Pet)",
+            "sku": "2402001",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "ondoliva-extra-virgin-olive-oil-1-ltr-es-pet",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳2,350",
+                "oldPriceValue": 2350,
+                "price": "৳1,997.5",
+                "priceValue": 1997.5,
+                "discountAmountValue": 352.5,
+                "discountAmount": "৳352.5",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/68bfc4f0b6622f0b79eb331e_Ondoliva-Extra-Virgin-Olive-Oil-1Ltr-ES-Pet_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/68bfc4f0b6622f0b79eb331e_Ondoliva-Extra-Virgin-Olive-Oil-1Ltr-ES-Pet_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/68bfc4f0b6622f0b79eb331e_Ondoliva-Extra-Virgin-Olive-Oil-1Ltr-ES-Pet_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/68bfc4f0b6622f0b79eb331e_Ondoliva-Extra-Virgin-Olive-Oil-1Ltr-ES-Pet_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Ondoliva-Extra-Virgin-Olive-Oil-1Ltr-ES-Pet_1",
+                "alternateText": "Ondoliva-Extra-Virgin-Olive-Oil-1Ltr-ES-Pet_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "68bfc4b0b1151f1cf4b4bbd7"
+        },
+        {
+            "name": "Ondoliva Extra Virgin Olive Oil 1Ltr. ES",
+            "sku": "2402000",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "ondoliva-extra-virgin-olive-oil-1-ltr-es",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳2,550",
+                "oldPriceValue": 2550,
+                "price": "৳2,167.5",
+                "priceValue": 2167.5,
+                "discountAmountValue": 382.5,
+                "discountAmount": "৳382.5",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/68bfc4f3b6622f0b79eb34ed_Ondoliva-Extra-Virgin-Olive-Oil-1Ltr-ES_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/68bfc4f3b6622f0b79eb34ed_Ondoliva-Extra-Virgin-Olive-Oil-1Ltr-ES_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/68bfc4f3b6622f0b79eb34ed_Ondoliva-Extra-Virgin-Olive-Oil-1Ltr-ES_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/68bfc4f3b6622f0b79eb34ed_Ondoliva-Extra-Virgin-Olive-Oil-1Ltr-ES_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Ondoliva-Extra-Virgin-Olive-Oil-1Ltr-ES_1",
+                "alternateText": "Ondoliva-Extra-Virgin-Olive-Oil-1Ltr-ES_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "68bfc4afb1151f1cf4b4bb67"
+        },
+        {
+            "name": "Fresh Mustard Oil 500ml",
+            "sku": "2400072",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "fresh-mustard-oil-500ml-2",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳180",
+                "oldPriceValue": 180,
+                "price": "৳160",
+                "priceValue": 160,
+                "discountAmountValue": 20,
+                "discountAmount": "৳20",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/68170eb3063b088136a14184_Fresh-Mustard-Oil-500ml_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/68170eb3063b088136a14184_Fresh-Mustard-Oil-500ml_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/68170eb3063b088136a14184_Fresh-Mustard-Oil-500ml_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/68170eb3063b088136a14184_Fresh-Mustard-Oil-500ml_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Fresh-Mustard-Oil-500ml_1",
+                "alternateText": "Fresh-Mustard-Oil-500ml_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "68170e141a19f736434483a0"
+        },
+        {
+            "name": "Pusti Mustard Oil 1Ltr.",
+            "sku": "2400380",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "Pusti-Mustard-Oil-1Ltr-",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳370",
+                "oldPriceValue": 370,
+                "price": "৳320",
+                "priceValue": 320,
+                "discountAmountValue": 50,
+                "discountAmount": "৳50",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/66813516f077212bd74ef36c_Pusti-Mustard-Oil-1L_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/66813516f077212bd74ef36c_Pusti-Mustard-Oil-1L_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/66813516f077212bd74ef36c_Pusti-Mustard-Oil-1L_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/66813516f077212bd74ef36c_Pusti-Mustard-Oil-1L_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Pusti-Mustard-Oil-1L_1",
+                "alternateText": "Pusti-Mustard-Oil-1L_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "66570b93a30da7ca620be510"
+        },
+        {
+            "name": "ACI Nutrilife Black Rice 1kg",
+            "sku": "2401838",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-nutrilife-black-rice-1kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳250",
+                "oldPriceValue": 250,
+                "price": "৳230",
+                "priceValue": 230,
+                "discountAmountValue": 20,
+                "discountAmount": "৳20",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94fd115075f231ec65c1_ACI-Nutrilife-Black-Rice-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94fd115075f231ec65c1_ACI-Nutrilife-Black-Rice-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94fd115075f231ec65c1_ACI-Nutrilife-Black-Rice-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94fd115075f231ec65c1_ACI-Nutrilife-Black-Rice-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Nutrilife-Black-Rice-1kg_1",
+                "alternateText": "ACI-Nutrilife-Black-Rice-1kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Hot",
+                    "backgroundColor": "#f8c807",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed664029080802d03aa2"
+        },
+        {
+            "name": "Pusti Aromatic Chinigura Rice 1kg",
+            "sku": "2401697",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 5,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "pusti-aromatic-chinigura-rice-1kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳215",
+                "oldPriceValue": 215,
+                "price": "৳200",
+                "priceValue": 200,
+                "discountAmountValue": 15,
+                "discountAmount": "৳15",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f9115075f231ec623e_Pusti-Aromatic-Chinigura-Rice-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f9115075f231ec623e_Pusti-Aromatic-Chinigura-Rice-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f9115075f231ec623e_Pusti-Aromatic-Chinigura-Rice-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f9115075f231ec623e_Pusti-Aromatic-Chinigura-Rice-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "Pusti-Aromatic-Chinigura-Rice-1kg_1",
+                "alternateText": "Pusti-Aromatic-Chinigura-Rice-1kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Top Seller",
+                    "backgroundColor": "#0f766e",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed644029080802d03a72"
+        },
+        {
+            "name": "ACI Nutrilife Rice Bran Oil 2Ltr.",
+            "sku": "2400777",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 2,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-nutrilife-rice-bran-oil-2-liter-pet",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳500",
+                "oldPriceValue": 500,
+                "price": "৳485",
+                "priceValue": 485,
+                "discountAmountValue": 15,
+                "discountAmount": "৳15",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/67d7c78963084aa5c2f0ec31_ACI-Nutrilife-Rice-Bran-Oil-2L_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/67d7c78963084aa5c2f0ec31_ACI-Nutrilife-Rice-Bran-Oil-2L_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/67d7c78963084aa5c2f0ec31_ACI-Nutrilife-Rice-Bran-Oil-2L_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/67d7c78963084aa5c2f0ec31_ACI-Nutrilife-Rice-Bran-Oil-2L_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Nutrilife-Rice-Bran-Oil-2L_1",
+                "alternateText": "ACI-Nutrilife-Rice-Bran-Oil-2L_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Top Seller",
+                    "backgroundColor": "#0f766e",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed5f4029080802d039ca"
+        },
+        {
+            "name": "ACI Pure Maida 2kg",
+            "sku": "2400517",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-pure-maida-2kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳180",
+                "oldPriceValue": 180,
+                "price": "৳165",
+                "priceValue": 165,
+                "discountAmountValue": 15,
+                "discountAmount": "৳15",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e8115075f231ec5615_ACI-Pure-Maida-2kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e8115075f231ec5615_ACI-Pure-Maida-2kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e8115075f231ec5615_ACI-Pure-Maida-2kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e8115075f231ec5615_ACI-Pure-Maida-2kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Pure-Maida-2kg_1",
+                "alternateText": "ACI-Pure-Maida-2kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed5f4029080802d039b2"
+        },
+        {
+            "name": "ACI Pure Moshur Dal 1kg",
+            "sku": "2400497",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-pure-moshur-dal-1kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳185",
+                "oldPriceValue": 185,
+                "price": "৳177.8",
+                "priceValue": 177.8,
+                "discountAmountValue": 7.2,
+                "discountAmount": "৳7.2",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e7115075f231ec5570_ACI-Pure-Moshur-Dal-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e7115075f231ec5570_ACI-Pure-Moshur-Dal-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e7115075f231ec5570_ACI-Pure-Moshur-Dal-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e7115075f231ec5570_ACI-Pure-Moshur-Dal-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Pure-Moshur-Dal-1kg_1",
+                "alternateText": "ACI-Pure-Moshur-Dal-1kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed5e4029080802d039ac"
+        },
+        {
+            "name": "ACI Nutrilife Brown Atta 1kg",
+            "sku": "2400191",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-brown-atta-1kg",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳75",
+                "oldPriceValue": 75,
+                "price": "৳70",
+                "priceValue": 70,
+                "discountAmountValue": 5,
+                "discountAmount": "৳5",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94df115075f231ec509a_ACI-Brown-Atta-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94df115075f231ec509a_ACI-Brown-Atta-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94df115075f231ec509a_ACI-Brown-Atta-1kg_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94df115075f231ec509a_ACI-Brown-Atta-1kg_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Brown-Atta-1kg_1",
+                "alternateText": "ACI-Brown-Atta-1kg_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed5c4029080802d03973"
+        },
+        {
+            "name": "ACI Pure Mustard Oil 200ml",
+            "sku": "2400080",
+            "orderMinimumQuantity": 1,
+            "orderMaximumQuantity": 1000,
+            "orderPackageQuantity": 1,
+            "allowExpressDelivery": false,
+            "seName": "aci-pure-mustard-oil-200ml",
+            "showReviewInProductBox": true,
+            "ratingAverage": 0,
+            "totalReviews": 0,
+            "price": {
+                "oldPrice": "৳85",
+                "oldPriceValue": 85,
+                "price": "৳75",
+                "priceValue": 75,
+                "discountAmountValue": 10,
+                "discountAmount": "৳10",
+                "unitPriceValue": 0,
+                "discountMaxQuantity": 0,
+                "discountMinQuantity": 0
+            },
+            "picture": {
+                "largeDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94da115075f231ec4fa5_ACI-Pure-Mustard-Oil-200ml_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94da115075f231ec4fa5_ACI-Pure-Mustard-Oil-200ml_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "smallDeviceUrl": {
+                    "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94da115075f231ec4fa5_ACI-Pure-Mustard-Oil-200ml_1.webp",
+                    "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94da115075f231ec4fa5_ACI-Pure-Mustard-Oil-200ml_1.webp",
+                    "width": 420,
+                    "height": 336
+                },
+                "title": "ACI-Pure-Mustard-Oil-200ml_1",
+                "alternateText": "ACI-Pure-Mustard-Oil-200ml_1"
+            },
+            "enableBuyNow": false,
+            "unit": "Piece",
+            "deliveryInfo": "1-2 hours",
+            "allowAddToCart": true,
+            "cantAddOtherItems": false,
+            "uomType": 10,
+            "displayOrder": 0,
+            "stock": "InStock",
+            "isQuickView": false,
+            "isBestSeller": false,
+            "isNew": false,
+            "ribbons": [
+                {
+                    "title": "Most Picked",
+                    "backgroundColor": "#ff7406",
+                    "active": true
+                }
+            ],
+            "status": "Available",
+            "hasMultipleAttributes": false,
+            "id": "65efed5b4029080802d03955"
+        }
+    ],
+    "pageIndex": 0,
+    "pageNumber": 1,
+    "totalItems": 139,
+    "totalPages": 3,
+    "firstItem": 1,
+    "lastItem": 50,
+    "hasPreviousPage": false,
+    "hasNextPage": true
+}
