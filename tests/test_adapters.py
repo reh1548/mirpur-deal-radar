@@ -24,8 +24,11 @@ from src.models import (
 from src.scrapers import (
     AdapterResult,
     BaseAdapter,
+    SHWAPNO_DEALS_PAGE_URL,
     SHWAPNO_DEALS_URL,
+    SHWAPNO_FALLBACK_CAMPAIGN_ID,
     ShwapnoAdapter,
+    ShwapnoScraper,
     run_adapters,
 )
 from src.scrapers.base import (
@@ -36,6 +39,9 @@ from src.scrapers.base import (
 )
 
 FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "shwapno_sample.json"
+DEALS_PAGE_FIXTURE_PATH = (
+    Path(__file__).resolve().parent / "fixtures" / "shwapno_deals_page.html"
+)
 FIXED_TS = datetime(2026, 12, 19, 2, 0, tzinfo=timezone.utc)
 
 
@@ -86,6 +92,18 @@ class FailingAdapter(BaseAdapter):
 def shwapno_fixture() -> dict[str, Any]:
     with FIXTURE_PATH.open("r", encoding="utf-8") as handle:
         return json.load(handle)
+
+
+@pytest.fixture(scope="module")
+def shwapno_deals_page_html() -> str:
+    return DEALS_PAGE_FIXTURE_PATH.read_text(encoding="utf-8")
+
+
+def _single_campaign_html(campaign_id: str = SHWAPNO_FALLBACK_CAMPAIGN_ID) -> str:
+    return (
+        f'<script>self.__next_f.push([1,"[\\"$\\",\\"div\\",\\"{campaign_id}\\",'
+        '{\\"className\\":\\"w-full sm:w-1/2 md:w-1/3 mb-4 brand-item px-2\\"}]"])</script>'
+    )
 
 
 def _sample_raw_product(
@@ -514,6 +532,8 @@ def test_shwapno_scrape_single_page_exact_url_and_headers(
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen_requests.append(request)
+        if str(request.url) == SHWAPNO_DEALS_PAGE_URL:
+            return httpx.Response(200, text=_single_campaign_html())
         return httpx.Response(200, json=shwapno_fixture)
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
@@ -526,11 +546,14 @@ def test_shwapno_scrape_single_page_exact_url_and_headers(
         products = adapter.scrape()
 
     assert len(products) == 39
-    assert len(seen_requests) == 1
-    assert str(seen_requests[0].url) == SHWAPNO_DEALS_URL
-    assert seen_requests[0].headers["user-agent"] == DEFAULT_USER_AGENT
-    assert seen_requests[0].headers["referer"] == "https://www.shwapno.com/"
-    assert clock.sleeps == []
+    assert len(seen_requests) == 2
+    assert str(seen_requests[0].url) == SHWAPNO_DEALS_PAGE_URL
+    assert "text/html" in seen_requests[0].headers["accept"]
+    assert str(seen_requests[1].url) == SHWAPNO_DEALS_URL
+    assert seen_requests[1].headers["user-agent"] == DEFAULT_USER_AGENT
+    assert seen_requests[1].headers["referer"] == "https://www.shwapno.com/"
+    assert len(clock.sleeps) == 1
+    assert DEFAULT_MIN_DELAY_SECONDS <= clock.sleeps[0] <= DEFAULT_MAX_DELAY_SECONDS
 
 
 def test_shwapno_scrape_paginates_rate_limits_and_deduplicates(
@@ -564,6 +587,8 @@ def test_shwapno_scrape_paginates_rate_limits_and_deduplicates(
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen_urls.append(str(request.url))
+        if str(request.url) == SHWAPNO_DEALS_PAGE_URL:
+            return httpx.Response(200, text=_single_campaign_html())
         if request.url.params.get("pageNumber") == "2":
             return httpx.Response(200, json=page2)
         return httpx.Response(200, json=page1)
@@ -578,11 +603,15 @@ def test_shwapno_scrape_paginates_rate_limits_and_deduplicates(
         )
         products = adapter.scrape()
 
-    assert len(seen_urls) == 2
-    assert seen_urls[0] == SHWAPNO_DEALS_URL
-    assert "pageNumber=2" in seen_urls[1]
-    assert len(clock.sleeps) == 1
-    assert DEFAULT_MIN_DELAY_SECONDS <= clock.sleeps[0] <= DEFAULT_MAX_DELAY_SECONDS
+    assert len(seen_urls) == 3
+    assert seen_urls[0] == SHWAPNO_DEALS_PAGE_URL
+    assert seen_urls[1] == SHWAPNO_DEALS_URL
+    assert "pageNumber=2" in seen_urls[2]
+    assert len(clock.sleeps) == 2
+    assert all(
+        DEFAULT_MIN_DELAY_SECONDS <= delay <= DEFAULT_MAX_DELAY_SECONDS
+        for delay in clock.sleeps
+    )
     assert len(products) == 40
     assert products[-1].external_id == "page2-unique-id"
 
@@ -593,6 +622,8 @@ def test_shwapno_scrape_pagination_preserves_query_params() -> None:
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen_requests.append(request)
+        if str(request.url) == SHWAPNO_DEALS_PAGE_URL:
+            return httpx.Response(200, text=_single_campaign_html())
         page_number = int(request.url.params.get("pageNumber", "1"))
         return httpx.Response(
             200,
@@ -623,27 +654,27 @@ def test_shwapno_scrape_pagination_preserves_query_params() -> None:
         products = adapter.scrape()
 
     assert len(products) == 3
-    assert len(seen_requests) == 3
+    assert len(seen_requests) == 4
+    assert str(seen_requests[0].url) == SHWAPNO_DEALS_PAGE_URL
 
-    p1_params = seen_requests[0].url.params
+    p1_params = seen_requests[1].url.params
     assert p1_params.get("orderby") == "5"
-    assert p1_params.get("id") == "662a35d5d965db51765fa97d"
+    assert p1_params.get("id") == SHWAPNO_FALLBACK_CAMPAIGN_ID
     assert "pageNumber" not in p1_params
 
-    for idx, expected_page in ((1, "2"), (2, "3")):
+    for idx, expected_page in ((2, "2"), (3, "3")):
         params = seen_requests[idx].url.params
         assert params.get("orderby") == "5"
-        assert params.get("id") == "662a35d5d965db51765fa97d"
+        assert params.get("id") == SHWAPNO_FALLBACK_CAMPAIGN_ID
         assert params.get("pageNumber") == expected_page
 
 
 def test_shwapno_safe_scrape_403_never_retries() -> None:
     clock = FakeClock()
-    attempts = 0
+    seen_urls: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
-        nonlocal attempts
-        attempts += 1
+        seen_urls.append(str(request.url))
         return httpx.Response(403, text="Blocked")
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
@@ -656,8 +687,222 @@ def test_shwapno_safe_scrape_403_never_retries() -> None:
 
     assert result.status == "failed"
     assert result.products == []
-    assert attempts == 1
-    assert clock.sleeps == []
+    assert seen_urls == [SHWAPNO_DEALS_PAGE_URL, SHWAPNO_DEALS_URL]
+    assert len(clock.sleeps) == 1
+    assert DEFAULT_MIN_DELAY_SECONDS <= clock.sleeps[0] <= DEFAULT_MAX_DELAY_SECONDS
+
+
+# ---------------------------------------------------------------------------
+# Shwapno campaign auto-discovery & cross-campaign deduplication
+# ---------------------------------------------------------------------------
+
+
+def test_shwapno_scraper_alias_matches_adapter() -> None:
+    assert ShwapnoScraper is ShwapnoAdapter
+
+
+def test_shwapno_extract_campaign_ids_from_real_deals_page_fixture(
+    shwapno_deals_page_html: str,
+) -> None:
+    ids = ShwapnoAdapter.extract_campaign_ids(shwapno_deals_page_html)
+    assert ids == [
+        "662a35d5d965db51765fa97d",
+        "66d9913ce159d315bfa55ada",
+        "6625f755c73e4d62ca771441",
+        "661e41d6366a4503f1b54ee5",
+        "6a61edb61b630f8cacf342e6",
+        "661e3dfb366a4503f1b19391",
+        "662123ad6068f8347ebab3ad",
+    ]
+    assert len(ids) == len(set(ids))
+    # Cloudfront image ObjectIDs inside the fixture must not be treated as campaigns.
+    assert "662a3e1b4e4f8663d0a95324" not in ids
+
+
+def test_shwapno_extract_campaign_ids_handles_api_urls_and_deduplicates() -> None:
+    html = (
+        '<html><body>'
+        '<a href="/api/deals/products?orderby=5&id=AAAAAAAAAAAAAAAAAAAAAAAA">A</a>'
+        '<a href="/api/deals/products?id=bbbbbbbbbbbbbbbbbbbbbbbb&orderby=5">B</a>'
+        '<a href="/api/deals/products?orderby=5&id=aaaaaaaaaaaaaaaaaaaaaaaa">Dup</a>'
+        '</body></html>'
+    )
+    assert ShwapnoAdapter.extract_campaign_ids(html) == [
+        "aaaaaaaaaaaaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbbbbbbbbbbb",
+    ]
+
+
+def test_shwapno_scrape_discovers_multiple_campaigns_and_deduplicates() -> None:
+    clock = FakeClock()
+    campaign_a = "111111111111111111111111"
+    campaign_b = "222222222222222222222222"
+    seen_urls: list[str] = []
+
+    deals_html = _single_campaign_html(campaign_a) + _single_campaign_html(campaign_b)
+    shared_item = {
+        "id": "shared-prod-1",
+        "name": "Miniket Rice 5 kg",
+        "seName": "miniket-rice-5-kg",
+        "price": {"oldPriceValue": 400, "priceValue": 360},
+        "stock": "InStock",
+        "status": "Available",
+    }
+    only_a = {
+        "id": "camp-a-item",
+        "name": "Soybean Oil 1 L",
+        "seName": "soybean-oil-1-l",
+        "price": {"oldPriceValue": 190, "priceValue": 175},
+        "stock": "InStock",
+        "status": "Available",
+    }
+    only_b = {
+        "id": "camp-b-item",
+        "name": "Deshi Potato 1 kg",
+        "seName": "deshi-potato-1-kg",
+        "price": {"oldPriceValue": 40, "priceValue": 32},
+        "stock": "InStock",
+        "status": "Available",
+    }
+    shared_item_camp_b = copy.deepcopy(shared_item)
+    shared_item_camp_b["name"] = "Miniket Rice 5 kg (Campaign B Duplicate)"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        if str(request.url) == SHWAPNO_DEALS_PAGE_URL:
+            return httpx.Response(200, text=deals_html)
+        cid = request.url.params.get("id")
+        if cid == campaign_a:
+            return httpx.Response(
+                200,
+                json={"products": [shared_item, only_a], "hasNextPage": False},
+            )
+        if cid == campaign_b:
+            return httpx.Response(
+                200,
+                json={"products": [shared_item_camp_b, only_b], "hasNextPage": False},
+            )
+        return httpx.Response(404)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = ShwapnoAdapter(
+            client=client,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        products = adapter.scrape()
+
+    assert seen_urls[0] == SHWAPNO_DEALS_PAGE_URL
+    assert f"id={campaign_a}" in seen_urls[1]
+    assert f"id={campaign_b}" in seen_urls[2]
+    assert len(clock.sleeps) == 2
+    assert all(
+        DEFAULT_MIN_DELAY_SECONDS <= delay <= DEFAULT_MAX_DELAY_SECONDS
+        for delay in clock.sleeps
+    )
+    assert [p.external_id for p in products] == [
+        "shared-prod-1",
+        "camp-a-item",
+        "camp-b-item",
+    ]
+    assert products[0].name == "Miniket Rice 5 kg"
+
+
+def test_shwapno_scrape_falls_back_when_deals_page_has_no_campaigns(
+    shwapno_fixture: dict[str, Any],
+) -> None:
+    clock = FakeClock()
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        if str(request.url) == SHWAPNO_DEALS_PAGE_URL:
+            return httpx.Response(200, text="<html><body>No active deals</body></html>")
+        return httpx.Response(200, json=shwapno_fixture)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = ShwapnoAdapter(
+            client=client,
+            max_pages=1,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        products = adapter.scrape()
+
+    assert seen_urls == [SHWAPNO_DEALS_PAGE_URL, SHWAPNO_DEALS_URL]
+    assert len(products) == 39
+
+
+@pytest.mark.parametrize("failure_mode", ["http_500", "timeout"])
+def test_shwapno_scrape_falls_back_when_deals_page_fetch_fails(
+    failure_mode: str,
+    shwapno_fixture: dict[str, Any],
+) -> None:
+    clock = FakeClock()
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        if str(request.url) == SHWAPNO_DEALS_PAGE_URL:
+            if failure_mode == "http_500":
+                return httpx.Response(500, text="Server Error")
+            raise httpx.ReadTimeout("timed out", request=request)
+        return httpx.Response(200, json=shwapno_fixture)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = ShwapnoAdapter(
+            client=client,
+            max_pages=1,
+            max_retries=0,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        products = adapter.scrape()
+
+    assert seen_urls == [SHWAPNO_DEALS_PAGE_URL, SHWAPNO_DEALS_URL]
+    assert len(products) == 39
+
+
+def test_shwapno_scrape_isolates_single_campaign_failure() -> None:
+    clock = FakeClock()
+    bad_campaign = "aaaaaaaaaaaaaaaaaaaaaaaa"
+    good_campaign = "bbbbbbbbbbbbbbbbbbbbbbbb"
+
+    deals_html = _single_campaign_html(bad_campaign) + _single_campaign_html(
+        good_campaign
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == SHWAPNO_DEALS_PAGE_URL:
+            return httpx.Response(200, text=deals_html)
+        if request.url.params.get("id") == bad_campaign:
+            return httpx.Response(404, text="Campaign expired")
+        return httpx.Response(
+            200,
+            json={
+                "products": [
+                    {
+                        "id": "good-item-1",
+                        "name": "Fresh Sugar 1 kg",
+                        "seName": "fresh-sugar-1-kg",
+                        "price": {"oldPriceValue": 140, "priceValue": 125},
+                        "stock": "InStock",
+                        "status": "Available",
+                    }
+                ],
+                "hasNextPage": False,
+            },
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = ShwapnoAdapter(
+            client=client,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        products = adapter.scrape()
+
+    assert [p.external_id for p in products] == ["good-item-1"]
 
 
 def test_shwapno_fixture_integrates_with_normalizer_and_scorer(

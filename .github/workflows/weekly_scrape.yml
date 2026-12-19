@@ -1,16 +1,16 @@
-name: Weekly Deal Scrape
+name: Daily Deal Scrape
 
 on:
   schedule:
-    # Every Friday at 02:00 UTC / 08:00 AM BST
-    - cron: "0 2 * * 5"
+    # Daily at 02:00 UTC / 08:00 AM BST
+    - cron: "0 2 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: weekly-scrape
+  group: daily-scrape
   cancel-in-progress: false
 
 jobs:
@@ -34,10 +34,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install .
 
-      - name: Run weekly deal scrape
+      - name: Run daily deal scrape
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           PWA_URL: ${{ secrets.PWA_URL }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: python -m src.cli run
 
       - name: Commit and push updated deals.json if changed
@@ -49,5 +50,5 @@ jobs:
             echo "No changes to docs/data/deals.json; skipping commit."
             exit 0
           fi
-          git commit -m "chore(data): update weekly deals ($(date -u +%Y-%m-%d))"
+          git commit -m "chore(data): update daily deals ($(date -u +%Y-%m-%d))"
           git push

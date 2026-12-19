@@ -1,11 +1,11 @@
 # SPEC.md — Mirpur Deal Radar (v1)
 
 ## 1. Objective
-A zero-cost, weekly grocery deal aggregator for Pallabi / Mirpur 11, Dhaka.
-Every Friday at 08:00 AM BST (`0 2 * * 5` UTC), a GitHub Actions job scrapes active discounts from supported stores, normalizes prices to base units (BDT/kg, BDT/L, BDT/pc), subtracts round-trip transport or delivery costs, updates a static Mobile PWA (`docs/data/deals.json`), and sends a Top 5 summary to Telegram.
+A zero-cost, daily grocery deal aggregator for Pallabi / Mirpur 11, Dhaka.
+Every day at 08:00 AM BST (`0 2 * * *` UTC), a GitHub Actions job scrapes active discounts from supported stores, normalizes prices to base units (BDT/kg, BDT/L, BDT/pc), subtracts round-trip transport or delivery costs, updates a static Mobile PWA (`docs/data/deals.json`), and sends ntfy push alerts on Fridays (BST) or manual `workflow_dispatch`.
 
 ## 2. Scope & Store Cost Matrix (v1)
-Only include stores with reliable web/JSON endpoints. Prince Bazar (no catalog) and Pandamart/Foodi (aggressive WAF blocking datacenter IPs) are explicitly OUT OF SCOPE for v1.
+Only include stores with reliable web/JSON endpoints. Pandamart/Foodi (aggressive WAF blocking datacenter IPs) are explicitly OUT OF SCOPE for v1.
 
 | Store ID | Display Name | Location / Type | Round-Trip / Delivery Cost (BDT) | Free Delivery Threshold (BDT) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -13,11 +13,13 @@ Only include stores with reliable web/JSON endpoints. Prince Bazar (no catalog) 
 | `shwapno` | Shwapno | Mirpur 10 / 11 (Bata) | 80 (Rickshaw RT) | N/A |
 | `meenabazar` | Meena Bazar | Mirpur 10 / 12 | 90 (Rickshaw RT) | N/A |
 | `agora` | Agora | ECB Chattar | 100 (Rickshaw RT) | N/A |
+| `princebazar` | Prince Bazar | Mirpur Block-B | 70 (Rickshaw RT) | 1450 |
+| `dailyshopping` | Daily Shopping | Mirpur 12 Block-B | 70 (Rickshaw RT) | N/A |
 
 ## 3. Data Contracts (Pydantic v2)
 
 ### `RawProduct` (Adapter Output)
-- `store_id: Literal["chaldal", "shwapno", "meenabazar", "agora"]`
+- `store_id: Literal["chaldal", "shwapno", "meenabazar", "agora", "princebazar", "dailyshopping"]`
 - `external_id: str`
 - `name: str`
 - `regular_price: float` (must be > 0)

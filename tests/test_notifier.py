@@ -20,6 +20,7 @@ from src.engine.notifier import (
     build_ntfy_headers,
     format_notification_body,
     send_ntfy_notification,
+    should_send_notification,
 )
 from src.models import (
     DealsPayload,
@@ -32,7 +33,9 @@ from src.models import (
 from src.scrapers import ShwapnoAdapter
 
 FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "shwapno_sample.json"
-FIXED_TS = datetime(2026, 12, 19, 2, 0, tzinfo=timezone.utc)
+FRIDAY_TS = datetime(2026, 12, 18, 2, 0, tzinfo=timezone.utc)  # Friday 08:00 BST
+SATURDAY_TS = datetime(2026, 12, 19, 2, 0, tzinfo=timezone.utc)  # Saturday 08:00 BST
+FIXED_TS = FRIDAY_TS
 SECRET_TOPIC = "mirpur-radar-secret-topic-98765"
 SAMPLE_PWA_URL = "https://example.github.io/mirpur-deal-radar/"
 
@@ -56,6 +59,7 @@ class FakeClock:
 def _clear_notifier_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("NTFY_TOPIC", raising=False)
     monkeypatch.delenv("PWA_URL", raising=False)
+    monkeypatch.delenv("GITHUB_EVENT_NAME", raising=False)
 
 
 @pytest.fixture(scope="module")
@@ -84,7 +88,7 @@ def _make_staple_deal(store_id: StoreId, external_id: str) -> NormalizedDeal:
     )
 
 
-def _make_payload() -> DealsPayload:
+def _make_payload(*, generated_at: datetime = FIXED_TS) -> DealsPayload:
     summaries = [
         StoreSummary(
             store_id="chaldal",
@@ -133,7 +137,7 @@ def _make_payload() -> DealsPayload:
         _make_staple_deal("shwapno", "s-2"),
     ]
     return DealsPayload(
-        generated_at=FIXED_TS,
+        generated_at=generated_at,
         store_summaries=summaries,
         top_deals=staples,
         staple_deals=staples,
@@ -148,7 +152,7 @@ def test_format_notification_body_includes_verdicts_savings_and_staple_counts() 
 
     assert body.isascii()
     assert body.splitlines() == [
-        "Net Landed Verdict (2026-12-19)",
+        "Net Landed Verdict (2026-12-18)",
         "Chaldal: worth_it (+125.50 BDT net, 1 staple)",
         "Shwapno: worth_it (+354 BDT net, 2 staples)",
         "Meena Bazar: skip (-59 BDT net, 0 staples)",
@@ -181,7 +185,7 @@ def test_format_notification_body_fallback_names_and_empty_summaries() -> None:
         staple_deals=[],
     )
     assert format_notification_body(empty_payload).splitlines() == [
-        "Net Landed Verdict (2026-12-19)",
+        "Net Landed Verdict (2026-12-18)",
         "No store data available.",
     ]
 
@@ -351,6 +355,7 @@ def test_cli_live_run_sends_single_ntfy_notification(
 ) -> None:
     monkeypatch.setenv("NTFY_TOPIC", SECRET_TOPIC)
     monkeypatch.setenv("PWA_URL", SAMPLE_PWA_URL)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
 
     clock = FakeClock()
     post_calls: list[dict[str, Any]] = []
@@ -393,6 +398,8 @@ def test_cli_live_run_sends_single_ntfy_notification(
     assert "Chaldal: skip [failed] (-59 BDT net, 0 staples)" in body
     assert "Meena Bazar: skip [failed] (-90 BDT net, 0 staples)" in body
     assert "Agora: skip [failed] (-100 BDT net, 0 staples)" in body
+    assert "Prince Bazar: skip [failed] (-70 BDT net, 0 staples)" in body
+    assert "Daily Shopping: skip [failed] (-70 BDT net, 0 staples)" in body
 
 
 def test_cli_live_run_skips_notification_when_topic_unset(
@@ -434,6 +441,7 @@ def test_cli_live_run_succeeds_when_ntfy_times_out(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("NTFY_TOPIC", SECRET_TOPIC)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
 
     def timeout_post(url: str, **kwargs: Any) -> httpx.Response:
         raise httpx.TimeoutException(
@@ -464,3 +472,163 @@ def test_cli_live_run_succeeds_when_ntfy_times_out(
     assert exit_code == 0
     assert output_path.is_file()
     DealsPayload.model_validate_json(output_path.read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------------------
+# Friday-only / manual workflow_dispatch notification gating
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("day_of_month", "expected"),
+    [
+        (14, False),  # Monday
+        (15, False),  # Tuesday
+        (16, False),  # Wednesday
+        (17, False),  # Thursday
+        (18, True),   # Friday
+        (19, False),  # Saturday
+        (20, False),  # Sunday
+    ],
+)
+@pytest.mark.parametrize("event_name", [None, "schedule"])
+def test_should_send_notification_weekday_gating(
+    day_of_month: int,
+    expected: bool,
+    event_name: str | None,
+) -> None:
+    ts = datetime(2026, 12, day_of_month, 2, 0, tzinfo=timezone.utc)
+    assert should_send_notification(now=ts, event_name=event_name) is expected
+
+
+def test_should_send_notification_respects_dhaka_bst_midnight_boundary() -> None:
+    # Thursday 18:30 UTC == Friday 00:30 BST -> allowed
+    thu_late_utc = datetime(2026, 12, 17, 18, 30, tzinfo=timezone.utc)
+    assert should_send_notification(now=thu_late_utc, event_name="schedule") is True
+
+    # Friday 18:30 UTC == Saturday 00:30 BST -> gated off
+    fri_late_utc = datetime(2026, 12, 18, 18, 30, tzinfo=timezone.utc)
+    assert should_send_notification(now=fri_late_utc, event_name="schedule") is False
+
+
+@pytest.mark.parametrize(
+    "event_value",
+    ["workflow_dispatch", "WORKFLOW_DISPATCH", "  workflow_dispatch  "],
+)
+def test_should_send_notification_allows_manual_workflow_dispatch(
+    event_value: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GITHUB_EVENT_NAME", event_value)
+    assert should_send_notification(now=SATURDAY_TS) is True
+
+
+def test_should_send_notification_force_overrides_weekday() -> None:
+    assert (
+        should_send_notification(now=SATURDAY_TS, event_name="schedule", force=True)
+        is True
+    )
+
+
+@pytest.mark.parametrize("event_name", [None, "schedule"])
+def test_send_ntfy_notification_skips_on_non_friday_without_leaking_topic(
+    event_name: str | None,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.setenv("NTFY_TOPIC", SECRET_TOPIC)
+    if event_name is not None:
+        monkeypatch.setenv("GITHUB_EVENT_NAME", event_name)
+
+    def fail_if_called(*args: Any, **kwargs: Any) -> httpx.Response:
+        raise AssertionError("httpx.post must not be called on non-Friday schedules")
+
+    monkeypatch.setattr(httpx, "post", fail_if_called)
+
+    with caplog.at_level(logging.INFO, logger="src.engine.notifier"):
+        sent = send_ntfy_notification(_make_payload(generated_at=SATURDAY_TS))
+
+    assert sent is False
+    assert "skipping ntfy notification" in caplog.text.lower()
+    assert SECRET_TOPIC not in caplog.text
+
+
+def test_send_ntfy_notification_sends_on_friday_and_manual_dispatch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("NTFY_TOPIC", SECRET_TOPIC)
+    calls: list[str] = []
+
+    def fake_post(url: str, **kwargs: Any) -> httpx.Response:
+        calls.append(url)
+        return httpx.Response(200, request=httpx.Request("POST", url), text="ok")
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+
+    assert (
+        send_ntfy_notification(
+            _make_payload(generated_at=FRIDAY_TS), event_name="schedule"
+        )
+        is True
+    )
+    assert (
+        send_ntfy_notification(
+            _make_payload(generated_at=SATURDAY_TS), event_name="workflow_dispatch"
+        )
+        is True
+    )
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize(
+    ("generated_at", "event_name", "expected_posts"),
+    [
+        (SATURDAY_TS, "schedule", 0),
+        (FRIDAY_TS, "schedule", 1),
+        (SATURDAY_TS, "workflow_dispatch", 1),
+    ],
+)
+def test_cli_run_pipeline_ntfy_gating(
+    tmp_path: Path,
+    shwapno_fixture: dict[str, Any],
+    generated_at: datetime,
+    event_name: str,
+    expected_posts: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("NTFY_TOPIC", SECRET_TOPIC)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", event_name)
+
+    post_calls: list[str] = []
+
+    def fake_post(url: str, **kwargs: Any) -> httpx.Response:
+        post_calls.append(url)
+        return httpx.Response(200, request=httpx.Request("POST", url), text="ok")
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+
+    clock = FakeClock()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=shwapno_fixture)
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    try:
+        adapter = ShwapnoAdapter(
+            client=client,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        output_path = tmp_path / "gated_deals.json"
+        cli.run_pipeline(
+            dry_run=False,
+            output_path=output_path,
+            adapters=[adapter],
+            generated_at=generated_at,
+        )
+    finally:
+        client.close()
+
+    assert output_path.is_file()
+    DealsPayload.model_validate_json(output_path.read_text(encoding="utf-8"))
+    assert len(post_calls) == expected_posts

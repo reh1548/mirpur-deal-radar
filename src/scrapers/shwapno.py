@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from datetime import datetime, timezone
 from typing import Any, ClassVar, Optional
 from collections.abc import Mapping
@@ -16,14 +17,29 @@ from src.scrapers.base import BaseAdapter
 logger = logging.getLogger(__name__)
 
 SHWAPNO_BASE_URL = "https://www.shwapno.com"
+SHWAPNO_DEALS_PAGE_URL = f"{SHWAPNO_BASE_URL}/deals"
+SHWAPNO_DEALS_API_URL = f"{SHWAPNO_BASE_URL}/api/deals/products"
+SHWAPNO_FALLBACK_CAMPAIGN_ID = "662a35d5d965db51765fa97d"
 SHWAPNO_DEALS_URL = (
-    "https://www.shwapno.com/api/deals/products?orderby=5&id=662a35d5d965db51765fa97d"
+    f"{SHWAPNO_DEALS_API_URL}?orderby=5&id={SHWAPNO_FALLBACK_CAMPAIGN_ID}"
 )
 DEFAULT_MAX_PAGES = 10
+
+_RSC_CAMPAIGN_ID_RE = re.compile(
+    r'\\?"div\\?"\s*,\s*\\?"([0-9a-f]{24})\\?"\s*,\s*\{\s*\\?"className\\?"\s*:\s*\\?"[^"]*brand-item[^"]*\\?"',
+    re.IGNORECASE,
+)
+_API_CAMPAIGN_ID_RE = re.compile(
+    r'/api/deals/products\?[^"\'\\<>\s]*?\bid=([0-9a-f]{24})\b',
+    re.IGNORECASE,
+)
 
 _SHWAPNO_HEADERS: dict[str, str] = {
     "Referer": f"{SHWAPNO_BASE_URL}/",
     "Origin": SHWAPNO_BASE_URL,
+}
+_SHWAPNO_HTML_HEADERS: dict[str, str] = {
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 }
 
 _IN_STOCK_VALUES = frozenset({"instock", "in stock", "available"})
@@ -81,6 +97,8 @@ class ShwapnoAdapter(BaseAdapter):
         self,
         *,
         deals_url: str = SHWAPNO_DEALS_URL,
+        deals_page_url: str = SHWAPNO_DEALS_PAGE_URL,
+        fallback_campaign_id: str = SHWAPNO_FALLBACK_CAMPAIGN_ID,
         max_pages: int = DEFAULT_MAX_PAGES,
         headers: Optional[Mapping[str, str]] = None,
         **kwargs: Any,
@@ -92,7 +110,59 @@ class ShwapnoAdapter(BaseAdapter):
             merged_headers.update(headers)
         super().__init__(headers=merged_headers, **kwargs)
         self.deals_url = deals_url
+        self.deals_page_url = deals_page_url
+        self.fallback_campaign_id = fallback_campaign_id
         self.max_pages = max_pages
+
+    @classmethod
+    def extract_campaign_ids(cls, html: str) -> list[str]:
+        """Extract unique active campaign IDs from Shwapno's /deals HTML/RSC."""
+        matches = [
+            match.lower()
+            for pattern in (_RSC_CAMPAIGN_ID_RE, _API_CAMPAIGN_ID_RE)
+            for match in pattern.findall(html)
+        ]
+        return list(dict.fromkeys(matches))
+
+    def discover_campaign_ids(self) -> list[str]:
+        """Fetch active campaign IDs from /deals, falling back on error or empty result."""
+        try:
+            response = self.request(
+                "GET", self.deals_page_url, headers=_SHWAPNO_HTML_HEADERS
+            )
+        except httpx.HTTPError as exc:
+            logger.warning(
+                "[%s] Failed to fetch deals page %s (%s); falling back to %s",
+                self.store_id,
+                self.deals_page_url,
+                type(exc).__name__,
+                self.fallback_campaign_id,
+            )
+            return [self.fallback_campaign_id]
+
+        campaign_ids = self.extract_campaign_ids(response.text)
+        if not campaign_ids:
+            logger.warning(
+                "[%s] No deal campaign IDs discovered on %s; falling back to %s",
+                self.store_id,
+                self.deals_page_url,
+                self.fallback_campaign_id,
+            )
+            return [self.fallback_campaign_id]
+
+        logger.info(
+            "[%s] Discovered %d active deal campaign(s): %s",
+            self.store_id,
+            len(campaign_ids),
+            ", ".join(campaign_ids),
+        )
+        return campaign_ids
+
+    def _build_campaign_page_url(self, campaign_id: str, page: int) -> str:
+        params: dict[str, str] = {"id": campaign_id}
+        if page > 1:
+            params["pageNumber"] = str(page)
+        return str(httpx.URL(self.deals_url).copy_merge_params(params))
 
     @classmethod
     def _parse_product(
@@ -189,34 +259,48 @@ class ShwapnoAdapter(BaseAdapter):
         return parsed
 
     def scrape(self) -> list[RawProduct]:
-        """Fetch and paginate active deals from Shwapno's JSON deals endpoint."""
+        """Discover active deal campaigns, paginate each, and deduplicate products."""
         scraped_at = datetime.now(timezone.utc)
+        campaign_ids = self.discover_campaign_ids()
         collected: list[RawProduct] = []
         seen_ids: set[str] = set()
+        succeeded_campaigns = 0
+        last_error: Optional[Exception] = None
 
-        for page in range(1, self.max_pages + 1):
-            if page == 1:
-                page_url = self.deals_url
-            else:
-                page_url = str(
-                    httpx.URL(self.deals_url).copy_merge_params(
-                        {"pageNumber": str(page)}
-                    )
+        for campaign_id in campaign_ids:
+            try:
+                for page in range(1, self.max_pages + 1):
+                    page_url = self._build_campaign_page_url(campaign_id, page)
+                    payload = self.get_json(page_url)
+
+                    page_products = self.parse_payload(payload, scraped_at=scraped_at)
+                    for product in page_products:
+                        if product.external_id not in seen_ids:
+                            seen_ids.add(product.external_id)
+                            collected.append(product)
+
+                    if not payload["products"]:
+                        break
+                    if not payload.get("hasNextPage"):
+                        break
+                    total_pages = payload.get("totalPages")
+                    if isinstance(total_pages, int) and page >= total_pages:
+                        break
+                succeeded_campaigns += 1
+            except (httpx.HTTPError, ValueError) as exc:
+                last_error = exc
+                logger.warning(
+                    "[%s] Campaign %s failed (%s: %s); continuing",
+                    self.store_id,
+                    campaign_id,
+                    type(exc).__name__,
+                    exc,
                 )
-            payload = self.get_json(page_url)
 
-            page_products = self.parse_payload(payload, scraped_at=scraped_at)
-            for product in page_products:
-                if product.external_id not in seen_ids:
-                    seen_ids.add(product.external_id)
-                    collected.append(product)
-
-            if not payload["products"]:
-                break
-            if not payload.get("hasNextPage"):
-                break
-            total_pages = payload.get("totalPages")
-            if isinstance(total_pages, int) and page >= total_pages:
-                break
+        if succeeded_campaigns == 0 and last_error is not None:
+            raise last_error
 
         return collected
+
+
+ShwapnoScraper = ShwapnoAdapter

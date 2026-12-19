@@ -31,6 +31,22 @@
       "transport_type": "rickshaw_rt",
       "transport_cost": 100.0,
       "free_delivery_threshold": null
+    },
+    {
+      "store_id": "princebazar",
+      "display_name": "Prince Bazar",
+      "location": "Mirpur Block-B",
+      "transport_type": "rickshaw_rt",
+      "transport_cost": 70.0,
+      "free_delivery_threshold": 1450.0
+    },
+    {
+      "store_id": "dailyshopping",
+      "display_name": "Daily Shopping",
+      "location": "Mirpur 12 Block-B",
+      "transport_type": "rickshaw_rt",
+      "transport_cost": 70.0,
+      "free_delivery_threshold": null
     }
   ]
 }

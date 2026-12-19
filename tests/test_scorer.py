@@ -66,13 +66,26 @@ def _make_deal(
 def test_load_stores_config_matches_spec(
     stores_config: dict[StoreId, StoreConfig],
 ) -> None:
-    assert set(stores_config.keys()) == {"chaldal", "shwapno", "meenabazar", "agora"}
+    assert set(stores_config.keys()) == {
+        "chaldal",
+        "shwapno",
+        "meenabazar",
+        "agora",
+        "princebazar",
+        "dailyshopping",
+    }
     assert stores_config["chaldal"].transport_cost == 59.0
     assert stores_config["chaldal"].free_delivery_threshold == 1500.0
     assert stores_config["shwapno"].transport_cost == 80.0
     assert stores_config["shwapno"].free_delivery_threshold is None
     assert stores_config["meenabazar"].transport_cost == 90.0
     assert stores_config["agora"].transport_cost == 100.0
+    assert stores_config["princebazar"].location == "Mirpur Block-B"
+    assert stores_config["princebazar"].transport_cost == 70.0
+    assert stores_config["princebazar"].free_delivery_threshold == 1450.0
+    assert stores_config["dailyshopping"].location == "Mirpur 12 Block-B"
+    assert stores_config["dailyshopping"].transport_cost == 70.0
+    assert stores_config["dailyshopping"].free_delivery_threshold is None
 
 
 def test_load_staples_config_has_all_10_categories(

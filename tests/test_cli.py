@@ -61,6 +61,7 @@ class StubAdapter(BaseAdapter):
 def _clear_notifier_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("NTFY_TOPIC", raising=False)
     monkeypatch.delenv("PWA_URL", raising=False)
+    monkeypatch.delenv("GITHUB_EVENT_NAME", raising=False)
 
 
 @pytest.fixture(scope="module")
@@ -115,7 +116,14 @@ def test_dry_run_end_to_end_writes_valid_deals_json(
     assert ranking_keys == sorted(ranking_keys)
 
     by_store = {s.store_id: s for s in payload.store_summaries}
-    assert set(by_store.keys()) == {"chaldal", "shwapno", "meenabazar", "agora"}
+    assert set(by_store.keys()) == {
+        "chaldal",
+        "shwapno",
+        "meenabazar",
+        "agora",
+        "princebazar",
+        "dailyshopping",
+    }
 
     shwapno = by_store["shwapno"]
     assert shwapno.status == "ok"
@@ -125,7 +133,7 @@ def test_dry_run_end_to_end_writes_valid_deals_json(
     assert shwapno.worth_the_trip is True
     assert shwapno.error_message is None
 
-    for store_id in ("chaldal", "meenabazar", "agora"):
+    for store_id in ("chaldal", "meenabazar", "agora", "princebazar", "dailyshopping"):
         summary = by_store[store_id]
         assert summary.status == "failed"
         assert summary.error_message is not None
@@ -198,7 +206,7 @@ def test_live_mode_with_mocked_shwapno_transport(
     assert by_store["shwapno"].status == "ok"
     assert by_store["shwapno"].deal_count == 36
 
-    for store_id in ("chaldal", "meenabazar", "agora"):
+    for store_id in ("chaldal", "meenabazar", "agora", "princebazar", "dailyshopping"):
         summary = by_store[store_id]
         assert summary.status == "failed"
         assert summary.error_message == "Adapter not implemented"

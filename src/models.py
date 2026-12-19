@@ -9,7 +9,14 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-StoreId = Literal["chaldal", "shwapno", "meenabazar", "agora"]
+StoreId = Literal[
+    "chaldal",
+    "shwapno",
+    "meenabazar",
+    "agora",
+    "princebazar",
+    "dailyshopping",
+]
 UnitType = Literal["kg", "l", "pc"]
 
 CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"

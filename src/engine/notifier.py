@@ -6,6 +6,7 @@ import logging
 import os
 from collections import Counter
 from collections.abc import Mapping
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import httpx
@@ -19,13 +20,39 @@ DEFAULT_TITLE = "Mirpur Deal Radar"
 DEFAULT_PRIORITY = "default"
 DEFAULT_TAGS = "shopping_cart"
 DEFAULT_TIMEOUT_SECONDS = 15.0
+DHAKA_TZ = timezone(timedelta(hours=6))
+FRIDAY_WEEKDAY = 4
 
 STORE_DISPLAY_NAMES: dict[str, str] = {
     "chaldal": "Chaldal",
     "shwapno": "Shwapno",
     "meenabazar": "Meena Bazar",
     "agora": "Agora",
+    "princebazar": "Prince Bazar",
+    "dailyshopping": "Daily Shopping",
 }
+
+
+def should_send_notification(
+    *,
+    now: Optional[datetime] = None,
+    event_name: Optional[str] = None,
+    force: bool = False,
+) -> bool:
+    """Allow ntfy push alerts only on Fridays (BST) or manual workflow_dispatch."""
+    if force:
+        return True
+
+    resolved_event = (
+        os.environ.get("GITHUB_EVENT_NAME") if event_name is None else event_name
+    )
+    if (resolved_event or "").strip().lower() == "workflow_dispatch":
+        return True
+
+    timestamp = now if now is not None else datetime.now(timezone.utc)
+    if timestamp.tzinfo is None or timestamp.utcoffset() is None:
+        timestamp = timestamp.replace(tzinfo=timezone.utc)
+    return timestamp.astimezone(DHAKA_TZ).weekday() == FRIDAY_WEEKDAY
 
 
 def _format_signed_bdt(amount: float) -> str:
@@ -94,17 +121,32 @@ def send_ntfy_notification(
     pwa_url: Optional[str] = None,
     timeout: float = DEFAULT_TIMEOUT_SECONDS,
     base_url: str = NTFY_BASE_URL,
+    event_name: Optional[str] = None,
+    force: bool = False,
 ) -> bool:
     """Send a single ntfy.sh notification summarizing the deals payload.
 
-    Reads ``NTFY_TOPIC`` and optional ``PWA_URL`` from environment variables when
-    not passed explicitly. Returns ``False`` (without raising) when ``NTFY_TOPIC``
-    is unset or delivery fails, and never logs the secret topic or full URL.
+    Reads ``NTFY_TOPIC``, optional ``PWA_URL``, and ``GITHUB_EVENT_NAME`` from
+    environment variables when not passed explicitly. Alerts are gated to
+    Fridays (Asia/Dhaka BST) or manual ``workflow_dispatch`` runs unless
+    ``force=True``. Returns ``False`` (without raising) when ``NTFY_TOPIC`` is
+    unset, gated out, or delivery fails, and never logs the secret topic or
+    full URL.
     """
     resolved_topic = os.environ.get("NTFY_TOPIC") if topic is None else topic
     cleaned_topic = (resolved_topic or "").strip().strip("/")
     if not cleaned_topic:
         logger.info("NTFY_TOPIC is not set; skipping ntfy notification.")
+        return False
+
+    if not should_send_notification(
+        now=payload.generated_at,
+        event_name=event_name,
+        force=force,
+    ):
+        logger.info(
+            "Skipping ntfy notification: alerts are gated to Fridays (BST) or manual workflow_dispatch."
+        )
         return False
 
     resolved_pwa_url = os.environ.get("PWA_URL") if pwa_url is None else pwa_url

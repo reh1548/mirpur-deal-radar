@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Deal Radar">
-  <meta name="description" content="Weekly grocery deal aggregator with net landed trip verdicts for Pallabi & Mirpur 11, Dhaka.">
+  <meta name="description" content="Daily grocery deal aggregator with net landed trip verdicts for Pallabi & Mirpur 11, Dhaka.">
   <title>Mirpur Deal Radar</title>
 
   <link rel="manifest" href="./manifest.json">
@@ -74,6 +74,22 @@
         transportFull: "Rickshaw RT",
         badgeClass: "bg-sky-500/15 text-sky-300 border-sky-500/30",
         dotClass: "bg-sky-400"
+      },
+      princebazar: {
+        name: "Prince Bazar",
+        location: "Mirpur Block-B",
+        transportLabel: "Trip",
+        transportFull: "Rickshaw RT (Free Delivery ≥ ৳1,450)",
+        badgeClass: "bg-purple-500/15 text-purple-300 border-purple-500/30",
+        dotClass: "bg-purple-400"
+      },
+      dailyshopping: {
+        name: "Daily Shopping",
+        location: "Mirpur 12 Block-B",
+        transportLabel: "Trip",
+        transportFull: "Rickshaw RT",
+        badgeClass: "bg-teal-500/15 text-teal-300 border-teal-500/30",
+        dotClass: "bg-teal-400"
       }
     };
 
@@ -452,7 +468,7 @@
       <template x-if="!loading">
         <div class="space-y-3">
 
-          <!-- Compact Net Landed Verdict Deck (2x2 Grid) -->
+          <!-- Compact Net Landed Verdict Deck (2-Column Grid) -->
           <section aria-label="Net Landed Store Verdicts">
             <div class="mb-1.5 flex items-center justify-between gap-2">
               <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
