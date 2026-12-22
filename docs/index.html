@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#020617">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Deal Radar">
   <meta name="description" content="Friday 8 AM grocery basket optimizer and deal aggregator for Pallabi & Mirpur 11, Dhaka.">
   <title>Mirpur Deal Radar</title>
@@ -17,12 +17,16 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: "class",
       theme: {
         extend: {
           colors: {
-            slate: {
-              925: "#0a1120"
+            market: {
+              canvas: "#F6F7F2",
+              border: "#E3E7DD",
+              basil: "#166534",
+              leaf: "#15803D",
+              mint: "#ECFDF5",
+              mintStrong: "#DCFCE7"
             }
           }
         }
@@ -32,8 +36,8 @@
   <style>
     [x-cloak] { display: none !important; }
     html, body {
-      background-color: #020617;
-      color: #f1f5f9;
+      background-color: #F6F7F2;
+      color: #18181B;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
     }
@@ -47,39 +51,69 @@
     const HASSLE_STORAGE_KEY = "mirpur_deal_radar_hassle_v1";
     const SWAPS_STORAGE_KEY = "mirpur_deal_radar_swaps_v1";
     const SAMPLE_BASKET = "2kg lal atta, 5L soybean oil, 1 dozen eggs, 5kg miniket rice";
+    const BASKET_DEBOUNCE_MS = 250;
+    const HASSLE_DEBOUNCE_MS = 200;
+
+    // Hoisted formatters (avoid instantiating Intl.NumberFormat per price cell)
+    const BDT_FMT_WHOLE = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    const BDT_FMT_DEC1 = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    let DHAKA_DATE_FMT = null;
+    try {
+      DHAKA_DATE_FMT = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Dhaka",
+        day: "numeric",
+        month: "short",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      });
+    } catch {
+      DHAKA_DATE_FMT = null;
+    }
+
+    const EMPTY_BASKET_RESULT = Object.freeze({
+      parsedItems: [],
+      watchlistItemsCount: 0,
+      unlistedItemsCount: 0,
+      hassleBufferBdt: 150,
+      winner: null,
+      stores: [],
+      maxCoverage: 0,
+      isPromoOnlyBasket: false
+    });
 
     const STORE_META = {
       shwapno: {
         name: "Shwapno",
         location: "Mirpur 10 / 11 (Bata)",
         transportLabel: "Trip",
-        transportFull: "Rickshaw RT (Free Delivery ≥ ৳1,500)",
-        badgeClass: "bg-red-500/15 text-red-300 border-red-500/30",
-        dotClass: "bg-red-400"
+        transportFull: "Rickshaw RT · Free Delivery ≥ ৳1,500",
+        badgeClass: "bg-red-50 text-red-700 border-red-200",
+        dotClass: "bg-red-600"
       },
       meenabazar: {
         name: "Meena Bazar",
         location: "Mirpur 10 / 12",
         transportLabel: "Trip",
-        transportFull: "Rickshaw RT (Free Pickup · Free Delivery ≥ ৳1,500)",
-        badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-        dotClass: "bg-emerald-400"
+        transportFull: "Rickshaw RT · Free Pickup · Free Delivery ≥ ৳1,500",
+        badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+        dotClass: "bg-emerald-700"
       },
       agora: {
         name: "Agora",
         location: "ECB Chattar",
         transportLabel: "Trip",
-        transportFull: "Rickshaw RT (Delivery ৳60)",
-        badgeClass: "bg-sky-500/15 text-sky-300 border-sky-500/30",
-        dotClass: "bg-sky-400"
+        transportFull: "Rickshaw RT · Flat Delivery ৳60",
+        badgeClass: "bg-sky-50 text-sky-700 border-sky-200",
+        dotClass: "bg-sky-600"
       },
       princebazar: {
         name: "Prince Bazar",
         location: "Mirpur Block-B",
         transportLabel: "Trip",
-        transportFull: "Rickshaw RT (Free Delivery ≥ ৳1,450)",
-        badgeClass: "bg-purple-500/15 text-purple-300 border-purple-500/30",
-        dotClass: "bg-purple-400"
+        transportFull: "Rickshaw RT · Free Delivery ≥ ৳1,450",
+        badgeClass: "bg-purple-50 text-purple-700 border-purple-200",
+        dotClass: "bg-purple-600"
       }
     };
 
@@ -100,6 +134,17 @@
       }
     }
 
+    function buildParsedWatchlistMap(result) {
+      const map = Object.create(null);
+      if (result && Array.isArray(result.parsedItems)) {
+        for (let i = 0; i < result.parsedItems.length; i++) {
+          const id = result.parsedItems[i].watchlistId;
+          if (id) map[id] = true;
+        }
+      }
+      return map;
+    }
+
     function dealRadar() {
       const savedBasket = safeStorageGet(BASKET_STORAGE_KEY, "");
       const savedHassleRaw = safeStorageGet(HASSLE_STORAGE_KEY, "150");
@@ -117,6 +162,12 @@
         initialSwaps = {};
       }
 
+      // Non-reactive closure variables: NEVER wrapped in Alpine's Proxy!
+      let dealsIndex = null;
+      let pendingBasketText = savedBasket;
+      let basketDebounceTimer = null;
+      let hassleDebounceTimer = null;
+
       return {
         loading: true,
         refreshing: false,
@@ -130,33 +181,38 @@
         storeSummaries: [],
         topDeals: [],
         stapleDeals: [],
-        storesConfig: [],
-        watchlistMeta: [],
-        watchlistProducts: [],
         brokenImages: {},
 
-        // Basket Optimizer state
+        // Basket Optimizer state (decoupled from <textarea> value during typing)
         basketText: savedBasket,
+        hasBasketText: savedBasket.trim().length > 0,
+        isUpdatingBasket: false,
         hassleBufferBdt: initialHassle,
         skuOverrides: initialSwaps,
         inspectedStoreId: null,
         showAllChips: false,
 
+        // Pre-computed reactive snapshot (replaces uncached getters!)
+        basketResult: EMPTY_BASKET_RESULT,
+        inspectedStore: null,
+        isInspectingWinner: false,
+        parsedWatchlistMap: Object.create(null),
+
         init() {
           window.addEventListener("online", () => { this.isOnline = true; });
           window.addEventListener("offline", () => { this.isOnline = false; });
-
-          this.$watch("basketText", (val) => {
-            safeStorageSet(BASKET_STORAGE_KEY, val || "");
-          });
-          this.$watch("hassleBufferBdt", (val) => {
-            const num = Number(val);
-            if (Number.isFinite(num) && num >= 0) {
-              safeStorageSet(HASSLE_STORAGE_KEY, String(num));
+          window.addEventListener("pagehide", () => {
+            if (basketDebounceTimer) {
+              clearTimeout(basketDebounceTimer);
+              basketDebounceTimer = null;
             }
-          });
-          this.$watch("skuOverrides", (val) => {
-            safeStorageSet(SWAPS_STORAGE_KEY, JSON.stringify(val || {}));
+            if (hassleDebounceTimer) {
+              clearTimeout(hassleDebounceTimer);
+              hassleDebounceTimer = null;
+            }
+            safeStorageSet(BASKET_STORAGE_KEY, pendingBasketText || "");
+            safeStorageSet(HASSLE_STORAGE_KEY, String(this.effectiveHassleBuffer));
+            safeStorageSet(SWAPS_STORAGE_KEY, JSON.stringify(this.skuOverrides || {}));
           });
 
           this.loadDeals(false);
@@ -185,9 +241,13 @@
             this.storeSummaries = Array.isArray(data.store_summaries) ? data.store_summaries : [];
             this.topDeals = Array.isArray(data.top_deals) ? data.top_deals : [];
             this.stapleDeals = Array.isArray(data.staple_deals) ? data.staple_deals : [];
-            this.storesConfig = Array.isArray(data.stores) ? data.stores : [];
-            this.watchlistMeta = Array.isArray(data.watchlist) ? data.watchlist : [];
-            this.watchlistProducts = Array.isArray(data.watchlist_products) ? data.watchlist_products : [];
+
+            // Pre-index product metadata ONCE when deals.json loads (kept outside Alpine Proxy)
+            dealsIndex = window.BasketEngine
+              ? window.BasketEngine.createDealsIndex(data)
+              : null;
+
+            this.recomputeBasket(pendingBasketText);
           } catch (err) {
             this.error = err && err.message ? err.message : "Could not load deals data.";
           } finally {
@@ -196,38 +256,119 @@
           }
         },
 
-        // --- Basket Optimizer Computed & Actions ---
+        // --- Basket Optimizer Evaluation & Debounced Input ---
 
-        get dealsPayload() {
-          return {
-            store_summaries: this.storeSummaries,
-            top_deals: this.topDeals,
-            staple_deals: this.stapleDeals,
-            stores: this.storesConfig,
-            watchlist: this.watchlistMeta,
-            watchlist_products: this.watchlistProducts
-          };
+        syncDerivedBasketState(res) {
+          let inspected = null;
+          if (res && Array.isArray(res.stores) && res.stores.length > 0) {
+            if (this.inspectedStoreId) {
+              inspected = res.stores.find((s) => s.storeId === this.inspectedStoreId) || null;
+            }
+            if (!inspected && res.winner) {
+              inspected = res.stores.find((s) => s.storeId === res.winner.storeId) || null;
+            }
+            if (!inspected) {
+              inspected = res.stores[0];
+            }
+          }
+          this.inspectedStore = inspected;
+          this.isInspectingWinner = Boolean(res && res.winner && inspected && res.winner.storeId === inspected.storeId);
         },
 
-        get basketResult() {
-          if (!window.BasketEngine) {
-            return {
-              parsedItems: [],
-              watchlistItemsCount: 0,
-              unlistedItemsCount: 0,
-              hassleBufferBdt: Number(this.hassleBufferBdt) || 150,
-              winner: null,
-              stores: [],
-              maxCoverage: 0,
-              isPromoOnlyBasket: false
-            };
+        recomputeBasket(textOverride) {
+          const text = textOverride !== undefined ? textOverride : pendingBasketText;
+          if (!window.BasketEngine || !dealsIndex) {
+            this.basketResult = EMPTY_BASKET_RESULT;
+            this.parsedWatchlistMap = Object.create(null);
+            this.syncDerivedBasketState(EMPTY_BASKET_RESULT);
+            return;
           }
+
           const rawHassle = this.hassleBufferBdt;
           const hassleNum = rawHassle === "" || rawHassle === null ? 150 : Math.max(0, Number(rawHassle) || 0);
-          return window.BasketEngine.evaluateBasket(this.basketText, this.dealsPayload, {
+          const result = window.BasketEngine.evaluateBasket(text, dealsIndex, {
             hassleBufferBdt: hassleNum,
             skuOverrides: this.skuOverrides
           });
+
+          this.basketResult = result;
+          this.parsedWatchlistMap = buildParsedWatchlistMap(result);
+          this.syncDerivedBasketState(result);
+        },
+
+        flushPendingBasketText() {
+          if (basketDebounceTimer) {
+            clearTimeout(basketDebounceTimer);
+            basketDebounceTimer = null;
+          }
+          if (this.basketText !== pendingBasketText) {
+            this.basketText = pendingBasketText;
+            safeStorageSet(BASKET_STORAGE_KEY, pendingBasketText || "");
+          }
+          if (this.isUpdatingBasket) {
+            this.isUpdatingBasket = false;
+          }
+        },
+
+        handleBasketInput(val) {
+          const next = typeof val === "string" ? val : "";
+          pendingBasketText = next;
+
+          const nonEmpty = next.trim().length > 0;
+          if (this.hasBasketText !== nonEmpty) {
+            this.hasBasketText = nonEmpty;
+          }
+          if (!this.isUpdatingBasket) {
+            this.isUpdatingBasket = true;
+          }
+
+          if (basketDebounceTimer) {
+            clearTimeout(basketDebounceTimer);
+          }
+          basketDebounceTimer = setTimeout(() => {
+            this.commitBasketText(pendingBasketText);
+          }, BASKET_DEBOUNCE_MS);
+        },
+
+        commitBasketText(text) {
+          basketDebounceTimer = null;
+          this.basketText = text;
+          this.hasBasketText = text.trim().length > 0;
+          safeStorageSet(BASKET_STORAGE_KEY, text || "");
+          this.recomputeBasket(text);
+          this.isUpdatingBasket = false;
+          // Intentionally NEVER touch this.$refs.basketInput.value here!
+        },
+
+        setBasketTextAndSyncInput(nextText) {
+          if (basketDebounceTimer) {
+            clearTimeout(basketDebounceTimer);
+            basketDebounceTimer = null;
+          }
+          pendingBasketText = nextText;
+          this.basketText = nextText;
+          this.hasBasketText = nextText.trim().length > 0;
+          this.isUpdatingBasket = false;
+          if (this.$refs && this.$refs.basketInput) {
+            this.$refs.basketInput.value = nextText;
+          }
+          safeStorageSet(BASKET_STORAGE_KEY, nextText || "");
+          this.recomputeBasket(nextText);
+        },
+
+        handleHassleInput(val) {
+          if (hassleDebounceTimer) {
+            clearTimeout(hassleDebounceTimer);
+          }
+          hassleDebounceTimer = setTimeout(() => {
+            hassleDebounceTimer = null;
+            const num = Number(val);
+            const normalized = val === "" ? 150 : (Number.isFinite(num) && num >= 0 ? Math.round(num) : 0);
+            this.hassleBufferBdt = normalized;
+            safeStorageSet(HASSLE_STORAGE_KEY, String(normalized));
+            this.flushPendingBasketText();
+            this.recomputeBasket(pendingBasketText);
+          }, HASSLE_DEBOUNCE_MS);
         },
 
         get watchlistChips() {
@@ -241,47 +382,56 @@
           return Math.max(0, (window.BasketEngine.WATCHLIST_CATALOG || []).length - 8);
         },
 
-        get parsedWatchlistIds() {
-          return new Set(
-            this.basketResult.parsedItems
-              .map((item) => item.watchlistId)
-              .filter(Boolean)
-          );
-        },
-
         isStapleInBasket(watchlistId) {
-          return this.parsedWatchlistIds.has(watchlistId);
+          return Boolean(this.parsedWatchlistMap[watchlistId]);
         },
 
         quickAddStaple(chip) {
           if (!chip) return;
+          // Ensure pending text is evaluated first so we never lose freshly typed chars
+          if (basketDebounceTimer) {
+            this.flushPendingBasketText();
+            this.recomputeBasket(pendingBasketText);
+          }
           const snippet = chip.defaultSnippet || chip.name;
-          const current = (this.basketText || "").trim();
+          const current = (pendingBasketText || "").trim();
           if (!current) {
-            this.basketText = snippet;
+            this.setBasketTextAndSyncInput(snippet);
             return;
           }
           if (this.isStapleInBasket(chip.id)) {
             return;
           }
           const sep = current.endsWith(",") || current.endsWith("\n") ? " " : ", ";
-          this.basketText = `${current}${sep}${snippet}`;
+          this.setBasketTextAndSyncInput(`${current}${sep}${snippet}`);
         },
 
         loadSampleBasket() {
-          this.basketText = SAMPLE_BASKET;
           this.inspectedStoreId = null;
+          this.setBasketTextAndSyncInput(SAMPLE_BASKET);
         },
 
         clearBasket() {
-          this.basketText = "";
           this.skuOverrides = {};
+          safeStorageSet(SWAPS_STORAGE_KEY, "{}");
           this.inspectedStoreId = null;
+          this.setBasketTextAndSyncInput("");
         },
 
         setHassleBuffer(val) {
+          if (hassleDebounceTimer) {
+            clearTimeout(hassleDebounceTimer);
+            hassleDebounceTimer = null;
+          }
           const num = Math.max(0, Number(val));
-          this.hassleBufferBdt = Number.isFinite(num) ? Math.round(num) : 0;
+          const normalized = Number.isFinite(num) ? Math.round(num) : 0;
+          this.hassleBufferBdt = normalized;
+          if (this.$refs && this.$refs.hassleInput) {
+            this.$refs.hassleInput.value = String(normalized);
+          }
+          safeStorageSet(HASSLE_STORAGE_KEY, String(normalized));
+          this.flushPendingBasketText();
+          this.recomputeBasket(pendingBasketText);
         },
 
         get effectiveHassleBuffer() {
@@ -289,28 +439,9 @@
           return Number.isFinite(num) && num >= 0 ? num : 150;
         },
 
-        get inspectedStore() {
-          const res = this.basketResult;
-          if (!res.stores || res.stores.length === 0) return null;
-          if (this.inspectedStoreId) {
-            const found = res.stores.find((s) => s.storeId === this.inspectedStoreId);
-            if (found) return found;
-          }
-          if (res.winner) {
-            const win = res.stores.find((s) => s.storeId === res.winner.storeId);
-            if (win) return win;
-          }
-          return res.stores[0];
-        },
-
-        get isInspectingWinner() {
-          const res = this.basketResult;
-          const insp = this.inspectedStore;
-          return Boolean(res.winner && insp && res.winner.storeId === insp.storeId);
-        },
-
         inspectStore(storeId) {
           this.inspectedStoreId = storeId;
+          this.syncDerivedBasketState(this.basketResult);
           const el = document.getElementById("basket-itemized-list");
           if (el) {
             el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -319,6 +450,7 @@
 
         backToWinner() {
           this.inspectedStoreId = null;
+          this.syncDerivedBasketState(this.basketResult);
         },
 
         swapSku(storeId, lineId, externalId) {
@@ -330,6 +462,9 @@
             next[key] = String(externalId);
           }
           this.skuOverrides = next;
+          safeStorageSet(SWAPS_STORAGE_KEY, JSON.stringify(next));
+          this.flushPendingBasketText();
+          this.recomputeBasket(pendingBasketText);
         },
 
         resetStoreSwaps(storeId) {
@@ -341,6 +476,9 @@
             }
           }
           this.skuOverrides = next;
+          safeStorageSet(SWAPS_STORAGE_KEY, JSON.stringify(next));
+          this.flushPendingBasketText();
+          this.recomputeBasket(pendingBasketText);
         },
 
         formatPack(qty, unit) {
@@ -380,7 +518,7 @@
           return `${this.formatPack(item.qty, item.unit)} ${name}`;
         },
 
-        // --- Existing Deal Radar Helpers ---
+        // --- Deal Radar Helpers ---
 
         getStoreMeta(storeId) {
           return STORE_META[storeId] || {
@@ -388,8 +526,8 @@
             location: "Dhaka",
             transportLabel: "Trip",
             transportFull: "Transport",
-            badgeClass: "bg-slate-700/60 text-slate-200 border-slate-600/50",
-            dotClass: "bg-slate-400"
+            badgeClass: "bg-zinc-100 text-zinc-700 border-zinc-200",
+            dotClass: "bg-zinc-500"
           };
         },
 
@@ -418,19 +556,10 @@
           if (!this.generatedAt) return "Updating…";
           const dt = new Date(this.generatedAt);
           if (Number.isNaN(dt.getTime())) return this.generatedAt;
-          try {
-            const formatted = new Intl.DateTimeFormat("en-GB", {
-              timeZone: "Asia/Dhaka",
-              day: "numeric",
-              month: "short",
-              hour: "numeric",
-              minute: "2-digit",
-              hour12: true
-            }).format(dt);
-            return `${formatted} BST`;
-          } catch {
-            return dt.toLocaleString();
+          if (DHAKA_DATE_FMT) {
+            return `${DHAKA_DATE_FMT.format(dt)} BST`;
           }
+          return dt.toLocaleString();
         },
 
         get activeTabDeals() {
@@ -527,11 +656,9 @@
           const num = Number(value);
           if (!Number.isFinite(num)) return "0";
           const abs = Math.abs(num);
-          const isWhole = Math.abs(abs - Math.round(abs)) < 0.005;
-          return new Intl.NumberFormat("en-IN", {
-            minimumFractionDigits: isWhole ? 0 : 1,
-            maximumFractionDigits: isWhole ? 0 : 1
-          }).format(abs);
+          return Math.abs(abs - Math.round(abs)) < 0.005
+            ? BDT_FMT_WHOLE.format(abs)
+            : BDT_FMT_DEC1.format(abs);
         },
 
         formatBDT(value) {
@@ -615,21 +742,21 @@
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 </head>
 
-<body class="bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="bg-[#F6F7F2] text-[#18181B] antialiased selection:bg-[#DCFCE7] selection:text-[#166534]">
   <div x-data="dealRadar()" x-cloak class="mx-auto min-h-dvh w-full max-w-[430px] overflow-x-hidden pb-12">
 
-    <!-- Sticky Header -->
-    <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 px-3.5 py-2.5 backdrop-blur-md">
+    <!-- Sticky Header (solid white, zero backdrop-blur GPU compositing overhead) -->
+    <header class="sticky top-0 z-30 border-b border-[#E3E7DD] bg-white px-3.5 py-2.5 shadow-[0_1px_2px_rgba(24,24,27,0.04)]">
       <div class="flex items-center justify-between gap-2 min-w-0">
         <div class="flex items-center gap-2.5 min-w-0">
-          <img src="./icon.svg" alt="" class="h-8 w-8 shrink-0 rounded-lg border border-slate-800" />
+          <img src="./icon.svg" alt="" class="h-9 w-9 shrink-0 rounded-xl shadow-sm" />
           <div class="min-w-0">
-            <h1 class="truncate text-sm font-bold tracking-tight text-white leading-tight">
+            <h1 class="truncate text-[15px] font-extrabold tracking-tight text-[#18181B] leading-tight">
               Mirpur Deal Radar
             </h1>
-            <p class="truncate text-[11px] text-slate-400 leading-tight mt-0.5">
+            <p class="truncate text-[11px] font-medium text-[#52525B] leading-tight mt-0.5">
               Pallabi · Mirpur 11
-              <span class="mx-1 text-slate-600">•</span>
+              <span class="mx-1 text-zinc-300">•</span>
               <span x-text="formattedUpdatedAt"></span>
             </p>
           </div>
@@ -637,17 +764,17 @@
 
         <div class="flex items-center gap-1.5 shrink-0">
           <span x-show="!isOnline"
-                class="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
-            <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+                class="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-[#FEF3C7] px-2.5 py-1 text-[10px] font-bold text-[#B45309]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#B45309]"></span>
             Offline
           </span>
           <button type="button"
                   @click="loadDeals(true)"
                   :disabled="refreshing"
                   aria-label="Refresh deals"
-                  class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 transition hover:border-slate-700 hover:text-white active:scale-95 disabled:opacity-50">
+                  class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E3E7DD] bg-[#F6F7F2] text-[#166534] transition hover:bg-[#ECFDF5] active:scale-95 disabled:opacity-50">
             <svg xmlns="http://www.w3.org/2000/svg"
-                 class="h-4 w-4"
+                 class="h-5 w-5"
                  :class="refreshing ? 'animate-spin' : ''"
                  fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round"
@@ -659,22 +786,22 @@
 
       <!-- Failed-Store Status Strip -->
       <div x-show="!loading && failedStores.length > 0"
-           class="mt-2 flex items-center justify-between gap-2 rounded-lg border border-rose-500/25 bg-rose-950/40 px-2.5 py-1.5">
-        <div class="flex flex-wrap items-center gap-1 min-w-0">
-          <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-rose-300 shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+           class="mt-2 flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-[#FEF2F2] px-3 py-2">
+        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+          <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#DC2626] shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
               <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
             </svg>
             Failed:
           </span>
           <template x-for="fs in failedStores" :key="fs.store_id">
-            <span class="inline-flex items-center gap-1 rounded border border-rose-500/30 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-medium text-rose-200 leading-none"
+            <span class="inline-flex items-center rounded-md border border-red-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#DC2626] leading-none"
                   x-text="getStoreMeta(fs.store_id).name"></span>
           </template>
         </div>
         <button type="button"
                 @click="activeTab = 'stores'"
-                class="shrink-0 text-[10px] font-semibold text-rose-300 underline decoration-rose-400/50 underline-offset-2 hover:text-rose-200">
+                class="shrink-0 min-h-[32px] px-1 text-[11px] font-bold text-[#DC2626] underline decoration-red-300 underline-offset-2">
           Details
         </button>
       </div>
@@ -684,23 +811,23 @@
 
       <!-- Error Banner -->
       <div x-show="error"
-           class="rounded-xl border border-rose-500/30 bg-rose-950/50 p-3.5 text-center">
-        <p class="text-xs font-medium text-rose-200" x-text="error"></p>
+           class="rounded-2xl border border-red-200 bg-[#FEF2F2] p-4 text-center shadow-[0_1px_3px_rgba(24,24,27,0.04)]">
+        <p class="text-xs font-semibold text-[#DC2626]" x-text="error"></p>
         <button type="button"
                 @click="loadDeals(true)"
-                class="mt-2 rounded-lg bg-rose-500/20 border border-rose-500/40 px-3 py-1.5 text-xs font-semibold text-rose-100 hover:bg-rose-500/30">
+                class="mt-2.5 min-h-[44px] rounded-xl bg-[#DC2626] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-red-700 active:scale-95">
           Retry
         </button>
       </div>
 
       <!-- Loading Skeleton -->
       <div x-show="loading" class="space-y-3" aria-busy="true" aria-label="Loading deals">
-        <div class="h-10 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
-        <div class="h-32 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
-        <div class="h-36 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
+        <div class="h-12 rounded-2xl bg-white border border-[#E3E7DD] animate-pulse"></div>
+        <div class="h-44 rounded-2xl bg-white border border-[#E3E7DD] animate-pulse"></div>
+        <div class="h-36 rounded-2xl bg-white border border-[#E3E7DD] animate-pulse"></div>
         <div class="space-y-2">
-          <div class="h-16 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
-          <div class="h-16 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
+          <div class="h-20 rounded-2xl bg-white border border-[#E3E7DD] animate-pulse"></div>
+          <div class="h-20 rounded-2xl bg-white border border-[#E3E7DD] animate-pulse"></div>
         </div>
       </div>
 
@@ -709,99 +836,110 @@
 
           <!-- 4-Tab Navigation (Basket / Staples / Top Deals / By Store) -->
           <nav aria-label="Views"
-               class="grid grid-cols-4 gap-1 rounded-xl border border-slate-800/80 bg-slate-900/90 p-1">
+               class="grid grid-cols-4 gap-1 rounded-2xl border border-[#E3E7DD] bg-white p-1 shadow-[0_1px_3px_rgba(24,24,27,0.05)]">
             <button type="button"
                     @click="activeTab = 'basket'"
-                    class="flex items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-semibold transition min-w-0"
+                    class="flex min-h-[44px] items-center justify-center rounded-xl px-1.5 text-[12px] font-bold transition min-w-0 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/40"
                     :class="activeTab === 'basket'
-                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'">
+                      ? 'bg-[#166534] text-white shadow-sm'
+                      : 'text-[#52525B] hover:bg-[#F6F7F2] hover:text-[#18181B]'">
               <span class="truncate">Basket</span>
             </button>
 
             <button type="button"
                     @click="activeTab = 'staples'"
-                    class="flex items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-semibold transition min-w-0"
+                    class="flex min-h-[44px] items-center justify-center rounded-xl px-1.5 text-[12px] font-bold transition min-w-0 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/40"
                     :class="activeTab === 'staples'
-                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'">
+                      ? 'bg-[#166534] text-white shadow-sm'
+                      : 'text-[#52525B] hover:bg-[#F6F7F2] hover:text-[#18181B]'">
               <span class="truncate">Staples</span>
             </button>
 
             <button type="button"
                     @click="activeTab = 'top'"
-                    class="flex items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-semibold transition min-w-0"
+                    class="flex min-h-[44px] items-center justify-center rounded-xl px-1.5 text-[12px] font-bold transition min-w-0 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/40"
                     :class="activeTab === 'top'
-                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'">
+                      ? 'bg-[#166534] text-white shadow-sm'
+                      : 'text-[#52525B] hover:bg-[#F6F7F2] hover:text-[#18181B]'">
               <span class="truncate">Top Deals</span>
             </button>
 
             <button type="button"
                     @click="activeTab = 'stores'"
-                    class="flex items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-semibold transition min-w-0"
+                    class="flex min-h-[44px] items-center justify-center rounded-xl px-1.5 text-[12px] font-bold transition min-w-0 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/40"
                     :class="activeTab === 'stores'
-                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'">
+                      ? 'bg-[#166534] text-white shadow-sm'
+                      : 'text-[#52525B] hover:bg-[#F6F7F2] hover:text-[#18181B]'">
               <span class="truncate">By Store</span>
             </button>
           </nav>
 
           <!-- ======================================================== -->
           <!-- TAB 1: BASKET OPTIMIZER (DEFAULT HOME VIEW)              -->
+          <!-- Kept mounted via x-show so <textarea> never loses focus  -->
           <!-- ======================================================== -->
           <div x-show="activeTab === 'basket'" class="space-y-3" aria-label="Basket optimizer">
 
             <!-- Input Card + Quick-Tap Staple Chips -->
-            <section class="rounded-xl border border-slate-800/90 bg-slate-900/90 p-3 space-y-2.5">
-              <div class="flex items-center justify-between gap-2 min-w-0">
-                <label for="basket-input" class="text-xs font-bold text-white tracking-tight">
-                  Friday Grocery List
-                </label>
-                <div class="flex items-center gap-2 shrink-0">
+            <section class="rounded-2xl border border-[#E3E7DD] bg-white p-3.5 space-y-3 shadow-[0_1px_3px_rgba(24,24,27,0.05)]">
+              <div class="flex items-center justify-between gap-2 min-w-0 min-h-[28px]">
+                <div class="flex items-center gap-2 min-w-0">
+                  <label for="basket-input" class="text-[13px] font-extrabold text-[#18181B] tracking-tight whitespace-nowrap">
+                    Friday Grocery List
+                  </label>
+                  <span x-show="isUpdatingBasket"
+                        aria-live="polite"
+                        class="inline-flex h-5 items-center rounded-full bg-[#ECFDF5] border border-[#BBF7D0] px-2 text-[10px] font-semibold text-[#166534] leading-none">
+                    Updating…
+                  </span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
                   <button type="button"
-                          x-show="!basketText.trim()"
+                          x-show="!hasBasketText"
                           @click="loadSampleBasket()"
-                          class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300">
+                          class="inline-flex min-h-[44px] items-center rounded-xl px-2.5 text-[12px] font-bold text-[#15803D] hover:bg-[#ECFDF5] active:scale-95">
                     Try sample
                   </button>
                   <button type="button"
-                          x-show="basketText.trim().length > 0"
+                          x-show="hasBasketText"
                           @click="clearBasket()"
-                          class="text-[11px] font-semibold text-slate-400 hover:text-rose-300">
+                          class="inline-flex min-h-[44px] items-center rounded-xl px-2.5 text-[12px] font-semibold text-[#52525B] hover:bg-[#FEF2F2] hover:text-[#DC2626] active:scale-95">
                     Clear
                   </button>
                 </div>
               </div>
 
+              <!-- Decoupled uncontrolled textarea: NEVER mutated by Alpine reactivity while typing -->
               <textarea id="basket-input"
-                        x-model="basketText"
+                        x-ref="basketInput"
+                        x-init="$el.value = basketText"
+                        @input="handleBasketInput($event.target.value)"
                         rows="3"
                         spellcheck="false"
                         placeholder="2kg lal atta, 5L soybean oil, 1 dozen eggs, 5kg miniket rice"
-                        class="w-full resize-none rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-[13px] leading-snug text-slate-100 placeholder-slate-500 outline-none transition focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/20"></textarea>
+                        class="w-full resize-none rounded-xl border border-[#D4D9CC] bg-[#FAFAF7] px-3.5 py-2.5 text-[15px] leading-snug text-[#18181B] placeholder-[#71717A] outline-none transition focus:border-[#15803D] focus:bg-white focus:ring-2 focus:ring-[#DCFCE7]"></textarea>
 
               <!-- Quick-Tap Staple Chips -->
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
                     Quick-tap staples
                   </span>
                   <button type="button"
                           x-show="hiddenChipCount > 0"
                           @click="showAllChips = !showAllChips"
-                          class="text-[10px] font-semibold text-emerald-400 hover:text-emerald-300"
+                          class="inline-flex min-h-[44px] items-center rounded-xl px-2 text-[11px] font-bold text-[#15803D] hover:bg-[#ECFDF5] active:scale-95"
                           x-text="showAllChips ? 'Show less' : `+${hiddenChipCount} more`"></button>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                   <template x-for="chip in watchlistChips" :key="chip.id">
                     <button type="button"
                             @click="quickAddStaple(chip)"
-                            class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition active:scale-95"
+                            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] font-semibold transition active:scale-95"
                             :class="isStapleInBasket(chip.id)
-                              ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-200'
-                              : 'border-slate-800 bg-slate-950/80 text-slate-300 hover:border-slate-700 hover:text-white'">
-                      <span x-text="isStapleInBasket(chip.id) ? '✓' : '+'"></span>
+                              ? 'border-[#86EFAC] bg-[#DCFCE7] text-[#166534]'
+                              : 'border-[#E3E7DD] bg-[#F6F7F2] text-[#18181B] hover:border-[#BBF7D0] hover:bg-[#ECFDF5] hover:text-[#166534]'">
+                      <span class="font-bold" x-text="isStapleInBasket(chip.id) ? '✓' : '+'"></span>
                       <span x-text="chip.chipLabel"></span>
                     </button>
                   </template>
@@ -809,31 +947,31 @@
               </div>
 
               <!-- Compact Hassle Buffer Toggle / Input -->
-              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#E3E7DD] pt-3">
                 <div class="min-w-0">
-                  <span class="text-[11px] text-slate-400">
+                  <span class="text-[12px] font-medium text-[#52525B]">
                     Trip hassle buffer:
-                    <strong class="text-slate-200 tabular-nums" x-text="formatBDT(effectiveHassleBuffer)"></strong>
+                    <strong class="font-extrabold text-[#18181B] tabular-nums" x-text="formatBDT(effectiveHassleBuffer)"></strong>
                   </span>
-                  <p class="text-[10px] text-slate-500 leading-tight">
-                    Online wins unless a trip saves ≥ <span x-text="formatBDT(effectiveHassleBuffer)"></span>
+                  <p class="text-[11px] text-[#71717A] leading-tight mt-0.5">
+                    Online wins unless a trip saves ≥ <span class="tabular-nums" x-text="formatBDT(effectiveHassleBuffer)"></span>
                   </p>
                 </div>
-                <div class="flex items-center gap-1 shrink-0">
+                <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button"
                           @click="setHassleBuffer(0)"
-                          class="rounded-md border px-2 py-1 text-[10px] font-semibold tabular-nums transition"
+                          class="min-h-[44px] min-w-[44px] rounded-xl border px-2.5 text-[12px] font-bold tabular-nums transition active:scale-95"
                           :class="effectiveHassleBuffer === 0
-                            ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
-                            : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'">
+                            ? 'border-[#166534] bg-[#ECFDF5] text-[#166534]'
+                            : 'border-[#E3E7DD] bg-[#F6F7F2] text-[#52525B] hover:text-[#18181B]'">
                     ৳0
                   </button>
                   <button type="button"
                           @click="setHassleBuffer(150)"
-                          class="rounded-md border px-2 py-1 text-[10px] font-semibold tabular-nums transition"
+                          class="min-h-[44px] min-w-[52px] rounded-xl border px-2.5 text-[12px] font-bold tabular-nums transition active:scale-95"
                           :class="effectiveHassleBuffer === 150
-                            ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
-                            : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'">
+                            ? 'border-[#166534] bg-[#ECFDF5] text-[#166534]'
+                            : 'border-[#E3E7DD] bg-[#F6F7F2] text-[#52525B] hover:text-[#18181B]'">
                     ৳150
                   </button>
                   <input type="number"
@@ -841,33 +979,42 @@
                          step="10"
                          inputmode="numeric"
                          aria-label="Custom hassle buffer in BDT"
-                         x-model="hassleBufferBdt"
-                         class="w-14 rounded-md border border-slate-800 bg-slate-950 px-1.5 py-1 text-right text-[10px] font-semibold text-slate-200 tabular-nums outline-none focus:border-emerald-500/60" />
+                         x-ref="hassleInput"
+                         x-init="$el.value = hassleBufferBdt"
+                         @input="handleHassleInput($event.target.value)"
+                         class="min-h-[44px] w-16 rounded-xl border border-[#D4D9CC] bg-[#FAFAF7] px-2 text-right text-[12px] font-bold text-[#18181B] tabular-nums outline-none focus:border-[#15803D] focus:bg-white focus:ring-2 focus:ring-[#DCFCE7]" />
                 </div>
               </div>
             </section>
 
             <!-- Empty Basket Prompt -->
             <section x-show="basketResult.parsedItems.length === 0"
-                     class="rounded-xl border border-dashed border-slate-800 bg-slate-900/40 px-4 py-6 text-center space-y-2.5">
-              <p class="text-sm font-semibold text-slate-200">
-                Build your weekly basket
-              </p>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Type comma- or line-separated items above, or tap the staple chips. Your list stays saved in this browser for next Friday.
-              </p>
+                     class="rounded-2xl border border-dashed border-[#CBD2C2] bg-white px-4 py-7 text-center space-y-3 shadow-[0_1px_2px_rgba(24,24,27,0.03)]">
+              <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#ECFDF5] text-[#166534]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h13m-9 0a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z" />
+                </svg>
+              </div>
+              <div class="space-y-1">
+                <p class="text-[15px] font-extrabold text-[#18181B]">
+                  Build your weekly basket
+                </p>
+                <p class="text-xs text-[#52525B] leading-relaxed">
+                  Type comma- or line-separated items above, or tap the staple chips. Your list stays saved on this device for next Friday.
+                </p>
+              </div>
               <button type="button"
                       @click="loadSampleBasket()"
-                      class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25 active:scale-95">
+                      class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#166534] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#15803D] active:scale-95">
                 Load sample 4-item basket
               </button>
             </section>
 
             <!-- Parsed Basket With Zero Matches -->
             <section x-show="basketResult.parsedItems.length > 0 && !basketResult.winner"
-                     class="rounded-xl border border-amber-500/30 bg-amber-950/25 px-4 py-5 text-center space-y-1.5">
-              <p class="text-sm font-semibold text-amber-200">No in-stock matches found</p>
-              <p class="text-xs text-amber-300/80">
+                     class="rounded-2xl border border-amber-300/80 bg-[#FEF3C7] px-4 py-5 text-center space-y-1.5">
+              <p class="text-sm font-extrabold text-[#B45309]">No in-stock matches found</p>
+              <p class="text-xs text-[#92400E]">
                 Check item names or try common staples like lal atta, soybean oil, eggs, or miniket rice.
               </p>
             </section>
@@ -877,51 +1024,47 @@
             <!-- ==================================================== -->
             <template x-if="basketResult.winner">
               <section aria-label="Best basket recommendation"
-                       class="rounded-2xl border p-4 space-y-3 shadow-lg"
+                       class="rounded-2xl border p-4 space-y-3 shadow-[0_2px_8px_rgba(24,24,27,0.06)]"
                        :class="basketResult.winner.isPromoOnly
-                         ? 'border-amber-500/40 bg-gradient-to-br from-amber-950/45 via-slate-900 to-slate-950'
-                         : basketResult.winner.mode === 'online'
-                           ? 'border-emerald-500/45 bg-gradient-to-br from-emerald-950/65 via-slate-900 to-slate-950'
-                           : 'border-sky-500/45 bg-gradient-to-br from-sky-950/65 via-slate-900 to-slate-950'">
+                         ? 'border-amber-300 bg-[#FFFBEB]'
+                         : 'border-[#86EFAC] bg-[#ECFDF5]'">
 
                 <!-- Row 1: Recommendation Eyebrow & Coverage Pill -->
                 <div class="flex items-center justify-between gap-2 min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                    <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider leading-none"
+                    <span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider leading-none"
                           :class="basketResult.winner.isPromoOnly
-                            ? 'bg-amber-500/25 text-amber-200 border border-amber-500/40'
-                            : basketResult.winner.mode === 'online'
-                              ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-500/40'
-                              : 'bg-sky-500/25 text-sky-200 border border-sky-500/40'"
+                            ? 'bg-[#FEF3C7] text-[#B45309] border border-amber-300'
+                            : 'bg-[#166534] text-white'"
                           x-text="basketResult.winner.isPromoOnly
                             ? 'Promo-Only Match'
                             : (basketResult.winner.mode === 'online' ? 'Best Online Verdict' : 'Best Trip Verdict')"></span>
 
                     <span x-show="basketResult.winner.mode === 'physical' && basketResult.winner.supportsFreePickup"
-                          class="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200 leading-none">
+                          class="rounded-full border border-[#86EFAC] bg-white px-2 py-0.5 text-[10px] font-bold text-[#166534] leading-none">
                       Order Online + Free Pickup
                     </span>
                   </div>
 
-                  <span class="shrink-0 rounded-full border border-slate-700 bg-slate-950/70 px-2 py-0.5 text-[10px] font-bold tabular-nums text-slate-200 leading-none"
+                  <span class="shrink-0 rounded-full border border-[#E3E7DD] bg-white px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-[#18181B] leading-none"
                         x-text="`${basketResult.winner.coverageMatched}/${basketResult.winner.coverageTotal} items`"></span>
                 </div>
 
                 <!-- Row 2: Dominant Headline + Total Cash -->
                 <div class="flex items-end justify-between gap-3 min-w-0">
                   <div class="min-w-0">
-                    <h2 class="text-lg font-extrabold tracking-tight text-white leading-snug"
+                    <h2 class="text-[19px] font-black tracking-tight text-[#18181B] leading-tight"
                         x-text="basketResult.winner.headline"></h2>
-                    <p class="mt-0.5 text-[11px] font-medium"
+                    <p class="mt-1 text-[12px] font-bold"
                        :class="basketResult.winner.isPromoOnly
-                         ? 'text-amber-300'
-                         : 'text-emerald-300'">
+                         ? 'text-[#B45309]'
+                         : 'text-[#15803D]'">
                       <template x-if="basketResult.winner.isPromoOnly">
                         <span>Promo-only match (regular price unknown)</span>
                       </template>
                       <template x-if="!basketResult.winner.isPromoOnly && !basketResult.winner.isSoleCompleteStore && basketResult.winner.savingsVsRunnerUp > 0">
                         <span>
-                          Saves <strong x-text="formatBDT(basketResult.winner.savingsVsRunnerUp)"></strong>
+                          Saves <strong class="tabular-nums" x-text="formatBDT(basketResult.winner.savingsVsRunnerUp)"></strong>
                           vs <span x-text="basketResult.winner.runnerUpStoreName"></span>
                         </span>
                       </template>
@@ -932,42 +1075,43 @@
                       </template>
                       <template x-if="!basketResult.winner.isPromoOnly && basketResult.winner.isSoleCompleteStore">
                         <span>
-                          Only store with <span x-text="`${basketResult.winner.coverageMatched}/${basketResult.winner.coverageTotal}`"></span> items in stock
+                          Only store with <span class="tabular-nums" x-text="`${basketResult.winner.coverageMatched}/${basketResult.winner.coverageTotal}`"></span> items in stock
                         </span>
                       </template>
                     </p>
                   </div>
 
                   <div class="text-right shrink-0">
-                    <p class="text-[10px] uppercase tracking-wider text-slate-400">Cash Total</p>
-                    <p class="text-2xl font-black tracking-tight text-white tabular-nums leading-none mt-0.5"
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#52525B]">Cash Total</p>
+                    <p class="text-[26px] font-black tracking-tight tabular-nums leading-none mt-0.5"
+                       :class="basketResult.winner.isPromoOnly ? 'text-[#B45309]' : 'text-[#166534]'"
                        x-text="formatBDT(basketResult.winner.cashTotal)"></p>
                   </div>
                 </div>
 
                 <!-- Row 3: Subtotal / Fee Breakdown -->
-                <div class="rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-[11px] space-y-1">
+                <div class="rounded-xl border border-black/5 bg-white px-3.5 py-2.5 text-[12px] space-y-1 shadow-[0_1px_2px_rgba(24,24,27,0.03)]">
                   <template x-if="!basketResult.winner.isPromoOnly">
-                    <div class="flex items-center justify-between gap-2 text-slate-300 tabular-nums">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[#52525B] tabular-nums">
                       <span>
-                        Basket subtotal: <strong class="text-white" x-text="formatBDT(basketResult.winner.matchedSubtotal)"></strong>
+                        Basket subtotal: <strong class="text-[#18181B]" x-text="formatBDT(basketResult.winner.matchedSubtotal)"></strong>
                       </span>
                       <span>
                         <span x-text="basketResult.winner.feeLabel"></span>:
-                        <strong :class="basketResult.winner.fee === 0 ? 'text-emerald-400' : 'text-white'"
+                        <strong :class="basketResult.winner.fee === 0 ? 'text-[#15803D]' : 'text-[#18181B]'"
                                 x-text="basketResult.winner.fee === 0 ? 'FREE' : formatBDT(basketResult.winner.fee)"></strong>
                       </span>
                     </div>
                   </template>
 
-                  <p class="text-[11px] font-medium"
+                  <p class="text-[12px] font-bold"
                      :class="basketResult.winner.deliveryNote === 'Free delivery unlocked'
-                       ? 'text-emerald-300'
-                       : (basketResult.winner.isPromoOnly ? 'text-amber-300' : 'text-slate-300')"
+                       ? 'text-[#15803D]'
+                       : (basketResult.winner.isPromoOnly ? 'text-[#B45309]' : 'text-[#52525B]')"
                      x-text="basketResult.winner.deliveryNote"></p>
 
                   <template x-if="!basketResult.winner.isPromoOnly && basketResult.winner.mode === 'physical' && basketResult.winner.bestOnlineStoreId !== basketResult.winner.storeId">
-                    <p class="text-[10px] text-sky-300 tabular-nums">
+                    <p class="text-[11px] font-medium text-[#166534] tabular-nums">
                       Saves <strong x-text="formatBDT(basketResult.winner.savingsVsBestOnline)"></strong> cash vs online at
                       <span x-text="basketResult.winner.bestOnlineStoreName"></span>
                       (<span x-text="formatBDT(basketResult.winner.bestOnlineTotal)"></span>)
@@ -975,8 +1119,8 @@
                   </template>
 
                   <template x-if="!basketResult.winner.isPromoOnly && basketResult.winner.mode === 'online' && basketResult.winner.physicalCashSavings > 0 && basketResult.winner.physicalCashSavings < effectiveHassleBuffer">
-                    <p class="text-[10px] text-slate-400 tabular-nums">
-                      A trip only saves <span class="text-slate-200" x-text="formatBDT(basketResult.winner.physicalCashSavings)"></span>
+                    <p class="text-[11px] text-[#52525B] tabular-nums">
+                      A trip only saves <span class="font-semibold text-[#18181B]" x-text="formatBDT(basketResult.winner.physicalCashSavings)"></span>
                       (below your <span x-text="formatBDT(effectiveHassleBuffer)"></span> hassle buffer)
                     </p>
                   </template>
@@ -984,15 +1128,15 @@
 
                 <!-- Branch Pinned Warning -->
                 <div x-show="basketResult.winner.branchWarning"
-                     class="flex items-start gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200">
+                     class="flex items-start gap-2 rounded-xl border border-amber-300/80 bg-[#FEF3C7] px-3 py-2 text-[11px] font-medium text-[#B45309]">
                   <span class="shrink-0 leading-tight">⚠</span>
                   <span class="leading-tight" x-text="basketResult.winner.branchWarning"></span>
                 </div>
 
                 <!-- Missing Items Warning -->
                 <div x-show="basketResult.winner.missingItems && basketResult.winner.missingItems.length > 0"
-                     class="rounded-lg border border-rose-500/30 bg-rose-950/40 px-2.5 py-1.5 text-[11px] text-rose-200">
-                  <span class="font-semibold text-rose-300">Missing:</span>
+                     class="rounded-xl border border-red-200 bg-[#FEF2F2] px-3 py-2 text-[11px] text-[#DC2626]">
+                  <span class="font-bold">Missing:</span>
                   <span x-text="basketResult.winner.missingItems.map(i => formatMissingLabel(i)).join(', ')"></span>
                 </div>
               </section>
@@ -1003,52 +1147,52 @@
             <!-- ==================================================== -->
             <section x-show="basketResult.parsedItems.length > 0 && basketResult.stores.length > 0"
                      aria-label="4-store basket comparison"
-                     class="space-y-1.5">
+                     class="space-y-2">
               <div class="flex items-center justify-between gap-2 px-0.5">
-                <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
                   All 4 Stores (tap to inspect)
                 </h3>
-                <span class="text-[10px] text-slate-500">Ranked by coverage first</span>
+                <span class="text-[11px] text-[#71717A]">Coverage first</span>
               </div>
 
-              <div class="space-y-1.5">
+              <div class="space-y-2">
                 <template x-for="st in basketResult.stores" :key="'cmp-' + st.storeId">
                   <button type="button"
                           @click="inspectStore(st.storeId)"
-                          class="w-full rounded-xl border p-2.5 text-left transition active:scale-[0.99] space-y-1.5"
+                          class="w-full min-h-[44px] rounded-2xl border bg-white p-3 text-left transition active:scale-[0.99] space-y-2 shadow-[0_1px_3px_rgba(24,24,27,0.04)]"
                           :class="[
                             inspectedStore && inspectedStore.storeId === st.storeId
-                              ? 'border-emerald-400/70 bg-slate-900 ring-1 ring-emerald-400/40'
-                              : 'border-slate-800/90 bg-slate-900/75 hover:border-slate-700'
+                              ? 'border-[#166534] ring-2 ring-[#DCFCE7]'
+                              : 'border-[#E3E7DD] hover:border-[#CBD2C2]'
                           ]">
                     <!-- Store Row Header -->
                     <div class="flex items-center justify-between gap-2 min-w-0">
                       <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="h-2 w-2 shrink-0 rounded-full"
+                        <span class="h-2.5 w-2.5 shrink-0 rounded-full"
                               :class="getStoreMeta(st.storeId).dotClass"></span>
-                        <span class="truncate text-xs font-bold text-white"
+                        <span class="truncate text-[13px] font-extrabold text-[#18181B]"
                               x-text="st.displayName"></span>
                         <span x-show="basketResult.winner && basketResult.winner.storeId === st.storeId"
-                              class="shrink-0 rounded border border-emerald-500/40 bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-300 leading-none">
+                              class="shrink-0 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#166534] leading-none">
                           Winner
                         </span>
                         <span x-show="inspectedStore && inspectedStore.storeId === st.storeId && !(basketResult.winner && basketResult.winner.storeId === st.storeId)"
-                              class="shrink-0 rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-slate-300 leading-none">
+                              class="shrink-0 rounded-full border border-[#E5E7EB] bg-[#F6F7F2] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#52525B] leading-none">
                           Viewing
                         </span>
                         <span x-show="!st.branchPinned"
                               title="Online catalog — Mirpur shelf stock/price may vary"
-                              class="shrink-0 text-[10px] text-amber-400">⚠</span>
+                              class="shrink-0 text-[11px] text-[#B45309]">⚠</span>
                       </div>
 
                       <div class="flex items-center gap-1.5 shrink-0">
                         <span x-show="st.swapCount > 0"
-                              class="rounded bg-sky-500/20 px-1.5 py-0.5 text-[9px] font-semibold text-sky-300 leading-none tabular-nums"
+                              class="rounded-full bg-[#ECFDF5] border border-[#BBF7D0] px-2 py-0.5 text-[10px] font-bold text-[#166534] leading-none tabular-nums"
                               x-text="`${st.swapCount} swap`"></span>
-                        <span class="rounded-full border px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none"
+                        <span class="rounded-full border px-2 py-0.5 text-[11px] font-bold tabular-nums leading-none"
                               :class="st.totalWatchlistCount > 0 && st.matchedWatchlistCount === st.totalWatchlistCount
-                                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                                : 'border-amber-500/35 bg-amber-500/10 text-amber-300'"
+                                ? 'border-[#86EFAC] bg-[#ECFDF5] text-[#166534]'
+                                : 'border-amber-300 bg-[#FEF3C7] text-[#B45309]'"
                               x-text="st.totalWatchlistCount > 0
                                 ? `${st.matchedWatchlistCount}/${st.totalWatchlistCount}`
                                 : `${st.promoOnlyItems.length}/${basketResult.unlistedItemsCount} promo`"></span>
@@ -1057,27 +1201,27 @@
 
                     <!-- Online vs Physical 2-Column Strip -->
                     <template x-if="st.totalWatchlistCount > 0">
-                      <div class="grid grid-cols-2 gap-1.5 text-[11px] tabular-nums">
-                        <div class="rounded-lg bg-slate-950/70 px-2 py-1 min-w-0">
+                      <div class="grid grid-cols-2 gap-2 text-[12px] tabular-nums">
+                        <div class="rounded-xl border border-[#E5E7EB] bg-[#F6F7F2] px-2.5 py-2 min-w-0">
                           <div class="flex items-center justify-between gap-1">
-                            <span class="text-[10px] text-slate-400">Online</span>
-                            <span class="font-bold text-slate-100"
+                            <span class="text-[11px] font-medium text-[#52525B]">Online</span>
+                            <span class="font-extrabold text-[#18181B]"
                                   x-text="st.matchedWatchlistCount > 0 ? formatBDT(st.onlineTotal) : '—'"></span>
                           </div>
-                          <p class="truncate text-[9px] mt-0.5"
-                             :class="st.delivery.freeDeliveryUnlocked ? 'text-emerald-400' : 'text-slate-500'"
+                          <p class="truncate text-[10px] font-semibold mt-0.5"
+                             :class="st.delivery.freeDeliveryUnlocked ? 'text-[#15803D]' : 'text-[#71717A]'"
                              x-text="st.matchedWatchlistCount > 0 ? st.delivery.note : 'No matches'"></p>
                         </div>
 
-                        <div class="rounded-lg bg-slate-950/70 px-2 py-1 min-w-0">
+                        <div class="rounded-xl border border-[#E5E7EB] bg-[#F6F7F2] px-2.5 py-2 min-w-0">
                           <div class="flex items-center justify-between gap-1">
-                            <span class="truncate text-[10px]"
-                                  :class="st.supportsFreePickup ? 'text-emerald-300/90' : 'text-slate-400'"
+                            <span class="truncate text-[11px] font-medium"
+                                  :class="st.supportsFreePickup ? 'text-[#166534] font-semibold' : 'text-[#52525B]'"
                                   x-text="st.supportsFreePickup ? 'Free Pickup' : 'Trip'"></span>
-                            <span class="font-bold text-slate-100"
+                            <span class="font-extrabold text-[#18181B]"
                                   x-text="st.matchedWatchlistCount > 0 ? formatBDT(st.physicalTotal) : '—'"></span>
                           </div>
-                          <p class="truncate text-[9px] text-slate-500 mt-0.5"
+                          <p class="truncate text-[10px] text-[#71717A] mt-0.5"
                              x-text="st.matchedWatchlistCount > 0
                                ? (st.supportsFreePickup ? `Order+Pickup · RT ${formatBDT(st.physicalTripFee)}` : `Rickshaw RT ${formatBDT(st.physicalTripFee)}`)
                                : 'No matches'"></p>
@@ -1087,15 +1231,15 @@
 
                     <!-- Pure Promo-Only Comparison Strip -->
                     <template x-if="st.totalWatchlistCount === 0 && st.promoOnlyItems.length > 0">
-                      <div class="flex items-center justify-between rounded-lg bg-amber-950/30 border border-amber-500/20 px-2 py-1 text-[10px] text-amber-200 tabular-nums">
+                      <div class="flex items-center justify-between rounded-xl bg-[#FEF3C7] border border-amber-300/70 px-3 py-2 text-[11px] font-semibold text-[#B45309] tabular-nums">
                         <span>Promo-only subtotal (regular price unknown)</span>
-                        <span class="font-bold" x-text="formatBDT(st.promoOnlySubtotal)"></span>
+                        <span class="font-extrabold" x-text="formatBDT(st.promoOnlySubtotal)"></span>
                       </div>
                     </template>
 
                     <!-- Missing Items Hint -->
                     <p x-show="st.missingWatchlistItems.length > 0"
-                       class="truncate text-[10px] text-rose-300/90">
+                       class="truncate text-[11px] font-medium text-[#DC2626]">
                       Missing: <span x-text="st.missingWatchlistItems.map(i => formatMissingLabel(i)).join(', ')"></span>
                     </p>
                   </button>
@@ -1108,38 +1252,38 @@
             <!-- ==================================================== -->
             <template x-if="basketResult.parsedItems.length > 0 && inspectedStore">
               <section id="basket-itemized-list"
-                       class="scroll-mt-16 rounded-xl border border-slate-800/90 bg-slate-900/80 p-3 space-y-2.5"
+                       class="scroll-mt-20 rounded-2xl border border-[#E3E7DD] bg-white p-3.5 space-y-3 shadow-[0_1px_3px_rgba(24,24,27,0.05)]"
                        aria-label="Itemized shopping list">
 
                 <!-- Header -->
                 <div class="flex items-start justify-between gap-2 min-w-0">
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <h3 class="text-xs font-bold text-white"
+                      <h3 class="text-[14px] font-extrabold text-[#18181B]"
                           x-text="`${inspectedStore.displayName} Shopping List`"></h3>
                       <span x-show="isInspectingWinner"
-                            class="rounded border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300 leading-none">
+                            class="rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#166534] leading-none">
                         Recommended
                       </span>
                     </div>
-                    <p class="mt-0.5 text-[10px] text-slate-400">
+                    <p class="mt-0.5 text-[11px] font-medium text-[#52525B]">
                       <span x-text="inspectedStore.location"></span>
-                      <span class="mx-1 text-slate-600">·</span>
+                      <span class="mx-1 text-zinc-300">·</span>
                       <span x-text="inspectedStore.supportsFreePickup ? 'Order Online + Free Pickup available' : `Rickshaw RT ${formatBDT(inspectedStore.rickshawRoundTripBdt)}`"></span>
                     </p>
                   </div>
 
-                  <div class="flex items-center gap-2 shrink-0">
+                  <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button"
                             x-show="inspectedStore.swapCount > 0"
                             @click="resetStoreSwaps(inspectedStore.storeId)"
-                            class="text-[10px] font-semibold text-sky-400 hover:text-sky-300">
+                            class="min-h-[44px] rounded-xl px-2 text-[11px] font-bold text-[#15803D] hover:bg-[#ECFDF5]">
                       Reset swaps
                     </button>
                     <button type="button"
                             x-show="basketResult.winner && !isInspectingWinner"
                             @click="backToWinner()"
-                            class="rounded border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                            class="min-h-[44px] rounded-xl border border-[#86EFAC] bg-[#ECFDF5] px-3 text-[11px] font-bold text-[#166534]">
                       Winner
                     </button>
                   </div>
@@ -1147,82 +1291,82 @@
 
                 <!-- Branch Unpinned Amber Banner -->
                 <div x-show="inspectedStore.branchWarning"
-                     class="flex items-start gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[10px] text-amber-200">
+                     class="flex items-start gap-2 rounded-xl border border-amber-300/80 bg-[#FEF3C7] px-3 py-2 text-[11px] font-medium text-[#B45309]">
                   <span class="shrink-0">⚠</span>
                   <span x-text="inspectedStore.branchWarning"></span>
                 </div>
 
                 <!-- Matched Watchlist Items -->
-                <div class="space-y-2">
+                <div class="space-y-2.5">
                   <template x-for="line in inspectedStore.matchedWatchlistItems" :key="inspectedStore.storeId + '-' + line.lineId">
-                    <article class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 space-y-2">
+                    <article class="rounded-2xl border border-[#E5E7EB] bg-[#FAFAF7] p-3 space-y-2">
                       <!-- Row 1: Request & Badges -->
-                      <div class="flex items-center justify-between gap-2 min-w-0">
-                        <span class="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                          Need <span class="text-slate-200" x-text="formatRequested(line.requestedQty, line.requestedUnit)"></span>
+                      <div class="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
+                        <span class="truncate text-[10px] font-bold uppercase tracking-wide text-[#52525B]">
+                          Need <span class="text-[#18181B]" x-text="formatRequested(line.requestedQty, line.requestedUnit)"></span>
                           <span x-text="line.watchlistName"></span>
                         </span>
 
                         <div class="flex items-center gap-1 shrink-0">
                           <span x-show="line.checkExpiryWarning"
-                                class="rounded border border-amber-500/40 bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-200 leading-none">
+                                class="rounded-full border border-amber-300 bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#B45309] leading-none">
                             Check expiry / terms
                           </span>
-                          <span class="rounded border px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none tabular-nums"
+                          <span class="rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase leading-none tabular-nums"
                                 :class="line.isPromo
-                                  ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
-                                  : 'border-slate-700 bg-slate-800 text-slate-300'"
+                                  ? 'border-[#86EFAC] bg-[#DCFCE7] text-[#166534]'
+                                  : 'border-[#E5E7EB] bg-white text-[#52525B]'"
                                 x-text="line.isPromo ? `PROMO -${formatPct(line.discountPct)}` : 'REG'"></span>
                         </div>
                       </div>
 
                       <!-- Row 2: Product Name Link + Subtotal -->
-                      <div class="flex items-start justify-between gap-2 min-w-0">
+                      <div class="flex items-start justify-between gap-2.5 min-w-0">
                         <div class="min-w-0 flex-1">
                           <a :href="line.url"
                              target="_blank"
                              rel="noopener noreferrer"
-                             class="inline text-[13px] font-semibold leading-snug text-slate-100 underline decoration-slate-700 underline-offset-2 hover:text-emerald-300 hover:decoration-emerald-400"
+                             class="inline text-[13px] font-bold leading-snug text-[#18181B] underline decoration-[#CBD2C2] underline-offset-2 hover:text-[#166534] hover:decoration-[#166534]"
                              x-text="line.name"></a>
 
-                          <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400 tabular-nums">
+                          <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-[#52525B] tabular-nums">
                             <span>
-                              Pack: <strong class="text-slate-200" x-text="formatPack(line.packQty, line.packUnit)"></strong>
+                              Pack: <strong class="text-[#18181B]" x-text="formatPack(line.packQty, line.packUnit)"></strong>
                             </span>
                             <span x-show="line.packsNeeded > 1"
-                                  class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200 leading-none"
+                                  class="rounded-md border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#18181B] leading-none"
                                   x-text="`${line.packsNeeded} × ${formatBDT(line.currentPrice)}`"></span>
                             <span x-show="line.isPromo && line.originalPrice > line.currentPrice"
-                                  class="line-through text-slate-500 text-[10px]"
+                                  class="line-through text-[#71717A] text-[11px]"
                                   x-text="formatBDT(line.originalPrice)"></span>
                             <span x-show="formatLineUnitPrice(line)"
-                                  class="rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-medium text-slate-300 leading-none"
+                                  class="rounded-md border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#52525B] leading-none"
                                   x-text="formatLineUnitPrice(line)"></span>
                           </div>
                         </div>
 
                         <div class="text-right shrink-0 tabular-nums">
-                          <p class="text-sm font-extrabold text-white"
+                          <p class="text-[15px] font-black text-[#18181B]"
                              x-text="formatBDT(line.lineSubtotal)"></p>
                           <p x-show="line.packsNeeded === 1"
-                             class="text-[10px] text-slate-500">1 pack</p>
+                             class="text-[10px] font-medium text-[#71717A]">1 pack</p>
                           <p x-show="line.packsNeeded > 1"
-                             class="text-[10px] text-slate-400"
+                             class="text-[10px] font-semibold text-[#52525B]"
                              x-text="`${line.packsNeeded} packs`"></p>
                         </div>
                       </div>
 
                       <!-- Row 3: 1-Tap Brand/Pack Swap Selector -->
                       <div x-show="line.swapOptions && line.swapOptions.length > 1"
-                           class="flex items-center gap-2 border-t border-slate-800/80 pt-1.5 min-w-0">
+                           class="flex items-center gap-2 border-t border-[#E5E7EB] pt-2 min-w-0">
                         <label :for="`swap-${inspectedStore.storeId}-${line.lineId}`"
-                               class="shrink-0 text-[10px] font-semibold text-slate-400">
+                               class="shrink-0 text-[11px] font-bold text-[#52525B]">
                           Swap:
                         </label>
                         <select :id="`swap-${inspectedStore.storeId}-${line.lineId}`"
                                 :value="line.externalId"
                                 @change="swapSku(inspectedStore.storeId, line.lineId, $event.target.value)"
-                                class="w-full min-w-0 flex-1 truncate rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-200 outline-none focus:border-emerald-500/60">
+                                class="w-full min-w-0 flex-1 truncate rounded-xl border border-[#D4D9CC] bg-white px-3 py-3.5 text-[12px] font-semibold leading-4 text-[#18181B] outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#DCFCE7]">
                           <template x-for="opt in line.swapOptions" :key="opt.externalId">
                             <option :value="opt.externalId"
                                     :selected="opt.externalId === line.externalId"
@@ -1236,61 +1380,61 @@
 
                 <!-- Store Delivery / Trip Footer Totals -->
                 <div x-show="inspectedStore.matchedWatchlistCount > 0"
-                     class="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-[11px] space-y-1 tabular-nums">
-                  <div class="flex items-center justify-between text-slate-300">
+                     class="rounded-xl border border-[#E3E7DD] bg-[#F6F7F2] px-3.5 py-2.5 text-[12px] space-y-1.5 tabular-nums">
+                  <div class="flex items-center justify-between gap-2 text-[#52525B]">
                     <span>Matched regular/promo subtotal</span>
-                    <span class="font-bold text-white" x-text="formatBDT(inspectedStore.matchedSubtotal)"></span>
+                    <span class="font-extrabold text-[#18181B]" x-text="formatBDT(inspectedStore.matchedSubtotal)"></span>
                   </div>
-                  <div class="flex items-center justify-between text-slate-300">
-                    <span>
+                  <div class="flex items-center justify-between gap-2 text-[#52525B]">
+                    <span class="min-w-0">
                       Online delivery
-                      <span class="text-[10px]"
-                            :class="inspectedStore.delivery.freeDeliveryUnlocked ? 'text-emerald-400' : 'text-slate-500'"
+                      <span class="text-[11px] font-semibold"
+                            :class="inspectedStore.delivery.freeDeliveryUnlocked ? 'text-[#15803D]' : 'text-[#71717A]'"
                             x-text="`(${inspectedStore.delivery.note})`"></span>
                     </span>
-                    <span class="font-bold"
-                          :class="inspectedStore.delivery.fee === 0 ? 'text-emerald-400' : 'text-white'"
+                    <span class="shrink-0 font-extrabold"
+                          :class="inspectedStore.delivery.fee === 0 ? 'text-[#15803D]' : 'text-[#18181B]'"
                           x-text="formatBDT(inspectedStore.onlineTotal)"></span>
                   </div>
-                  <div class="flex items-center justify-between text-slate-300">
+                  <div class="flex items-center justify-between gap-2 text-[#52525B]">
                     <span x-text="`${inspectedStore.physicalLabel} (+${formatBDT(inspectedStore.physicalTripFee)} RT)`"></span>
-                    <span class="font-bold text-white" x-text="formatBDT(inspectedStore.physicalTotal)"></span>
+                    <span class="shrink-0 font-extrabold text-[#18181B]" x-text="formatBDT(inspectedStore.physicalTotal)"></span>
                   </div>
                 </div>
 
                 <!-- Missing Watchlist Items -->
                 <div x-show="inspectedStore.missingWatchlistItems.length > 0"
-                     class="rounded-lg border border-rose-500/25 bg-rose-950/30 px-2.5 py-2 text-[11px] text-rose-200">
-                  <span class="font-semibold text-rose-300">Missing watchlist items:</span>
+                     class="rounded-xl border border-red-200 bg-[#FEF2F2] px-3 py-2 text-[11px] text-[#DC2626]">
+                  <span class="font-bold">Missing watchlist items:</span>
                   <span x-text="inspectedStore.missingWatchlistItems.map(i => formatMissingLabel(i)).join(', ')"></span>
                 </div>
 
                 <!-- Unlisted Promo-Only Fallback Matches (Kept Separate From Regular Totals) -->
                 <div x-show="inspectedStore.promoOnlyItems.length > 0"
-                     class="space-y-1.5 border-t border-slate-800/80 pt-2">
+                     class="space-y-2 border-t border-[#E3E7DD] pt-2.5">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#B45309]">
                       Promo-only match (regular price unknown)
                     </span>
-                    <span class="text-[10px] font-semibold text-amber-200 tabular-nums"
+                    <span class="text-[11px] font-bold text-[#B45309] tabular-nums shrink-0"
                           x-text="`Separate: ${formatBDT(inspectedStore.promoOnlySubtotal)}`"></span>
                   </div>
-                  <p class="text-[10px] text-slate-400 leading-tight">
+                  <p class="text-[11px] text-[#52525B] leading-tight">
                     Not in the 18-item watchlist — excluded from regular-price totals and delivery thresholds above.
                   </p>
 
                   <template x-for="pm in inspectedStore.promoOnlyItems" :key="'promo-' + inspectedStore.storeId + '-' + pm.lineId">
-                    <article class="rounded-lg border border-amber-500/30 bg-amber-950/20 p-2.5 space-y-1">
+                    <article class="rounded-xl border border-amber-300/70 bg-[#FEF3C7]/60 p-3 space-y-1.5">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold text-amber-200 leading-none">
+                        <span class="rounded-full border border-amber-300 bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#B45309] leading-none">
                           Promo-only match
                         </span>
                         <div class="flex items-center gap-1">
                           <span x-show="pm.checkExpiryWarning"
-                                class="rounded border border-amber-500/40 bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-200 leading-none">
+                                class="rounded-full border border-amber-300 bg-white px-2 py-0.5 text-[10px] font-bold text-[#B45309] leading-none">
                             Check expiry / terms
                           </span>
-                          <span class="rounded border border-emerald-500/35 bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300 leading-none tabular-nums"
+                          <span class="rounded-full border border-[#86EFAC] bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-extrabold text-[#166534] leading-none tabular-nums"
                                 x-text="`-${formatPct(pm.discountPct)}`"></span>
                         </div>
                       </div>
@@ -1298,9 +1442,9 @@
                         <a :href="pm.url"
                            target="_blank"
                            rel="noopener noreferrer"
-                           class="text-xs font-semibold text-slate-100 underline decoration-amber-700/60 underline-offset-2 hover:text-amber-200 min-w-0"
+                           class="text-[13px] font-bold text-[#18181B] underline decoration-amber-400 underline-offset-2 hover:text-[#B45309] min-w-0"
                            x-text="pm.name"></a>
-                        <span class="shrink-0 text-xs font-extrabold text-amber-200 tabular-nums"
+                        <span class="shrink-0 text-[13px] font-black text-[#B45309] tabular-nums"
                               x-text="formatBDT(pm.lineSubtotal)"></span>
                       </div>
                     </article>
@@ -1309,8 +1453,8 @@
 
                 <!-- Missing Unlisted Items -->
                 <div x-show="inspectedStore.missingUnlistedItems.length > 0"
-                     class="rounded-lg border border-slate-800 bg-slate-950/50 px-2.5 py-1.5 text-[10px] text-slate-400">
-                  <span class="font-semibold text-slate-300">No promo match for:</span>
+                     class="rounded-xl border border-[#E5E7EB] bg-[#F6F7F2] px-3 py-2 text-[11px] text-[#52525B]">
+                  <span class="font-bold text-[#18181B]">No promo match for:</span>
                   <span x-text="inspectedStore.missingUnlistedItems.map(i => i.rawText).join(', ')"></span>
                 </div>
               </section>
@@ -1318,362 +1462,380 @@
           </div>
 
           <!-- ======================================================== -->
-          <!-- SECONDARY TABS: COMPACT NET LANDED VERDICT DECK          -->
+          <!-- SECONDARY TABS (Mounted lazily with x-if so Basket stays -->
+          <!-- completely free of 280+ hidden deal cards during typing) -->
           <!-- ======================================================== -->
-          <section x-show="activeTab !== 'basket'" aria-label="Net Landed Store Verdicts">
-            <div class="mb-1.5 flex items-center justify-between gap-2">
-              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                Net Landed Verdict
-              </h2>
-              <span class="text-[11px] text-slate-500">
-                <span x-text="okStoreCount"></span>/<span x-text="storeSummaries.length"></span> live
-              </span>
-            </div>
+          <template x-if="activeTab !== 'basket'">
+            <div class="space-y-3">
 
-            <div class="grid grid-cols-2 gap-2">
-              <template x-for="store in orderedStoreSummaries" :key="store.store_id">
-                <button type="button"
-                        @click="handleVerdictTileClick(store)"
-                        class="flex flex-col justify-between rounded-xl border p-2.5 text-left transition active:scale-[0.98] min-w-0"
-                        :class="[
-                          store.status === 'ok' && store.worth_the_trip
-                            ? 'border-emerald-500/35 bg-gradient-to-br from-emerald-950/60 to-slate-900/90 hover:border-emerald-400/50'
-                            : store.status === 'ok'
-                              ? 'border-amber-500/25 bg-slate-900/90 hover:border-amber-400/40'
-                              : 'border-rose-500/25 bg-slate-900/70 hover:border-rose-400/40',
-                          selectedStore === store.store_id && activeTab !== 'stores'
-                            ? 'ring-2 ring-emerald-400/70 ring-offset-1 ring-offset-slate-950'
-                            : ''
-                        ]">
-                  <!-- Tile Row 1: Store Name & Verdict Badge -->
-                  <div class="flex items-start justify-between gap-1.5 w-full min-w-0">
-                    <span class="truncate text-xs font-bold text-white"
-                          x-text="getStoreMeta(store.store_id).name"></span>
-
-                    <span x-show="store.status === 'ok' && store.worth_the_trip"
-                          class="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-300 leading-none">
-                      Worth it
-                    </span>
-                    <span x-show="store.status === 'ok' && !store.worth_the_trip"
-                          class="shrink-0 rounded-full border border-amber-500/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-300 leading-none">
-                      Skip
-                    </span>
-                    <span x-show="store.status === 'failed'"
-                          class="shrink-0 rounded-full border border-rose-500/35 bg-rose-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-rose-300 leading-none">
-                      Failed
-                    </span>
-                  </div>
-
-                  <!-- Tile Row 2: Net Value -->
-                  <div class="mt-2 flex items-baseline justify-between gap-1 w-full min-w-0">
-                    <span class="text-base font-extrabold tracking-tight tabular-nums leading-none"
-                          :class="store.net_trip_value > 0 ? 'text-emerald-400' : (store.status === 'failed' ? 'text-rose-300/80' : 'text-amber-300')"
-                          x-text="formatSignedBDT(store.net_trip_value)"></span>
-                    <span class="text-[10px] font-medium text-slate-400 shrink-0"
-                          x-text="store.status === 'failed' ? 'Skip' : 'net'"></span>
-                  </div>
-
-                  <!-- Tile Row 3: Savings vs Transport / Error -->
-                  <div class="mt-1.5 w-full min-w-0">
-                    <template x-if="store.status === 'ok'">
-                      <p class="truncate text-[10px] text-slate-400 tabular-nums">
-                        Save <span class="font-semibold text-slate-200" x-text="formatBDT(store.staple_savings_total)"></span>
-                        · <span x-text="getStoreMeta(store.store_id).transportLabel"></span>
-                        <span class="text-slate-300" x-text="formatBDT(store.transport_cost)"></span>
-                      </p>
-                    </template>
-                    <template x-if="store.status === 'failed'">
-                      <p class="flex items-center gap-1 text-[10px] text-rose-300/80 min-w-0">
-                        <span class="truncate min-w-0" x-text="store.error_message || 'Scrape failed'"></span>
-                        <span class="shrink-0 text-slate-500">·</span>
-                        <span class="shrink-0 tabular-nums" x-text="formatBDT(store.transport_cost)"></span>
-                      </p>
-                    </template>
-                  </div>
-                </button>
-              </template>
-            </div>
-          </section>
-
-          <!-- Search, Filter & Sort Controls (Staples / Top Deals) -->
-          <section x-show="activeTab === 'staples' || activeTab === 'top'" class="space-y-2" aria-label="Search and filter deals">
-            <!-- Search Input -->
-            <div class="relative">
-              <svg xmlns="http://www.w3.org/2000/svg"
-                   class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
-                   fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-              </svg>
-              <input type="search"
-                     x-model="searchQuery"
-                     placeholder="Search rice, atta, oil, dal, potato…"
-                     aria-label="Search deals"
-                     class="w-full rounded-xl border border-slate-800 bg-slate-900 py-2.5 pl-9 pr-9 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/20" />
-              <button type="button"
-                      x-show="searchQuery.length > 0"
-                      @click="searchQuery = ''"
-                      aria-label="Clear search"
-                      class="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
-                ×
-              </button>
-            </div>
-
-            <!-- Store Filter Chips -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-              <button type="button"
-                      @click="selectedStore = 'all'"
-                      class="inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition"
-                      :class="selectedStore === 'all'
-                        ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
-                        : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200'">
-                All
-                <span class="text-[10px] opacity-80 tabular-nums" x-text="activeTabDeals.length"></span>
-              </button>
-
-              <template x-for="store in orderedStoreSummaries" :key="'chip-' + store.store_id">
-                <button type="button"
-                        @click="selectedStore = store.store_id"
-                        class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition"
-                        :class="selectedStore === store.store_id
-                          ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
-                          : store.status === 'failed'
-                            ? 'border-rose-500/20 bg-slate-900/60 text-slate-500 hover:text-slate-300'
-                            : 'border-slate-800 bg-slate-900 text-slate-300 hover:text-white'">
-                  <span x-show="store.status === 'failed'" class="h-1.5 w-1.5 rounded-full bg-rose-400"></span>
-                  <span x-text="getStoreMeta(store.store_id).name"></span>
-                  <span class="text-[10px] opacity-75 tabular-nums" x-text="storeDealCountInTab(store.store_id)"></span>
-                </button>
-              </template>
-            </div>
-
-            <!-- Sort & Results Count Row -->
-            <div class="flex items-center justify-between gap-2 min-w-0">
-              <div class="flex items-center gap-2 min-w-0">
-                <p class="truncate text-[11px] text-slate-400 tabular-nums">
-                  Showing <span class="font-semibold text-slate-200" x-text="filteredDeals.length"></span>
-                  of <span x-text="activeTabDeals.length"></span> deals
-                </p>
-                <button type="button"
-                        x-show="hasActiveFilters"
-                        @click="resetFilters()"
-                        class="shrink-0 text-[11px] font-semibold text-emerald-400 hover:text-emerald-300">
-                  Reset
-                </button>
-              </div>
-
-              <label class="flex items-center gap-1 shrink-0">
-                <span class="sr-only">Sort deals</span>
-                <select x-model="sortBy"
-                        class="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-200 outline-none focus:border-emerald-500/60">
-                  <option value="discount_pct">Best % Off</option>
-                  <option value="discount_amount">Biggest ৳ Off</option>
-                  <option value="sale_price">Lowest Price</option>
-                  <option value="unit_price">Lowest Unit Price</option>
-                </select>
-              </label>
-            </div>
-          </section>
-
-          <!-- Deal Cards List (Staples / Top Deals) -->
-          <section x-show="activeTab === 'staples' || activeTab === 'top'" class="space-y-2.5" aria-label="Deals list">
-            <template x-for="deal in filteredDeals" :key="dealKey(deal)">
-              <a :href="deal.url"
-                 target="_blank"
-                 rel="noopener noreferrer"
-                 class="flex items-start gap-3 rounded-xl border border-slate-800/90 bg-slate-900/90 p-2.5 transition hover:border-slate-700 hover:bg-slate-900 active:scale-[0.99] min-w-0">
-
-                <!-- Product Thumbnail -->
-                <div class="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-800 bg-white">
-                  <template x-if="deal.image_url && !brokenImages[dealKey(deal)]">
-                    <img :src="deal.image_url"
-                         :alt="deal.name"
-                         loading="lazy"
-                         @error="markImageBroken(deal)"
-                         class="h-full w-full object-contain p-1" />
-                  </template>
-                  <template x-if="!deal.image_url || brokenImages[dealKey(deal)]">
-                    <div class="flex h-full w-full items-center justify-center bg-slate-800 text-slate-400">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h13m-9 0a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z" />
-                      </svg>
-                    </div>
-                  </template>
-                </div>
-
-                <!-- Card Body -->
-                <div class="flex flex-1 flex-col gap-1 min-w-0">
-                  <!-- Row 1: Badges + % OFF -->
-                  <div class="flex items-center justify-between gap-1.5 min-w-0">
-                    <div class="flex items-center gap-1 min-w-0">
-                      <span class="inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold leading-none"
-                            :class="getStoreMeta(deal.store_id).badgeClass"
-                            x-text="getStoreMeta(deal.store_id).name"></span>
-                      <span x-show="activeTab === 'top' && deal.is_staple"
-                            class="inline-flex shrink-0 items-center rounded border border-emerald-500/30 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300 leading-none">
-                        Staple
-                      </span>
-                    </div>
-
-                    <span class="shrink-0 rounded-full bg-emerald-500/20 border border-emerald-500/35 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-300 leading-none tabular-nums"
-                          x-text="`-${formatPct(deal.discount_pct)}`"></span>
-                  </div>
-
-                  <!-- Row 2: Product Name -->
-                  <h3 class="line-clamp-2 text-[13px] font-semibold leading-snug text-slate-100"
-                      x-text="deal.name"></h3>
-
-                  <!-- Row 3: Price + Savings + Unit Price -->
-                  <div class="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
-                    <div class="flex items-baseline gap-1.5 min-w-0">
-                      <span class="text-sm font-extrabold text-white tabular-nums"
-                            x-text="formatBDT(deal.sale_price)"></span>
-                      <span class="text-[11px] text-slate-500 line-through tabular-nums"
-                            x-text="formatBDT(deal.regular_price)"></span>
-                      <span class="text-[10px] font-semibold text-emerald-400 tabular-nums"
-                            x-text="`Save ${formatBDT(deal.discount_amount)}`"></span>
-                    </div>
-
-                    <span x-show="formatUnitPrice(deal)"
-                          class="shrink-0 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300 tabular-nums leading-none"
-                          x-text="formatUnitPrice(deal)"></span>
-                  </div>
-                </div>
-              </a>
-            </template>
-
-            <!-- Empty State -->
-            <div x-show="filteredDeals.length === 0"
-                 class="rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-8 text-center">
-              <p class="text-sm font-semibold text-slate-200">No matching deals</p>
-              <p class="mt-1 text-xs text-slate-400">
-                <template x-if="selectedStore !== 'all' && storeSummaries.find(s => s.store_id === selectedStore)?.status === 'failed'">
-                  <span>
-                    <span x-text="getStoreMeta(selectedStore).name"></span> failed during the last scrape:
-                    <span class="text-rose-300" x-text="storeSummaries.find(s => s.store_id === selectedStore)?.error_message || 'Unavailable'"></span>
+              <!-- Compact Net Landed Verdict Deck -->
+              <section aria-label="Net Landed Store Verdicts">
+                <div class="mb-1.5 flex items-center justify-between gap-2 px-0.5">
+                  <h2 class="text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
+                    Net Landed Verdict
+                  </h2>
+                  <span class="text-[11px] font-semibold text-[#71717A] tabular-nums">
+                    <span x-text="okStoreCount"></span>/<span x-text="storeSummaries.length"></span> live
                   </span>
-                </template>
-                <template x-if="!(selectedStore !== 'all' && storeSummaries.find(s => s.store_id === selectedStore)?.status === 'failed')">
-                  <span>Try clearing your search or switching stores.</span>
-                </template>
-              </p>
-              <button type="button"
-                      x-show="hasActiveFilters"
-                      @click="resetFilters()"
-                      class="mt-3 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">
-                Reset Filters
-              </button>
-            </div>
-          </section>
+                </div>
 
-          <!-- By Store Tab: Full Verdict Breakdown -->
-          <section x-show="activeTab === 'stores'" class="space-y-2.5" aria-label="Store verdicts and break-even details">
-            <template x-for="store in orderedStoreSummaries" :key="'card-' + store.store_id">
-              <article class="rounded-xl border p-3.5 space-y-3"
-                       :class="store.status === 'ok' && store.worth_the_trip
-                         ? 'border-emerald-500/35 bg-gradient-to-br from-emerald-950/40 to-slate-900/90'
-                         : store.status === 'ok'
-                           ? 'border-amber-500/25 bg-slate-900/90'
-                           : 'border-rose-500/25 bg-slate-900/80'">
+                <div class="grid grid-cols-2 gap-2">
+                  <template x-for="store in orderedStoreSummaries" :key="store.store_id">
+                    <button type="button"
+                            @click="handleVerdictTileClick(store)"
+                            class="flex min-h-[44px] flex-col justify-between rounded-2xl border bg-white p-3 text-left transition active:scale-[0.98] min-w-0 shadow-[0_1px_3px_rgba(24,24,27,0.04)]"
+                            :class="[
+                              store.status === 'ok' && store.worth_the_trip
+                                ? 'border-[#BBF7D0] hover:border-[#86EFAC]'
+                                : store.status === 'ok'
+                                  ? 'border-amber-200 hover:border-amber-300'
+                                  : 'border-red-200 bg-[#FEF2F2]/60 hover:border-red-300',
+                              selectedStore === store.store_id && activeTab !== 'stores'
+                                ? 'ring-2 ring-[#166534] ring-offset-1 ring-offset-[#F6F7F2]'
+                                : ''
+                            ]">
+                      <!-- Tile Row 1: Store Name & Verdict Badge -->
+                      <div class="flex items-center justify-between gap-1 w-full min-w-0">
+                        <span class="truncate text-[12px] font-extrabold text-[#18181B] leading-tight"
+                              x-text="getStoreMeta(store.store_id).name"></span>
 
-                <!-- Store Header -->
-                <div class="flex items-start justify-between gap-2 min-w-0">
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                      <span class="h-2 w-2 shrink-0 rounded-full"
-                            :class="getStoreMeta(store.store_id).dotClass"></span>
-                      <h3 class="truncate text-sm font-bold text-white"
-                          x-text="getStoreMeta(store.store_id).name"></h3>
+                        <span x-show="store.status === 'ok' && store.worth_the_trip"
+                              class="shrink-0 whitespace-nowrap rounded-full bg-[#DCFCE7] px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wide text-[#166534] leading-none">
+                          Worth it
+                        </span>
+                        <span x-show="store.status === 'ok' && !store.worth_the_trip"
+                              class="shrink-0 whitespace-nowrap rounded-full bg-[#FEF3C7] px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wide text-[#B45309] leading-none">
+                          Skip
+                        </span>
+                        <span x-show="store.status === 'failed'"
+                              class="shrink-0 whitespace-nowrap rounded-full bg-[#FEF2F2] border border-red-200 px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wide text-[#DC2626] leading-none">
+                          Failed
+                        </span>
+                      </div>
+
+                      <!-- Tile Row 2: Net Value -->
+                      <div class="mt-2 flex items-baseline justify-between gap-1 w-full min-w-0">
+                        <span class="text-[17px] font-black tracking-tight tabular-nums leading-none"
+                              :class="store.net_trip_value > 0 ? 'text-[#166534]' : (store.status === 'failed' ? 'text-[#DC2626]' : 'text-[#B45309]')"
+                              x-text="formatSignedBDT(store.net_trip_value)"></span>
+                        <span class="text-[10px] font-semibold text-[#71717A] shrink-0"
+                              x-text="store.status === 'failed' ? 'Skip' : 'net'"></span>
+                      </div>
+
+                      <!-- Tile Row 3: Savings vs Transport / Error -->
+                      <div class="mt-1.5 w-full min-w-0">
+                        <template x-if="store.status === 'ok'">
+                          <p class="truncate text-[11px] text-[#52525B] tabular-nums">
+                            Save <span class="font-bold text-[#18181B]" x-text="formatBDT(store.staple_savings_total)"></span>
+                            · <span x-text="getStoreMeta(store.store_id).transportLabel"></span>
+                            <span class="font-semibold text-[#18181B]" x-text="formatBDT(store.transport_cost)"></span>
+                          </p>
+                        </template>
+                        <template x-if="store.status === 'failed'">
+                          <p class="flex items-center gap-1 text-[11px] font-medium text-[#DC2626] min-w-0">
+                            <span class="truncate min-w-0" x-text="store.error_message || 'Scrape failed'"></span>
+                            <span class="shrink-0 text-red-300">·</span>
+                            <span class="shrink-0 tabular-nums" x-text="formatBDT(store.transport_cost)"></span>
+                          </p>
+                        </template>
+                      </div>
+                    </button>
+                  </template>
+                </div>
+              </section>
+
+              <!-- Staples / Top Deals View -->
+              <template x-if="activeTab === 'staples' || activeTab === 'top'">
+                <div class="space-y-3">
+                  <!-- Search, Filter & Sort Controls -->
+                  <section class="space-y-2.5" aria-label="Search and filter deals">
+                    <div class="relative">
+                      <svg xmlns="http://www.w3.org/2000/svg"
+                           class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#71717A]"
+                           fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                      </svg>
+                      <input type="search"
+                             x-model.debounce.150ms="searchQuery"
+                             placeholder="Search rice, atta, oil, dal, potato…"
+                             aria-label="Search deals"
+                             class="min-h-[44px] w-full rounded-2xl border border-[#E3E7DD] bg-white py-2.5 pl-10 pr-11 text-[14px] text-[#18181B] placeholder-[#71717A] outline-none transition shadow-[0_1px_2px_rgba(24,24,27,0.03)] focus:border-[#15803D] focus:ring-2 focus:ring-[#DCFCE7]" />
+                      <button type="button"
+                              x-show="searchQuery.length > 0"
+                              @click="searchQuery = ''"
+                              aria-label="Clear search"
+                              class="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#F6F7F2] text-base font-bold text-[#52525B] hover:bg-[#E3E7DD] hover:text-[#18181B]">
+                        ×
+                      </button>
                     </div>
-                    <p class="mt-0.5 truncate text-[11px] text-slate-400">
-                      <span x-text="getStoreMeta(store.store_id).location"></span>
-                      <span class="mx-1 text-slate-600">·</span>
-                      <span x-text="getStoreMeta(store.store_id).transportFull"></span>
-                    </p>
-                  </div>
 
-                  <div class="flex flex-col items-end gap-1 shrink-0">
-                    <span x-show="store.status === 'ok' && store.worth_the_trip"
-                          class="rounded-full border border-emerald-500/40 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
-                      Worth It
-                    </span>
-                    <span x-show="store.status === 'ok' && !store.worth_the_trip"
-                          class="rounded-full border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">
-                      Skip
-                    </span>
-                    <span x-show="store.status === 'failed'"
-                          class="rounded-full border border-rose-500/35 bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-300">
-                      Failed · Skip
-                    </span>
-                  </div>
-                </div>
+                    <!-- Store Filter Chips -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                      <button type="button"
+                              @click="selectedStore = 'all'"
+                              class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-bold transition active:scale-95"
+                              :class="selectedStore === 'all'
+                                ? 'border-[#166534] bg-[#166534] text-white'
+                                : 'border-[#E3E7DD] bg-white text-[#52525B] hover:text-[#18181B]'">
+                        All
+                        <span class="text-[11px] opacity-85 tabular-nums" x-text="activeTabDeals.length"></span>
+                      </button>
 
-                <!-- Failed Status Detail -->
-                <div x-show="store.status === 'failed'"
-                     class="flex items-start gap-2 rounded-lg border border-rose-500/25 bg-rose-950/40 px-2.5 py-2 text-[11px] text-rose-200">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
-                  </svg>
-                  <div class="min-w-0">
-                    <span class="font-semibold text-rose-300">Scraper error:</span>
-                    <span class="break-words" x-text="store.error_message || 'Unknown error'"></span>
-                  </div>
-                </div>
+                      <template x-for="store in orderedStoreSummaries" :key="'chip-' + store.store_id">
+                        <button type="button"
+                                @click="selectedStore = store.store_id"
+                                class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-bold transition active:scale-95"
+                                :class="selectedStore === store.store_id
+                                  ? 'border-[#166534] bg-[#166534] text-white'
+                                  : store.status === 'failed'
+                                    ? 'border-red-200 bg-[#FEF2F2] text-[#DC2626]'
+                                    : 'border-[#E3E7DD] bg-white text-[#52525B] hover:text-[#18181B]'">
+                          <span x-show="store.status === 'failed'" class="h-1.5 w-1.5 rounded-full bg-[#DC2626]"></span>
+                          <span x-text="getStoreMeta(store.store_id).name"></span>
+                          <span class="text-[11px] opacity-80 tabular-nums" x-text="storeDealCountInTab(store.store_id)"></span>
+                        </button>
+                      </template>
+                    </div>
 
-                <!-- 3-Column Metrics Strip -->
-                <div class="grid grid-cols-3 gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/60 p-2 text-center">
-                  <div class="min-w-0">
-                    <p class="truncate text-[10px] text-slate-400">Staple Savings</p>
-                    <p class="mt-0.5 text-xs font-bold text-slate-100 tabular-nums"
-                       x-text="formatBDT(store.staple_savings_total)"></p>
-                  </div>
-                  <div class="min-w-0 border-x border-slate-800/80 px-1">
-                    <p class="truncate text-[10px] text-slate-400"
-                       x-text="getStoreMeta(store.store_id).transportLabel"></p>
-                    <p class="mt-0.5 text-xs font-bold text-slate-300 tabular-nums"
-                       x-text="`-${formatBDT(store.transport_cost)}`"></p>
-                  </div>
-                  <div class="min-w-0">
-                    <p class="truncate text-[10px] text-slate-400">Net Landed</p>
-                    <p class="mt-0.5 text-xs font-extrabold tabular-nums"
-                       :class="store.net_trip_value > 0 ? 'text-emerald-400' : (store.status === 'failed' ? 'text-rose-300' : 'text-amber-300')"
-                       x-text="formatSignedBDT(store.net_trip_value)"></p>
-                  </div>
-                </div>
+                    <!-- Sort & Results Count Row -->
+                    <div class="flex items-center justify-between gap-2 min-w-0">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <p class="truncate text-[12px] text-[#52525B] tabular-nums">
+                          Showing <span class="font-extrabold text-[#18181B]" x-text="filteredDeals.length"></span>
+                          of <span x-text="activeTabDeals.length"></span> deals
+                        </p>
+                        <button type="button"
+                                x-show="hasActiveFilters"
+                                @click="resetFilters()"
+                                class="shrink-0 min-h-[36px] px-1.5 text-[12px] font-bold text-[#15803D] hover:underline">
+                          Reset
+                        </button>
+                      </div>
 
-                <!-- Break-even Bar -->
-                <div class="space-y-1">
-                  <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                    <div class="h-full rounded-full transition-all duration-500"
-                         :class="store.status === 'ok' && store.worth_the_trip
-                           ? 'bg-emerald-400'
-                           : store.status === 'ok'
-                             ? 'bg-amber-400'
-                             : 'bg-rose-500/40'"
-                         :style="`width: ${breakEvenPct(store)}%`"></div>
-                  </div>
-                  <p class="text-[11px] text-slate-400" x-text="breakEvenNote(store)"></p>
-                </div>
+                      <label class="flex items-center shrink-0">
+                        <span class="sr-only">Sort deals</span>
+                        <select x-model="sortBy"
+                                class="rounded-xl border border-[#E3E7DD] bg-white px-3 py-3.5 text-[12px] font-bold leading-4 text-[#18181B] outline-none shadow-[0_1px_2px_rgba(24,24,27,0.03)] focus:border-[#15803D] focus:ring-2 focus:ring-[#DCFCE7]">
+                          <option value="discount_pct">Best % Off</option>
+                          <option value="discount_amount">Biggest ৳ Off</option>
+                          <option value="sale_price">Lowest Price</option>
+                          <option value="unit_price">Lowest Unit Price</option>
+                        </select>
+                      </label>
+                    </div>
+                  </section>
 
-                <!-- Footer -->
-                <div class="flex items-center justify-between gap-2 border-t border-slate-800/70 pt-2.5">
-                  <p class="text-[11px] text-slate-400 tabular-nums">
-                    <span class="font-semibold text-slate-200" x-text="store.deal_count"></span> deals
-                    <span class="mx-1 text-slate-600">·</span>
-                    <span class="font-semibold text-slate-200" x-text="storeStapleCount(store.store_id)"></span> staples
-                  </p>
-                  <button type="button"
-                          @click="browseStoreDeals(store)"
-                          :disabled="store.deal_count === 0"
-                          class="rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition"
-                          :class="store.deal_count > 0
-                            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 active:scale-95'
-                            : 'cursor-not-allowed border-slate-800 bg-slate-900 text-slate-600'">
-                    <span x-text="store.deal_count > 0 ? 'Browse deals →' : 'No deals'"></span>
-                  </button>
+                  <!-- Deal Cards List -->
+                  <section class="space-y-2.5" aria-label="Deals list">
+                    <template x-for="deal in filteredDeals" :key="dealKey(deal)">
+                      <a :href="deal.url"
+                         target="_blank"
+                         rel="noopener noreferrer"
+                         class="flex items-start gap-3 rounded-2xl border border-[#E3E7DD] bg-white p-3 transition hover:border-[#86EFAC] active:scale-[0.99] min-w-0 shadow-[0_1px_3px_rgba(24,24,27,0.04)]">
+
+                        <!-- Product Thumbnail -->
+                        <div class="relative flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E5E7EB] bg-white">
+                          <template x-if="deal.image_url && !brokenImages[dealKey(deal)]">
+                            <img :src="deal.image_url"
+                                 :alt="deal.name"
+                                 loading="lazy"
+                                 decoding="async"
+                                 @error="markImageBroken(deal)"
+                                 class="h-full w-full object-contain p-1" />
+                          </template>
+                          <template x-if="!deal.image_url || brokenImages[dealKey(deal)]">
+                            <div class="flex h-full w-full items-center justify-center bg-[#F6F7F2] text-[#71717A]">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h13m-9 0a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z" />
+                              </svg>
+                            </div>
+                          </template>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="flex flex-1 flex-col gap-1.5 min-w-0">
+                          <!-- Row 1: Badges + % OFF -->
+                          <div class="flex items-center justify-between gap-1.5 min-w-0">
+                            <div class="flex items-center gap-1 min-w-0">
+                              <span class="inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 text-[10px] font-bold leading-none"
+                                    :class="getStoreMeta(deal.store_id).badgeClass"
+                                    x-text="getStoreMeta(deal.store_id).name"></span>
+                              <span x-show="activeTab === 'top' && deal.is_staple"
+                                    class="inline-flex shrink-0 items-center rounded-md border border-[#BBF7D0] bg-[#ECFDF5] px-1.5 py-0.5 text-[10px] font-bold text-[#166534] leading-none">
+                                Staple
+                              </span>
+                            </div>
+
+                            <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-none tabular-nums"
+                                  :class="deal.discount_pct > 25
+                                    ? 'bg-[#FEF3C7] border border-amber-300 text-[#B45309]'
+                                    : 'bg-[#DCFCE7] border border-[#86EFAC] text-[#166534]'"
+                                  x-text="`-${formatPct(deal.discount_pct)}`"></span>
+                          </div>
+
+                          <!-- Row 2: Product Name -->
+                          <h3 class="line-clamp-2 text-[13px] font-bold leading-snug text-[#18181B]"
+                              x-text="deal.name"></h3>
+
+                          <!-- Row 3: Price + Savings + Unit Price -->
+                          <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
+                            <div class="flex items-baseline gap-1.5 min-w-0">
+                              <span class="text-[15px] font-black text-[#18181B] tabular-nums"
+                                    x-text="formatBDT(deal.sale_price)"></span>
+                              <span class="text-[11px] text-[#71717A] line-through tabular-nums"
+                                    x-text="formatBDT(deal.regular_price)"></span>
+                              <span class="text-[11px] font-bold text-[#15803D] tabular-nums"
+                                    x-text="`Save ${formatBDT(deal.discount_amount)}`"></span>
+                            </div>
+
+                            <span x-show="formatUnitPrice(deal)"
+                                  class="shrink-0 rounded-md border border-[#E5E7EB] bg-[#F6F7F2] px-1.5 py-0.5 text-[10px] font-bold text-[#52525B] tabular-nums leading-none"
+                                  x-text="formatUnitPrice(deal)"></span>
+                          </div>
+                        </div>
+                      </a>
+                    </template>
+
+                    <!-- Empty State -->
+                    <div x-show="filteredDeals.length === 0"
+                         class="rounded-2xl border border-[#E3E7DD] bg-white px-4 py-8 text-center">
+                      <p class="text-sm font-extrabold text-[#18181B]">No matching deals</p>
+                      <p class="mt-1 text-xs text-[#52525B]">
+                        <template x-if="selectedStore !== 'all' && storeSummaries.find(s => s.store_id === selectedStore)?.status === 'failed'">
+                          <span>
+                            <span x-text="getStoreMeta(selectedStore).name"></span> failed during the last scrape:
+                            <span class="font-semibold text-[#DC2626]" x-text="storeSummaries.find(s => s.store_id === selectedStore)?.error_message || 'Unavailable'"></span>
+                          </span>
+                        </template>
+                        <template x-if="!(selectedStore !== 'all' && storeSummaries.find(s => s.store_id === selectedStore)?.status === 'failed')">
+                          <span>Try clearing your search or switching stores.</span>
+                        </template>
+                      </p>
+                      <button type="button"
+                              x-show="hasActiveFilters"
+                              @click="resetFilters()"
+                              class="mt-3 min-h-[44px] rounded-xl bg-[#166534] px-4 py-2 text-xs font-bold text-white hover:bg-[#15803D]">
+                        Reset Filters
+                      </button>
+                    </div>
+                  </section>
                 </div>
-              </article>
-            </template>
-          </section>
+              </template>
+
+              <!-- By Store Tab: Full Verdict Breakdown -->
+              <template x-if="activeTab === 'stores'">
+                <section class="space-y-3" aria-label="Store verdicts and break-even details">
+                  <template x-for="store in orderedStoreSummaries" :key="'card-' + store.store_id">
+                    <article class="rounded-2xl border bg-white p-4 space-y-3 shadow-[0_1px_3px_rgba(24,24,27,0.05)]"
+                             :class="store.status === 'ok' && store.worth_the_trip
+                               ? 'border-[#BBF7D0]'
+                               : store.status === 'ok'
+                                 ? 'border-amber-200'
+                                 : 'border-red-200'">
+
+                      <!-- Store Header -->
+                      <div class="flex items-start justify-between gap-2 min-w-0">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="h-2.5 w-2.5 shrink-0 rounded-full"
+                                  :class="getStoreMeta(store.store_id).dotClass"></span>
+                            <h3 class="truncate text-[15px] font-extrabold text-[#18181B]"
+                                x-text="getStoreMeta(store.store_id).name"></h3>
+                          </div>
+                          <p class="mt-0.5 text-[11px] font-medium text-[#52525B]">
+                            <span x-text="getStoreMeta(store.store_id).location"></span>
+                            <span class="mx-1 text-zinc-300">·</span>
+                            <span x-text="getStoreMeta(store.store_id).transportFull"></span>
+                          </p>
+                        </div>
+
+                        <div class="flex flex-col items-end gap-1 shrink-0">
+                          <span x-show="store.status === 'ok' && store.worth_the_trip"
+                                class="rounded-full bg-[#DCFCE7] border border-[#86EFAC] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#166534] leading-none">
+                            Worth It
+                          </span>
+                          <span x-show="store.status === 'ok' && !store.worth_the_trip"
+                                class="rounded-full bg-[#FEF3C7] border border-amber-300 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#B45309] leading-none">
+                            Skip
+                          </span>
+                          <span x-show="store.status === 'failed'"
+                                class="rounded-full bg-[#FEF2F2] border border-red-200 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#DC2626] leading-none">
+                            Failed · Skip
+                          </span>
+                        </div>
+                      </div>
+
+                      <!-- Failed Status Detail -->
+                      <div x-show="store.status === 'failed'"
+                           class="flex items-start gap-2 rounded-xl border border-red-200 bg-[#FEF2F2] px-3 py-2 text-[11px] text-[#DC2626]">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="mt-0.5 h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                        </svg>
+                        <div class="min-w-0">
+                          <span class="font-bold">Scraper error:</span>
+                          <span class="break-words" x-text="store.error_message || 'Unknown error'"></span>
+                        </div>
+                      </div>
+
+                      <!-- 3-Column Metrics Strip -->
+                      <div class="grid grid-cols-3 gap-1.5 rounded-xl border border-[#E3E7DD] bg-[#F6F7F2] p-2.5 text-center">
+                        <div class="min-w-0">
+                          <p class="truncate text-[10px] font-semibold text-[#52525B]">Staple Savings</p>
+                          <p class="mt-0.5 text-[13px] font-extrabold text-[#18181B] tabular-nums"
+                             x-text="formatBDT(store.staple_savings_total)"></p>
+                        </div>
+                        <div class="min-w-0 border-x border-[#E3E7DD] px-1">
+                          <p class="truncate text-[10px] font-semibold text-[#52525B]"
+                             x-text="getStoreMeta(store.store_id).transportLabel"></p>
+                          <p class="mt-0.5 text-[13px] font-extrabold text-[#52525B] tabular-nums"
+                             x-text="`-${formatBDT(store.transport_cost)}`"></p>
+                        </div>
+                        <div class="min-w-0">
+                          <p class="truncate text-[10px] font-semibold text-[#52525B]">Net Landed</p>
+                          <p class="mt-0.5 text-[13px] font-black tabular-nums"
+                             :class="store.net_trip_value > 0 ? 'text-[#166534]' : (store.status === 'failed' ? 'text-[#DC2626]' : 'text-[#B45309]')"
+                             x-text="formatSignedBDT(store.net_trip_value)"></p>
+                        </div>
+                      </div>
+
+                      <!-- Break-even Bar -->
+                      <div class="space-y-1.5">
+                        <div class="h-2 w-full overflow-hidden rounded-full bg-[#E5E7EB]">
+                          <div class="h-full rounded-full transition-all duration-300"
+                               :class="store.status === 'ok' && store.worth_the_trip
+                                 ? 'bg-[#15803D]'
+                                 : store.status === 'ok'
+                                   ? 'bg-[#D97706]'
+                                   : 'bg-[#DC2626]/40'"
+                               :style="`width: ${breakEvenPct(store)}%`"></div>
+                        </div>
+                        <p class="text-[11px] font-medium text-[#52525B]" x-text="breakEvenNote(store)"></p>
+                      </div>
+
+                      <!-- Footer -->
+                      <div class="flex items-center justify-between gap-2 border-t border-[#E3E7DD] pt-3">
+                        <p class="text-[12px] text-[#52525B] tabular-nums">
+                          <span class="font-extrabold text-[#18181B]" x-text="store.deal_count"></span> deals
+                          <span class="mx-1 text-zinc-300">·</span>
+                          <span class="font-extrabold text-[#18181B]" x-text="storeStapleCount(store.store_id)"></span> staples
+                        </p>
+                        <button type="button"
+                                @click="browseStoreDeals(store)"
+                                :disabled="store.deal_count === 0"
+                                class="min-h-[44px] rounded-xl px-4 text-[12px] font-bold transition active:scale-95"
+                                :class="store.deal_count > 0
+                                  ? 'bg-[#166534] text-white hover:bg-[#15803D]'
+                                  : 'cursor-not-allowed border border-[#E5E7EB] bg-[#F6F7F2] text-[#71717A]'">
+                          <span x-text="store.deal_count > 0 ? 'Browse deals →' : 'No deals'"></span>
+                        </button>
+                      </div>
+                    </article>
+                  </template>
+                </section>
+              </template>
+
+            </div>
+          </template>
 
         </div>
       </template>

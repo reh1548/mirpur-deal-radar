@@ -459,6 +459,16 @@
 
   const STOP_WORDS = new Set(["of", "a", "an", "the", "for", "and", "or", "with", "in"]);
 
+  const NUM_FMT_0 = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const NUM_FMT_1 = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const NUM_FMT_2 = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const ASCII_RE = /^[\x00-\x7F]+$/;
+  const NON_ALNUM_BN_RE = /[^a-z0-9\u0980-\u09ff]+/g;
+  const TERM_MATCHER_CACHE = new Map();
+  const ALIAS_INDEX_CACHE = new WeakMap();
+  const PAYLOAD_INDEX_CACHE = new WeakMap();
+
   function round2(n) {
     return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
   }
@@ -472,7 +482,7 @@
   }
 
   function isAscii(str) {
-    return /^[\x00-\x7F]+$/.test(str);
+    return ASCII_RE.test(str);
   }
 
   function escapeRegex(str) {
@@ -483,21 +493,44 @@
     const num = Number(value);
     if (!Number.isFinite(num)) return "0";
     const abs = Math.abs(num);
-    const isWhole = Math.abs(abs - Math.round(abs)) < 0.005;
-    return new Intl.NumberFormat("en-IN", {
-      minimumFractionDigits: isWhole ? 0 : (Math.abs(abs * 10 - Math.round(abs * 10)) < 0.01 ? 1 : 2),
-      maximumFractionDigits: isWhole ? 0 : 2
-    }).format(abs);
+    if (Math.abs(abs - Math.round(abs)) < 0.005) {
+      return NUM_FMT_0.format(abs);
+    }
+    if (Math.abs(abs * 10 - Math.round(abs * 10)) < 0.01) {
+      return NUM_FMT_1.format(abs);
+    }
+    return NUM_FMT_2.format(abs);
+  }
+
+  function compileTermMatcher(term) {
+    const t = String(term || "").trim().toLowerCase();
+    if (!t) return null;
+    const cached = TERM_MATCHER_CACHE.get(t);
+    if (cached) return cached;
+    const ascii = isAscii(t);
+    const matcher = ascii
+      ? {
+          isAscii: true,
+          termLower: t,
+          re: new RegExp(`(?:^|[^a-z0-9])${escapeRegex(t)}(?:$|[^a-z0-9])`, "i")
+        }
+      : {
+          isAscii: false,
+          termLower: t,
+          re: null
+        };
+    TERM_MATCHER_CACHE.set(t, matcher);
+    return matcher;
+  }
+
+  function matchesCompiledTerm(textLower, matcher) {
+    if (!matcher) return false;
+    return matcher.isAscii ? matcher.re.test(textLower) : textLower.includes(matcher.termLower);
   }
 
   function containsTerm(textLower, term) {
-    const t = String(term || "").trim().toLowerCase();
-    if (!t) return false;
-    if (isAscii(t)) {
-      const re = new RegExp(`(?:^|[^a-z0-9])${escapeRegex(t)}(?:$|[^a-z0-9])`, "i");
-      return re.test(textLower);
-    }
-    return textLower.includes(t);
+    const matcher = compileTermMatcher(term);
+    return matchesCompiledTerm(textLower, matcher);
   }
 
   function slugify(str) {
@@ -591,16 +624,31 @@
     "packets?", "packs?", "pkts?", "bottles?", "btl", "boxes", "box", "jars?", "bags?", "প্যাকেট"
   ].join("|");
 
+  const MULT_LEAD_RE = new RegExp(
+    `^(\\d+(?:\\.\\d+)?)\\s*[x×]\\s*(\\d+(?:\\.\\d+)?)\\s*(${UNIT_TOKEN_SOURCE})\\.?(?=\\s|$)\\s*(.*)$`,
+    "i"
+  );
+  const MULT_TRAIL_RE = new RegExp(
+    `^(.*?)\\s+(\\d+(?:\\.\\d+)?)\\s*[x×]\\s*(\\d+(?:\\.\\d+)?)\\s*(${UNIT_TOKEN_SOURCE})\\.?$`,
+    "i"
+  );
+  const LEAD_RE = new RegExp(
+    `^(\\d+(?:\\.\\d+)?)\\s*(${UNIT_TOKEN_SOURCE})\\.?(?=\\s|$)\\s*(.*)$`,
+    "i"
+  );
+  const TRAIL_RE = new RegExp(
+    `^(.*?)[\\s\\-:]+(\\d+(?:\\.\\d+)?)\\s*(${UNIT_TOKEN_SOURCE})\\.?$`,
+    "i"
+  );
+  const BARE_LEAD_RE = /^(\d+(?:\.\d+)?)\s+(.+)$/;
+  const BARE_TRAIL_RE = /^(.+?)\s+(\d+(?:\.\d+)?)$/;
+
   function extractQtyAndUnit(rawLine) {
     const cleaned = normalizeDigits(rawLine).trim().replace(/\s+/g, " ");
     if (!cleaned) return { qty: null, unit: null, bareNumber: false, remainder: "" };
 
     // Pattern 1: leading multiplier "2 x 1L soybean oil" or "2x500g masoor dal"
-    const multLeadRe = new RegExp(
-      `^(\\d+(?:\\.\\d+)?)\\s*[x×]\\s*(\\d+(?:\\.\\d+)?)\\s*(${UNIT_TOKEN_SOURCE})\\.?(?=\\s|$)\\s*(.*)$`,
-      "i"
-    );
-    let m = cleaned.match(multLeadRe);
+    let m = cleaned.match(MULT_LEAD_RE);
     if (m) {
       const normalized = normalizeQuantityAndUnit(Number(m[1]) * Number(m[2]), m[3]);
       if (normalized) {
@@ -614,11 +662,7 @@
     }
 
     // Pattern 2: trailing multiplier "soybean oil 2 x 1L"
-    const multTrailRe = new RegExp(
-      `^(.*?)\\s+(\\d+(?:\\.\\d+)?)\\s*[x×]\\s*(\\d+(?:\\.\\d+)?)\\s*(${UNIT_TOKEN_SOURCE})\\.?$`,
-      "i"
-    );
-    m = cleaned.match(multTrailRe);
+    m = cleaned.match(MULT_TRAIL_RE);
     if (m && m[1].trim()) {
       const normalized = normalizeQuantityAndUnit(Number(m[2]) * Number(m[3]), m[4]);
       if (normalized) {
@@ -632,11 +676,7 @@
     }
 
     // Pattern 3: leading qty + unit "2kg lal atta", "500 g masoor dal", "1 dozen eggs"
-    const leadRe = new RegExp(
-      `^(\\d+(?:\\.\\d+)?)\\s*(${UNIT_TOKEN_SOURCE})\\.?(?=\\s|$)\\s*(.*)$`,
-      "i"
-    );
-    m = cleaned.match(leadRe);
+    m = cleaned.match(LEAD_RE);
     if (m && m[3].trim()) {
       const normalized = normalizeQuantityAndUnit(m[1], m[2]);
       if (normalized) {
@@ -650,11 +690,7 @@
     }
 
     // Pattern 4: trailing qty + unit "lal atta 2kg", "eggs 1 dozen", "soybean oil - 5 L"
-    const trailRe = new RegExp(
-      `^(.*?)[\\s\\-:]+(\\d+(?:\\.\\d+)?)\\s*(${UNIT_TOKEN_SOURCE})\\.?$`,
-      "i"
-    );
-    m = cleaned.match(trailRe);
+    m = cleaned.match(TRAIL_RE);
     if (m && m[1].trim()) {
       const normalized = normalizeQuantityAndUnit(m[2], m[3]);
       if (normalized) {
@@ -668,7 +704,7 @@
     }
 
     // Pattern 5: bare leading number "12 eggs" or "2 sugar"
-    m = cleaned.match(/^(\d+(?:\.\d+)?)\s+(.+)$/);
+    m = cleaned.match(BARE_LEAD_RE);
     if (m && m[2].trim()) {
       return {
         qty: round3(Number(m[1])),
@@ -679,7 +715,7 @@
     }
 
     // Pattern 6: bare trailing number "eggs 12"
-    m = cleaned.match(/^(.+?)\s+(\d+(?:\.\d+)?)$/);
+    m = cleaned.match(BARE_TRAIL_RE);
     if (m && m[1].trim()) {
       return {
         qty: round3(Number(m[2])),
@@ -697,11 +733,19 @@
     for (const item of catalog) {
       const seenTerms = new Set();
       const candidates = [...(item.aliases || []), item.name];
+      const compiledExcludes = [];
+      for (const kw of item.exclude_keywords || []) {
+        const m = compileTermMatcher(kw);
+        if (m) compiledExcludes.push(m);
+      }
       for (const rawTerm of candidates) {
         const term = String(rawTerm || "").trim().toLowerCase();
         if (!term || seenTerms.has(term)) continue;
         seenTerms.add(term);
-        entries.push({ item, term, len: term.length });
+        const matcher = compileTermMatcher(term);
+        if (matcher) {
+          entries.push({ item, term, len: term.length, matcher, compiledExcludes });
+        }
       }
     }
     // Match longest aliases first so "lal atta" beats "atta" and "chinigura rice" beats "sugar".
@@ -709,24 +753,44 @@
     return entries;
   }
 
+  const DEFAULT_ALIAS_INDEX = buildAliasIndex(WATCHLIST_CATALOG);
+
+  function getCachedAliasIndex(watchlistOverride) {
+    if (!Array.isArray(watchlistOverride) || watchlistOverride.length === 0) {
+      return DEFAULT_ALIAS_INDEX;
+    }
+    const cached = ALIAS_INDEX_CACHE.get(watchlistOverride);
+    if (cached && cached.len === watchlistOverride.length) {
+      return cached.aliasIndex;
+    }
+    const catalog = mergeWatchlistCatalog(watchlistOverride);
+    const aliasIndex = buildAliasIndex(catalog);
+    ALIAS_INDEX_CACHE.set(watchlistOverride, { len: watchlistOverride.length, catalog, aliasIndex });
+    return aliasIndex;
+  }
+
   function matchWatchlistItem(queryText, aliasIndex) {
     const qLower = String(queryText || "").trim().toLowerCase();
     if (!qLower) return null;
 
     for (const entry of aliasIndex) {
-      if (!containsTerm(qLower, entry.term)) continue;
-      const excludes = entry.item.exclude_keywords || [];
-      const isExcluded = excludes.some((kw) => containsTerm(qLower, kw));
+      if (!matchesCompiledTerm(qLower, entry.matcher)) continue;
+      const excludes = entry.compiledExcludes;
+      let isExcluded = false;
+      for (let i = 0; i < excludes.length; i++) {
+        if (matchesCompiledTerm(qLower, excludes[i])) {
+          isExcluded = true;
+          break;
+        }
+      }
       if (isExcluded) continue;
       return entry.item;
     }
     return null;
   }
 
-  function parseBasketText(text, watchlistOverride) {
+  function parseBasketTextWithAliasIndex(text, aliasIndex) {
     if (!text || typeof text !== "string") return [];
-    const catalog = mergeWatchlistCatalog(watchlistOverride);
-    const aliasIndex = buildAliasIndex(catalog);
 
     const rawLines = text
       .split(/[\r\n,;]+/)
@@ -734,7 +798,8 @@
       .filter(Boolean);
 
     const parsed = [];
-    rawLines.forEach((rawText, idx) => {
+    for (let idx = 0; idx < rawLines.length; idx++) {
+      const rawText = rawLines[idx];
       const extracted = extractQtyAndUnit(rawText);
       const queryText = (extracted.remainder || rawText).trim();
       const matched = matchWatchlistItem(queryText, aliasIndex);
@@ -761,9 +826,14 @@
         watchlistName: matched ? matched.name : null,
         watchlistUnitType: matched ? matched.unit_type : null
       });
-    });
+    }
 
     return parsed;
+  }
+
+  function parseBasketText(text, watchlistOverride) {
+    const aliasIndex = getCachedAliasIndex(watchlistOverride);
+    return parseBasketTextWithAliasIndex(text, aliasIndex);
   }
 
   function parsePackFromName(name, expectedUnit) {
@@ -871,9 +941,8 @@
     return Number(product.original_price != null ? product.original_price : product.regular_price) || getUnitPrice(product);
   }
 
-  function computePackFit(requestedQty, requestedUnit, product, expectedUnitType) {
-    const pack = resolveProductPack(product, expectedUnitType);
-    const price = getUnitPrice(product);
+  function computePackFitFromPrecomputedPack(requestedQty, requestedUnit, pack, rawPrice, effectiveUnitPrice, effectiveUnitType) {
+    const price = rawPrice;
     const reqQty = Number(requestedQty) > 0 ? Number(requestedQty) : 1;
     const isMeasurableRequest = requestedUnit === "kg" || requestedUnit === "l" || requestedUnit === "pc";
 
@@ -904,11 +973,6 @@
       fitTier = pack.compatible ? 0 : 3;
     }
 
-    const lineSubtotal = round2(packsNeeded * price);
-    const effectiveUnitPrice = (pack.qty != null && pack.qty > 0 && pack.unit)
-      ? round2(price / pack.qty)
-      : (product.unit_price != null ? round2(product.unit_price) : null);
-
     return {
       packQty: pack.qty,
       packUnit: pack.unit,
@@ -921,9 +985,19 @@
       fitTier,
       unitPrice: price,
       effectiveUnitPrice,
-      effectiveUnitType: pack.unit || product.unit_type || null,
-      lineSubtotal
+      effectiveUnitType,
+      lineSubtotal: round2(packsNeeded * price)
     };
+  }
+
+  function computePackFit(requestedQty, requestedUnit, product, expectedUnitType) {
+    const pack = resolveProductPack(product, expectedUnitType);
+    const price = getUnitPrice(product);
+    const effectiveUnitPrice = (pack.qty != null && pack.qty > 0 && pack.unit)
+      ? round2(price / pack.qty)
+      : (product.unit_price != null ? round2(product.unit_price) : null);
+    const effectiveUnitType = pack.unit || product.unit_type || null;
+    return computePackFitFromPrecomputedPack(requestedQty, requestedUnit, pack, price, effectiveUnitPrice, effectiveUnitType);
   }
 
   function normalizeOptionFromSku(sku, parsedItem, isPromoOnly) {
@@ -975,40 +1049,121 @@
   }
 
   function dedupeNameKey(opt) {
-    const cleanName = String(opt.name || "").toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g, " ").trim();
+    const cleanName = String(opt.name || "").toLowerCase().replace(NON_ALNUM_BN_RE, " ").trim();
     return `${cleanName}|${opt.currentPrice}|${opt.packQty}|${opt.packUnit}`;
   }
 
-  function selectBestWatchlistSku(parsedItem, storeProducts, overrideExternalId) {
-    if (!parsedItem || !parsedItem.watchlistId || !Array.isArray(storeProducts)) {
+  function buildOptionFromIndexedSku(indexedSku, parsedItem, isPromoOnly) {
+    const fit = computePackFitFromPrecomputedPack(
+      parsedItem.qty,
+      parsedItem.unit,
+      indexedSku.pack,
+      indexedSku.unitPrice,
+      indexedSku.effectiveUnitPrice,
+      indexedSku.effectiveUnitType
+    );
+    return {
+      externalId: indexedSku.externalId,
+      storeId: indexedSku.storeId,
+      watchlistId: indexedSku.watchlistId,
+      name: indexedSku.name,
+      currentPrice: indexedSku.currentPrice,
+      originalPrice: indexedSku.originalPrice,
+      isPromo: isPromoOnly ? true : indexedSku.isPromo,
+      discountPct: indexedSku.discountPct,
+      discountAmount: indexedSku.discountAmount,
+      url: indexedSku.url,
+      imageUrl: indexedSku.imageUrl,
+      source: indexedSku.source || (isPromoOnly ? "promo" : "search"),
+      checkExpiryWarning: indexedSku.checkExpiryWarning,
+      isPromoOnly: Boolean(isPromoOnly),
+      promoOnlyTag: isPromoOnly ? PROMO_ONLY_TAG : null,
+      ...fit
+    };
+  }
+
+  function indexSkuRecord(sku, expectedUnitType, isPromoOnly) {
+    const rawPrice = getUnitPrice(sku);
+    const rawOriginal = getOriginalPrice(sku);
+    const currentPrice = round2(rawPrice);
+    const originalPrice = round2(rawOriginal);
+    const discountPct = round2(sku.discount_pct != null ? sku.discount_pct : 0);
+    const discountAmount = round2(
+      sku.discount_amount != null
+        ? sku.discount_amount
+        : Math.max(0, originalPrice - currentPrice)
+    );
+    const isPromo = isPromoOnly
+      ? true
+      : (sku.is_promo != null ? Boolean(sku.is_promo) : rawPrice < rawOriginal);
+    const pack = resolveProductPack(sku, expectedUnitType);
+    const effectiveUnitPrice = (pack.qty != null && pack.qty > 0 && pack.unit)
+      ? round2(rawPrice / pack.qty)
+      : (sku.unit_price != null ? round2(sku.unit_price) : null);
+    const effectiveUnitType = pack.unit || sku.unit_type || null;
+    const name = sku.name || "";
+    const cleanName = String(name).toLowerCase().replace(NON_ALNUM_BN_RE, " ").trim();
+
+    return {
+      externalId: String(sku.external_id),
+      storeId: sku.store_id,
+      watchlistId: sku.watchlist_id || null,
+      name,
+      nameLower: isPromoOnly ? normalizeDigits(String(name)).toLowerCase() : "",
+      unitPrice: rawPrice,
+      currentPrice,
+      originalPrice,
+      isPromo,
+      discountPct,
+      discountAmount,
+      url: sku.url || "",
+      imageUrl: sku.image_url || null,
+      source: sku.source || (isPromoOnly ? "promo" : "search"),
+      checkExpiryWarning: discountPct > EXPIRY_DISCOUNT_THRESHOLD_PCT,
+      pack,
+      effectiveUnitPrice,
+      effectiveUnitType,
+      dedupeKey: `${cleanName}|${currentPrice}|${pack.qty}|${pack.unit}`
+    };
+  }
+
+  function selectBestWatchlistSkuFromBucket(parsedItem, bucket, overrideExternalId) {
+    if (!parsedItem || !bucket || !bucket.poolSkus || bucket.poolSkus.length === 0) {
       return null;
     }
 
-    const byExternalId = new Map();
-    for (const p of storeProducts) {
-      if (!p || p.in_stock === false) continue;
-      if (p.watchlist_id !== parsedItem.watchlistId) continue;
-      const extId = String(p.external_id);
-      if (!byExternalId.has(extId)) {
-        byExternalId.set(extId, normalizeOptionFromSku(p, parsedItem, false));
-      }
+    const poolSkus = bucket.poolSkus;
+    const pool = new Array(poolSkus.length);
+    for (let i = 0; i < poolSkus.length; i++) {
+      const idxSku = poolSkus[i];
+      const opt = buildOptionFromIndexedSku(idxSku, parsedItem, false);
+      opt._dedupeKey = idxSku.dedupeKey;
+      pool[i] = opt;
     }
-
-    if (byExternalId.size === 0) return null;
-
-    const allOptions = [...byExternalId.values()];
-    const compatibleOptions = allOptions.filter((opt) => opt.packCompatible);
-    const pool = compatibleOptions.length > 0 ? compatibleOptions : allOptions;
     pool.sort(compareOptions);
 
     const overrideId = overrideExternalId != null ? String(overrideExternalId) : null;
-    const overrideOpt = overrideId ? byExternalId.get(overrideId) || null : null;
+    const overrideIdxSku = overrideId ? bucket.byExternalId.get(overrideId) || null : null;
+    let overrideOpt = null;
+    if (overrideIdxSku) {
+      for (let i = 0; i < pool.length; i++) {
+        if (pool[i].externalId === overrideId) {
+          overrideOpt = pool[i];
+          break;
+        }
+      }
+      if (!overrideOpt) {
+        overrideOpt = buildOptionFromIndexedSku(overrideIdxSku, parsedItem, false);
+        overrideOpt._dedupeKey = overrideIdxSku.dedupeKey;
+      }
+    }
 
     // Collapse visually identical listings for a clean 1-tap Swap dropdown, keeping override if chosen.
     const seenKeys = new Set();
     const swapOptions = [];
-    for (const opt of pool) {
-      const key = dedupeNameKey(opt);
+    for (let i = 0; i < pool.length; i++) {
+      const opt = pool[i];
+      const key = opt._dedupeKey;
       if (seenKeys.has(key)) {
         if (overrideOpt && opt.externalId === overrideOpt.externalId) {
           swapOptions.push(opt);
@@ -1038,11 +1193,79 @@
     };
   }
 
+  function selectBestWatchlistSku(parsedItem, storeProducts, overrideExternalId) {
+    if (!parsedItem || !parsedItem.watchlistId || !Array.isArray(storeProducts)) {
+      return null;
+    }
+
+    const byExternalId = new Map();
+    const compatibleSkus = [];
+    const allSkus = [];
+    for (const p of storeProducts) {
+      if (!p || p.in_stock === false) continue;
+      if (p.watchlist_id !== parsedItem.watchlistId) continue;
+      const extId = String(p.external_id);
+      if (byExternalId.has(extId)) continue;
+      const indexed = indexSkuRecord(p, parsedItem.watchlistUnitType, false);
+      byExternalId.set(extId, indexed);
+      allSkus.push(indexed);
+      if (indexed.pack.compatible) {
+        compatibleSkus.push(indexed);
+      }
+    }
+
+    if (byExternalId.size === 0) return null;
+
+    const bucket = {
+      byExternalId,
+      poolSkus: compatibleSkus.length > 0 ? compatibleSkus : allSkus
+    };
+    return selectBestWatchlistSkuFromBucket(parsedItem, bucket, overrideExternalId);
+  }
+
   function extractQueryTokens(queryText) {
     return normalizeDigits(String(queryText || ""))
       .toLowerCase()
-      .split(/[^a-z0-9\u0980-\u09ff]+/)
+      .split(NON_ALNUM_BN_RE)
       .filter((tok) => tok.length >= 2 && !STOP_WORDS.has(tok));
+  }
+
+  function matchUnlistedPromoIndexed(parsedItem, indexedDeals) {
+    if (!parsedItem || !Array.isArray(indexedDeals) || indexedDeals.length === 0) {
+      return null;
+    }
+    const tokens = extractQueryTokens(parsedItem.queryText);
+    if (tokens.length === 0) return null;
+
+    const candidates = [];
+    for (let i = 0; i < indexedDeals.length; i++) {
+      const deal = indexedDeals[i];
+      const nameLower = deal.nameLower;
+      let allMatch = true;
+      for (let j = 0; j < tokens.length; j++) {
+        if (!nameLower.includes(tokens[j])) {
+          allMatch = false;
+          break;
+        }
+      }
+      if (!allMatch) continue;
+      candidates.push(buildOptionFromIndexedSku(deal, parsedItem, true));
+    }
+
+    if (candidates.length === 0) return null;
+    candidates.sort(compareOptions);
+    const selected = candidates[0];
+
+    return {
+      ...selected,
+      lineId: parsedItem.lineId,
+      rawText: parsedItem.rawText,
+      requestedQty: parsedItem.qty,
+      requestedUnit: parsedItem.unit,
+      isPromoOnly: true,
+      promoOnlyTag: PROMO_ONLY_TAG,
+      swapOptions: candidates.slice(0, 12)
+    };
   }
 
   function matchUnlistedPromo(parsedItem, storeDeals) {
@@ -1052,20 +1275,28 @@
     const tokens = extractQueryTokens(parsedItem.queryText);
     if (tokens.length === 0) return null;
 
-    const byExternalId = new Map();
-    for (const deal of storeDeals) {
+    const seen = new Set();
+    const candidates = [];
+    for (let i = 0; i < storeDeals.length; i++) {
+      const deal = storeDeals[i];
       if (!deal || deal.in_stock === false) continue;
       const extId = String(deal.external_id);
-      if (byExternalId.has(extId)) continue;
+      if (seen.has(extId)) continue;
       const nameLower = normalizeDigits(String(deal.name || "")).toLowerCase();
-      const allMatch = tokens.every((tok) => nameLower.includes(tok));
+      let allMatch = true;
+      for (let j = 0; j < tokens.length; j++) {
+        if (!nameLower.includes(tokens[j])) {
+          allMatch = false;
+          break;
+        }
+      }
       if (!allMatch) continue;
-      byExternalId.set(extId, normalizeOptionFromSku(deal, parsedItem, true));
+      seen.add(extId);
+      candidates.push(normalizeOptionFromSku(deal, parsedItem, true));
     }
 
-    if (byExternalId.size === 0) return null;
-
-    const candidates = [...byExternalId.values()].sort(compareOptions);
+    if (candidates.length === 0) return null;
+    candidates.sort(compareOptions);
     const selected = candidates[0];
 
     return {
@@ -1098,7 +1329,10 @@
 
   function calculateDeliveryFee(storeConfig, subtotalBdt) {
     const subtotal = round2(Math.max(0, Number(subtotalBdt) || 0));
-    const freeThreshold = getFreeDeliveryThreshold(storeConfig);
+    const hasPrecomputed = storeConfig && storeConfig._sortedDeliveryTiers !== undefined;
+    const freeThreshold = hasPrecomputed
+      ? storeConfig._freeDeliveryThreshold
+      : getFreeDeliveryThreshold(storeConfig);
 
     if (subtotal <= 0) {
       return {
@@ -1112,12 +1346,15 @@
       };
     }
 
-    const tiers = Array.isArray(storeConfig && storeConfig.delivery_fee_tiers)
-      ? [...storeConfig.delivery_fee_tiers].sort((a, b) => Number(b.min_order_bdt) - Number(a.min_order_bdt))
-      : [];
+    const tiers = hasPrecomputed
+      ? storeConfig._sortedDeliveryTiers
+      : (Array.isArray(storeConfig && storeConfig.delivery_fee_tiers)
+          ? [...storeConfig.delivery_fee_tiers].sort((a, b) => Number(b.min_order_bdt) - Number(a.min_order_bdt))
+          : []);
 
     let fee = 0;
-    for (const tier of tiers) {
+    for (let i = 0; i < tiers.length; i++) {
+      const tier = tiers[i];
       const min = Number(tier.min_order_bdt) || 0;
       const max = tier.max_order_bdt == null ? null : Number(tier.max_order_bdt);
       if (subtotal >= min && (max === null || subtotal <= max)) {
@@ -1163,12 +1400,169 @@
     return DEFAULT_STORES;
   }
 
-  function buildStoreResult(storeConfig, parsedItems, productsByStore, dealsByStore, summaryByStore, skuOverrides) {
+  function createDealsIndex(payload) {
+    const rawStoresList = resolveStoresList(payload);
+    const storesList = rawStoresList.map((storeConfig) => {
+      const sortedDeliveryTiers = Array.isArray(storeConfig && storeConfig.delivery_fee_tiers)
+        ? [...storeConfig.delivery_fee_tiers].sort((a, b) => Number(b.min_order_bdt) - Number(a.min_order_bdt))
+        : [];
+      const freeDeliveryThreshold = getFreeDeliveryThreshold(storeConfig);
+      const rickshawFee = round2(
+        storeConfig.rickshaw_round_trip_bdt != null
+          ? Number(storeConfig.rickshaw_round_trip_bdt)
+          : (Number(storeConfig.transport_cost) || 0)
+      );
+      return {
+        ...storeConfig,
+        _sortedDeliveryTiers: sortedDeliveryTiers,
+        _freeDeliveryThreshold: freeDeliveryThreshold,
+        _rickshawFee: rickshawFee,
+        _supportsFreePickup: Boolean(storeConfig.supports_free_pickup),
+        _branchPinned: Boolean(storeConfig.branch_pinned)
+      };
+    });
+
+    const watchlistOverride = payload && payload.watchlist;
+    const hasCustomWatchlist = Array.isArray(watchlistOverride) && watchlistOverride.length > 0;
+    const catalog = hasCustomWatchlist ? mergeWatchlistCatalog(watchlistOverride) : WATCHLIST_CATALOG;
+    const aliasIndex = hasCustomWatchlist ? getCachedAliasIndex(watchlistOverride) : DEFAULT_ALIAS_INDEX;
+
+    const unitTypeById = new Map();
+    for (let i = 0; i < catalog.length; i++) {
+      unitTypeById.set(catalog[i].id, catalog[i].unit_type);
+    }
+
+    const watchlistProducts = (payload && Array.isArray(payload.watchlist_products)) ? payload.watchlist_products : [];
+    const watchlistByStoreAndId = new Map();
+    for (let i = 0; i < watchlistProducts.length; i++) {
+      const p = watchlistProducts[i];
+      if (!p || !p.store_id || !p.watchlist_id || p.in_stock === false) continue;
+
+      let storeMap = watchlistByStoreAndId.get(p.store_id);
+      if (!storeMap) {
+        storeMap = new Map();
+        watchlistByStoreAndId.set(p.store_id, storeMap);
+      }
+
+      let bucket = storeMap.get(p.watchlist_id);
+      if (!bucket) {
+        bucket = { byExternalId: new Map(), allSkus: [], compatibleSkus: [], poolSkus: [] };
+        storeMap.set(p.watchlist_id, bucket);
+      }
+
+      const extId = String(p.external_id);
+      if (bucket.byExternalId.has(extId)) continue;
+
+      const expectedUnitType = unitTypeById.get(p.watchlist_id) || null;
+      const indexed = indexSkuRecord(p, expectedUnitType, false);
+      bucket.byExternalId.set(extId, indexed);
+      bucket.allSkus.push(indexed);
+      if (indexed.pack.compatible) {
+        bucket.compatibleSkus.push(indexed);
+      }
+    }
+
+    // Finalize poolSkus once per (store, watchlist_id) bucket.
+    for (const storeMap of watchlistByStoreAndId.values()) {
+      for (const bucket of storeMap.values()) {
+        bucket.poolSkus = bucket.compatibleSkus.length > 0 ? bucket.compatibleSkus : bucket.allSkus;
+        delete bucket.allSkus;
+        delete bucket.compatibleSkus;
+      }
+    }
+
+    // Staple deals before top deals so higher-relevance promos deduplicate first.
+    const stapleDeals = (payload && Array.isArray(payload.staple_deals)) ? payload.staple_deals : [];
+    const topDeals = (payload && Array.isArray(payload.top_deals)) ? payload.top_deals : [];
+    const dealsByStore = new Map();
+    const seenDealIdsByStore = new Map();
+
+    const addDealList = (list) => {
+      for (let i = 0; i < list.length; i++) {
+        const deal = list[i];
+        if (!deal || !deal.store_id || deal.in_stock === false) continue;
+        let seen = seenDealIdsByStore.get(deal.store_id);
+        if (!seen) {
+          seen = new Set();
+          seenDealIdsByStore.set(deal.store_id, seen);
+        }
+        const extId = String(deal.external_id);
+        if (seen.has(extId)) continue;
+        seen.add(extId);
+
+        let arr = dealsByStore.get(deal.store_id);
+        if (!arr) {
+          arr = [];
+          dealsByStore.set(deal.store_id, arr);
+        }
+        arr.push(indexSkuRecord(deal, null, true));
+      }
+    };
+    addDealList(stapleDeals);
+    addDealList(topDeals);
+
+    const summaryByStore = new Map();
+    const summaries = (payload && Array.isArray(payload.store_summaries)) ? payload.store_summaries : [];
+    for (let i = 0; i < summaries.length; i++) {
+      const s = summaries[i];
+      if (s && s.store_id) summaryByStore.set(s.store_id, s);
+    }
+
+    return {
+      __isBasketDealsIndex: true,
+      storesList,
+      catalog,
+      aliasIndex,
+      unitTypeById,
+      watchlistByStoreAndId,
+      dealsByStore,
+      summaryByStore,
+      wpLen: watchlistProducts.length,
+      sdLen: stapleDeals.length,
+      tdLen: topDeals.length,
+      stLen: payload && Array.isArray(payload.stores) ? payload.stores.length : 0,
+      wlLen: hasCustomWatchlist ? watchlistOverride.length : 0,
+      sumLen: summaries.length
+    };
+  }
+
+  function getOrCreateDealsIndex(payloadOrIndex) {
+    if (payloadOrIndex && payloadOrIndex.__isBasketDealsIndex) {
+      return payloadOrIndex;
+    }
+    if (!payloadOrIndex || typeof payloadOrIndex !== "object") {
+      return createDealsIndex(null);
+    }
+    const cached = PAYLOAD_INDEX_CACHE.get(payloadOrIndex);
+    if (cached) {
+      const wpLen = Array.isArray(payloadOrIndex.watchlist_products) ? payloadOrIndex.watchlist_products.length : 0;
+      const sdLen = Array.isArray(payloadOrIndex.staple_deals) ? payloadOrIndex.staple_deals.length : 0;
+      const tdLen = Array.isArray(payloadOrIndex.top_deals) ? payloadOrIndex.top_deals.length : 0;
+      const stLen = Array.isArray(payloadOrIndex.stores) ? payloadOrIndex.stores.length : 0;
+      const wlLen = Array.isArray(payloadOrIndex.watchlist) ? payloadOrIndex.watchlist.length : 0;
+      const sumLen = Array.isArray(payloadOrIndex.store_summaries) ? payloadOrIndex.store_summaries.length : 0;
+      if (
+        cached.wpLen === wpLen &&
+        cached.sdLen === sdLen &&
+        cached.tdLen === tdLen &&
+        cached.stLen === stLen &&
+        cached.wlLen === wlLen &&
+        cached.sumLen === sumLen
+      ) {
+        return cached;
+      }
+    }
+    const index = createDealsIndex(payloadOrIndex);
+    PAYLOAD_INDEX_CACHE.set(payloadOrIndex, index);
+    return index;
+  }
+
+  function buildStoreResult(storeConfig, parsedItems, watchlistByStoreAndId, dealsByStore, summaryByStore, skuOverrides) {
     const storeId = storeConfig.store_id;
     const summary = summaryByStore.get(storeId) || null;
     const status = summary ? summary.status : "ok";
     const errorMessage = summary ? summary.error_message : null;
-    const storeProducts = productsByStore.get(storeId) || [];
+    const storeBuckets = watchlistByStoreAndId.get(storeId) || null;
     const storeDeals = dealsByStore.get(storeId) || [];
 
     const matchedWatchlistItems = [];
@@ -1176,11 +1570,13 @@
     const promoOnlyItems = [];
     const missingUnlistedItems = [];
 
-    for (const item of parsedItems) {
+    for (let i = 0; i < parsedItems.length; i++) {
+      const item = parsedItems[i];
       if (item.watchlistId) {
         const overrideKey = `${storeId}::${item.lineId}`;
         const overrideId = skuOverrides && skuOverrides[overrideKey] ? skuOverrides[overrideKey] : null;
-        const match = selectBestWatchlistSku(item, storeProducts, overrideId);
+        const bucket = storeBuckets ? storeBuckets.get(item.watchlistId) : null;
+        const match = bucket ? selectBestWatchlistSkuFromBucket(item, bucket, overrideId) : null;
         if (match) {
           matchedWatchlistItems.push(match);
         } else {
@@ -1194,7 +1590,7 @@
           });
         }
       } else {
-        const promoMatch = matchUnlistedPromo(item, storeDeals);
+        const promoMatch = matchUnlistedPromoIndexed(item, storeDeals);
         if (promoMatch) {
           promoOnlyItems.push(promoMatch);
         } else {
@@ -1210,27 +1606,39 @@
 
     const totalWatchlistCount = matchedWatchlistItems.length + missingWatchlistItems.length;
     const matchedWatchlistCount = matchedWatchlistItems.length;
-    const matchedSubtotal = round2(
-      matchedWatchlistItems.reduce((sum, line) => sum + line.lineSubtotal, 0)
-    );
-    const promoOnlySubtotal = round2(
-      promoOnlyItems.reduce((sum, line) => sum + line.lineSubtotal, 0)
-    );
-    const regularSavings = round2(
-      matchedWatchlistItems.reduce((sum, line) => {
-        const diff = Math.max(0, (line.originalPrice - line.currentPrice) * line.packsNeeded);
-        return sum + diff;
-      }, 0)
-    );
+    let matchedSubtotalRaw = 0;
+    let regularSavingsRaw = 0;
+    let swapCount = 0;
+    for (let i = 0; i < matchedWatchlistItems.length; i++) {
+      const line = matchedWatchlistItems[i];
+      matchedSubtotalRaw += line.lineSubtotal;
+      const diff = (line.originalPrice - line.currentPrice) * line.packsNeeded;
+      if (diff > 0) regularSavingsRaw += diff;
+      if (line.isSwapped) swapCount++;
+    }
+    const matchedSubtotal = round2(matchedSubtotalRaw);
+    const regularSavings = round2(regularSavingsRaw);
+
+    let promoOnlySubtotalRaw = 0;
+    for (let i = 0; i < promoOnlyItems.length; i++) {
+      promoOnlySubtotalRaw += promoOnlyItems[i].lineSubtotal;
+    }
+    const promoOnlySubtotal = round2(promoOnlySubtotalRaw);
 
     const delivery = calculateDeliveryFee(storeConfig, matchedSubtotal);
-    const rickshawFee = round2(
-      storeConfig.rickshaw_round_trip_bdt != null
-        ? Number(storeConfig.rickshaw_round_trip_bdt)
-        : (Number(storeConfig.transport_cost) || 0)
-    );
-    const supportsFreePickup = Boolean(storeConfig.supports_free_pickup);
-    const branchPinned = Boolean(storeConfig.branch_pinned);
+    const rickshawFee = storeConfig._rickshawFee !== undefined
+      ? storeConfig._rickshawFee
+      : round2(
+          storeConfig.rickshaw_round_trip_bdt != null
+            ? Number(storeConfig.rickshaw_round_trip_bdt)
+            : (Number(storeConfig.transport_cost) || 0)
+        );
+    const supportsFreePickup = storeConfig._supportsFreePickup !== undefined
+      ? storeConfig._supportsFreePickup
+      : Boolean(storeConfig.supports_free_pickup);
+    const branchPinned = storeConfig._branchPinned !== undefined
+      ? storeConfig._branchPinned
+      : Boolean(storeConfig.branch_pinned);
 
     const onlineTotal = matchedWatchlistCount > 0 ? round2(matchedSubtotal + delivery.fee) : 0;
     const physicalTotal = matchedWatchlistCount > 0 ? round2(matchedSubtotal + rickshawFee) : 0;
@@ -1262,7 +1670,7 @@
       promoOnlyItems,
       promoOnlySubtotal,
       missingUnlistedItems,
-      swapCount: matchedWatchlistItems.filter((line) => line.isSwapped).length
+      swapCount
     };
   }
 
@@ -1281,7 +1689,7 @@
     return a.storeId.localeCompare(b.storeId);
   }
 
-  function evaluateBasket(basketText, payload, options) {
+  function evaluateBasket(basketText, payloadOrIndex, options) {
     const opts = options || {};
     const hassleInput = opts.hassleBufferBdt;
     const hassleBufferBdt = (hassleInput !== undefined && hassleInput !== null && hassleInput !== "" && Number.isFinite(Number(hassleInput)) && Number(hassleInput) >= 0)
@@ -1289,37 +1697,21 @@
       : DEFAULT_HASSLE_BUFFER_BDT;
     const skuOverrides = opts.skuOverrides && typeof opts.skuOverrides === "object" ? opts.skuOverrides : {};
 
-    const storesList = resolveStoresList(payload);
-    const parsedItems = parseBasketText(basketText, payload && payload.watchlist);
+    const index = getOrCreateDealsIndex(payloadOrIndex);
+    const storesList = index.storesList;
+    const parsedItems = parseBasketTextWithAliasIndex(basketText, index.aliasIndex);
     const watchlistItemsCount = parsedItems.filter((i) => i.watchlistId != null).length;
     const unlistedItemsCount = parsedItems.length - watchlistItemsCount;
 
-    const productsByStore = new Map();
-    const watchlistProducts = (payload && Array.isArray(payload.watchlist_products)) ? payload.watchlist_products : [];
-    for (const p of watchlistProducts) {
-      if (!p || !p.store_id) continue;
-      if (!productsByStore.has(p.store_id)) productsByStore.set(p.store_id, []);
-      productsByStore.get(p.store_id).push(p);
-    }
-
-    // Staple deals before top deals so higher-relevance promos deduplicate first.
-    const dealsByStore = new Map();
-    const stapleDeals = (payload && Array.isArray(payload.staple_deals)) ? payload.staple_deals : [];
-    const topDeals = (payload && Array.isArray(payload.top_deals)) ? payload.top_deals : [];
-    for (const deal of [...stapleDeals, ...topDeals]) {
-      if (!deal || !deal.store_id) continue;
-      if (!dealsByStore.has(deal.store_id)) dealsByStore.set(deal.store_id, []);
-      dealsByStore.get(deal.store_id).push(deal);
-    }
-
-    const summaryByStore = new Map();
-    const summaries = (payload && Array.isArray(payload.store_summaries)) ? payload.store_summaries : [];
-    for (const s of summaries) {
-      if (s && s.store_id) summaryByStore.set(s.store_id, s);
-    }
-
     const stores = storesList.map((storeConfig) =>
-      buildStoreResult(storeConfig, parsedItems, productsByStore, dealsByStore, summaryByStore, skuOverrides)
+      buildStoreResult(
+        storeConfig,
+        parsedItems,
+        index.watchlistByStoreAndId,
+        index.dealsByStore,
+        index.summaryByStore,
+        skuOverrides
+      )
     );
 
     // Handle pure unlisted promo-only basket separately without corrupting regular-price totals.
@@ -1494,6 +1886,7 @@
     selectBestWatchlistSku,
     matchUnlistedPromo,
     calculateDeliveryFee,
+    createDealsIndex,
     evaluateBasket
   };
 });

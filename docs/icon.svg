@@ -1,36 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/>
-      <stop offset="65%" stop-color="#10b981" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="basilBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d"/>
+      <stop offset="100%" stop-color="#166534"/>
+    </linearGradient>
     <linearGradient id="sweep" x1="50%" y1="50%" x2="88%" y2="16%">
-      <stop offset="0%" stop-color="#34d399" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#bbf7d0" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#dcfce7" stop-opacity="0"/>
     </linearGradient>
   </defs>
 
-  <rect width="512" height="512" rx="112" fill="#020617"/>
-  <rect x="12" y="12" width="488" height="488" rx="102" fill="none" stroke="#1e293b" stroke-width="6"/>
-  <circle cx="256" cy="256" r="210" fill="url(#radarGlow)"/>
+  <rect width="512" height="512" rx="112" fill="url(#basilBg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#dcfce7" stroke-opacity="0.22" stroke-width="5"/>
 
   <!-- Radar Rings -->
-  <circle cx="256" cy="256" r="176" fill="none" stroke="#10b981" stroke-opacity="0.28" stroke-width="6"/>
-  <circle cx="256" cy="256" r="126" fill="none" stroke="#10b981" stroke-opacity="0.45" stroke-width="6"/>
-  <circle cx="256" cy="256" r="76" fill="#064e3b" fill-opacity="0.55" stroke="#34d399" stroke-opacity="0.75" stroke-width="6"/>
+  <circle cx="256" cy="256" r="174" fill="none" stroke="#dcfce7" stroke-opacity="0.28" stroke-width="6"/>
+  <circle cx="256" cy="256" r="124" fill="none" stroke="#dcfce7" stroke-opacity="0.44" stroke-width="6"/>
+  <circle cx="256" cy="256" r="76" fill="#ecfdf5" fill-opacity="0.18" stroke="#bbf7d0" stroke-opacity="0.8" stroke-width="6"/>
 
   <!-- Crosshairs -->
-  <line x1="256" y1="68" x2="256" y2="444" stroke="#10b981" stroke-opacity="0.16" stroke-width="3"/>
-  <line x1="68" y1="256" x2="444" y2="256" stroke="#10b981" stroke-opacity="0.16" stroke-width="3"/>
+  <line x1="256" y1="68" x2="256" y2="444" stroke="#dcfce7" stroke-opacity="0.18" stroke-width="3"/>
+  <line x1="68" y1="256" x2="444" y2="256" stroke="#dcfce7" stroke-opacity="0.18" stroke-width="3"/>
 
   <!-- Radar Sweep -->
-  <path d="M256 256 L256 80 A176 176 0 0 1 398 152 Z" fill="url(#sweep)"/>
-  <line x1="256" y1="256" x2="380" y2="132" stroke="#6ee7b7" stroke-width="5" stroke-linecap="round"/>
+  <path d="M256 256 L256 82 A174 174 0 0 1 396 154 Z" fill="url(#sweep)"/>
+  <line x1="256" y1="256" x2="380" y2="132" stroke="#dcfce7" stroke-width="5" stroke-linecap="round"/>
 
   <!-- Detected Deal Blip -->
-  <circle cx="348" cy="166" r="13" fill="#34d399"/>
-  <circle cx="348" cy="166" r="22" fill="none" stroke="#34d399" stroke-opacity="0.45" stroke-width="4"/>
+  <circle cx="348" cy="166" r="13" fill="#fef3c7"/>
+  <circle cx="348" cy="166" r="22" fill="none" stroke="#fef3c7" stroke-opacity="0.48" stroke-width="4"/>
 
   <!-- Taka Emblem -->
   <text x="256" y="294"
@@ -38,5 +36,5 @@
         font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
         font-size="112"
         font-weight="800"
-        fill="#ecfdf5">৳</text>
+        fill="#ffffff">৳</text>
 </svg>

@@ -406,3 +406,33 @@ test("live docs/data/deals.json smoke test with Friday 4-item basket", () => {
     assert.ok(line.lineSubtotal > 0, `invalid subtotal on ${line.name}`);
   }
 });
+
+test("performance: pre-indexed 6-item basket evaluates in under 25ms and matches unindexed output", () => {
+  const sample6 = "2kg lal atta, 5L soybean oil, 1 dozen eggs, 5kg miniket rice, 1kg masoor dal, 1L uht milk";
+  const samplePartial = "2kg lal atta, 5L soybean oil, 1 dozen eggs, 5kg miniket rice, 1kg masoor dal, 1L uht mil";
+
+  const dealsIndex = BasketEngine.createDealsIndex(LIVE_DEALS);
+  const t0 = performance.now();
+  const indexedRes = BasketEngine.evaluateBasket(sample6, dealsIndex);
+  const elapsed6Ms = performance.now() - t0;
+
+  const t1 = performance.now();
+  const partialRes = BasketEngine.evaluateBasket(samplePartial, dealsIndex);
+  const elapsedPartialMs = performance.now() - t1;
+
+  const rawRes = BasketEngine.evaluateBasket(sample6, LIVE_DEALS);
+
+  assert.equal(indexedRes.parsedItems.length, 6);
+  assert.equal(indexedRes.winner.coverageMatched, 6);
+  assert.equal(indexedRes.winner.coverageTotal, 6);
+  assert.deepEqual(indexedRes.winner, rawRes.winner);
+  assert.equal(indexedRes.stores.length, rawRes.stores.length);
+  for (let i = 0; i < indexedRes.stores.length; i++) {
+    assert.equal(indexedRes.stores[i].storeId, rawRes.stores[i].storeId);
+    assert.equal(indexedRes.stores[i].onlineTotal, rawRes.stores[i].onlineTotal);
+    assert.equal(indexedRes.stores[i].physicalTotal, rawRes.stores[i].physicalTotal);
+  }
+  assert.equal(partialRes.parsedItems.length, 6);
+  assert.ok(elapsed6Ms < 25, `expected 6-item pre-indexed eval < 25ms, got ${elapsed6Ms.toFixed(2)}ms`);
+  assert.ok(elapsedPartialMs < 25, `expected partial-token pre-indexed eval < 25ms, got ${elapsedPartialMs.toFixed(2)}ms`);
+});
