@@ -1,8 +1,9 @@
-const SHELL_CACHE = "mirpur-deal-radar-shell-v1";
+const SHELL_CACHE = "mirpur-deal-radar-shell-v2";
 const DATA_CACHE = "mirpur-deal-radar-data-v1";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
+  "./js/basket.js",
   "./manifest.json",
   "./icon.svg"
 ];

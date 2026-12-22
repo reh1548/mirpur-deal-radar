@@ -20,10 +20,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: "pip"
@@ -51,4 +51,14 @@ jobs:
             exit 0
           fi
           git commit -m "chore(data): update daily deals ($(date -u +%Y-%m-%d))"
-          git push
+          git fetch origin main
+          if ! git rebase -X theirs origin/main; then
+            if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+              git checkout --theirs -- docs/data/deals.json
+              git add docs/data/deals.json
+              GIT_EDITOR=true git rebase --continue
+            else
+              exit 1
+            fi
+          fi
+          git push origin HEAD:main

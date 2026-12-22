@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Deal Radar">
-  <meta name="description" content="Daily grocery deal aggregator with net landed trip verdicts for Pallabi & Mirpur 11, Dhaka.">
+  <meta name="description" content="Friday 8 AM grocery basket optimizer and deal aggregator for Pallabi & Mirpur 11, Dhaka.">
   <title>Mirpur Deal Radar</title>
 
   <link rel="manifest" href="./manifest.json">
@@ -41,7 +41,13 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 
+  <script src="./js/basket.js"></script>
   <script>
+    const BASKET_STORAGE_KEY = "mirpur_deal_radar_basket_v1";
+    const HASSLE_STORAGE_KEY = "mirpur_deal_radar_hassle_v1";
+    const SWAPS_STORAGE_KEY = "mirpur_deal_radar_swaps_v1";
+    const SAMPLE_BASKET = "2kg lal atta, 5L soybean oil, 1 dozen eggs, 5kg miniket rice";
+
     const STORE_META = {
       shwapno: {
         name: "Shwapno",
@@ -77,13 +83,46 @@
       }
     };
 
+    function safeStorageGet(key, fallback) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val === null ? fallback : val;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch {
+        // Ignore storage quota or privacy-mode errors.
+      }
+    }
+
     function dealRadar() {
+      const savedBasket = safeStorageGet(BASKET_STORAGE_KEY, "");
+      const savedHassleRaw = safeStorageGet(HASSLE_STORAGE_KEY, "150");
+      const parsedHassle = Number(savedHassleRaw);
+      const initialHassle = Number.isFinite(parsedHassle) && parsedHassle >= 0 ? parsedHassle : 150;
+
+      let initialSwaps = {};
+      try {
+        const rawSwaps = safeStorageGet(SWAPS_STORAGE_KEY, "{}");
+        const parsedSwaps = JSON.parse(rawSwaps);
+        if (parsedSwaps && typeof parsedSwaps === "object" && !Array.isArray(parsedSwaps)) {
+          initialSwaps = parsedSwaps;
+        }
+      } catch {
+        initialSwaps = {};
+      }
+
       return {
         loading: true,
         refreshing: false,
         error: null,
         isOnline: navigator.onLine,
-        activeTab: "staples",
+        activeTab: "basket",
         selectedStore: "all",
         searchQuery: "",
         sortBy: "discount_pct",
@@ -91,11 +130,35 @@
         storeSummaries: [],
         topDeals: [],
         stapleDeals: [],
+        storesConfig: [],
+        watchlistMeta: [],
+        watchlistProducts: [],
         brokenImages: {},
+
+        // Basket Optimizer state
+        basketText: savedBasket,
+        hassleBufferBdt: initialHassle,
+        skuOverrides: initialSwaps,
+        inspectedStoreId: null,
+        showAllChips: false,
 
         init() {
           window.addEventListener("online", () => { this.isOnline = true; });
           window.addEventListener("offline", () => { this.isOnline = false; });
+
+          this.$watch("basketText", (val) => {
+            safeStorageSet(BASKET_STORAGE_KEY, val || "");
+          });
+          this.$watch("hassleBufferBdt", (val) => {
+            const num = Number(val);
+            if (Number.isFinite(num) && num >= 0) {
+              safeStorageSet(HASSLE_STORAGE_KEY, String(num));
+            }
+          });
+          this.$watch("skuOverrides", (val) => {
+            safeStorageSet(SWAPS_STORAGE_KEY, JSON.stringify(val || {}));
+          });
+
           this.loadDeals(false);
         },
 
@@ -122,6 +185,9 @@
             this.storeSummaries = Array.isArray(data.store_summaries) ? data.store_summaries : [];
             this.topDeals = Array.isArray(data.top_deals) ? data.top_deals : [];
             this.stapleDeals = Array.isArray(data.staple_deals) ? data.staple_deals : [];
+            this.storesConfig = Array.isArray(data.stores) ? data.stores : [];
+            this.watchlistMeta = Array.isArray(data.watchlist) ? data.watchlist : [];
+            this.watchlistProducts = Array.isArray(data.watchlist_products) ? data.watchlist_products : [];
           } catch (err) {
             this.error = err && err.message ? err.message : "Could not load deals data.";
           } finally {
@@ -129,6 +195,192 @@
             this.refreshing = false;
           }
         },
+
+        // --- Basket Optimizer Computed & Actions ---
+
+        get dealsPayload() {
+          return {
+            store_summaries: this.storeSummaries,
+            top_deals: this.topDeals,
+            staple_deals: this.stapleDeals,
+            stores: this.storesConfig,
+            watchlist: this.watchlistMeta,
+            watchlist_products: this.watchlistProducts
+          };
+        },
+
+        get basketResult() {
+          if (!window.BasketEngine) {
+            return {
+              parsedItems: [],
+              watchlistItemsCount: 0,
+              unlistedItemsCount: 0,
+              hassleBufferBdt: Number(this.hassleBufferBdt) || 150,
+              winner: null,
+              stores: [],
+              maxCoverage: 0,
+              isPromoOnlyBasket: false
+            };
+          }
+          const rawHassle = this.hassleBufferBdt;
+          const hassleNum = rawHassle === "" || rawHassle === null ? 150 : Math.max(0, Number(rawHassle) || 0);
+          return window.BasketEngine.evaluateBasket(this.basketText, this.dealsPayload, {
+            hassleBufferBdt: hassleNum,
+            skuOverrides: this.skuOverrides
+          });
+        },
+
+        get watchlistChips() {
+          if (!window.BasketEngine) return [];
+          const catalog = window.BasketEngine.WATCHLIST_CATALOG || [];
+          return this.showAllChips ? catalog : catalog.slice(0, 8);
+        },
+
+        get hiddenChipCount() {
+          if (!window.BasketEngine) return 0;
+          return Math.max(0, (window.BasketEngine.WATCHLIST_CATALOG || []).length - 8);
+        },
+
+        get parsedWatchlistIds() {
+          return new Set(
+            this.basketResult.parsedItems
+              .map((item) => item.watchlistId)
+              .filter(Boolean)
+          );
+        },
+
+        isStapleInBasket(watchlistId) {
+          return this.parsedWatchlistIds.has(watchlistId);
+        },
+
+        quickAddStaple(chip) {
+          if (!chip) return;
+          const snippet = chip.defaultSnippet || chip.name;
+          const current = (this.basketText || "").trim();
+          if (!current) {
+            this.basketText = snippet;
+            return;
+          }
+          if (this.isStapleInBasket(chip.id)) {
+            return;
+          }
+          const sep = current.endsWith(",") || current.endsWith("\n") ? " " : ", ";
+          this.basketText = `${current}${sep}${snippet}`;
+        },
+
+        loadSampleBasket() {
+          this.basketText = SAMPLE_BASKET;
+          this.inspectedStoreId = null;
+        },
+
+        clearBasket() {
+          this.basketText = "";
+          this.skuOverrides = {};
+          this.inspectedStoreId = null;
+        },
+
+        setHassleBuffer(val) {
+          const num = Math.max(0, Number(val));
+          this.hassleBufferBdt = Number.isFinite(num) ? Math.round(num) : 0;
+        },
+
+        get effectiveHassleBuffer() {
+          const num = Number(this.hassleBufferBdt);
+          return Number.isFinite(num) && num >= 0 ? num : 150;
+        },
+
+        get inspectedStore() {
+          const res = this.basketResult;
+          if (!res.stores || res.stores.length === 0) return null;
+          if (this.inspectedStoreId) {
+            const found = res.stores.find((s) => s.storeId === this.inspectedStoreId);
+            if (found) return found;
+          }
+          if (res.winner) {
+            const win = res.stores.find((s) => s.storeId === res.winner.storeId);
+            if (win) return win;
+          }
+          return res.stores[0];
+        },
+
+        get isInspectingWinner() {
+          const res = this.basketResult;
+          const insp = this.inspectedStore;
+          return Boolean(res.winner && insp && res.winner.storeId === insp.storeId);
+        },
+
+        inspectStore(storeId) {
+          this.inspectedStoreId = storeId;
+          const el = document.getElementById("basket-itemized-list");
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        },
+
+        backToWinner() {
+          this.inspectedStoreId = null;
+        },
+
+        swapSku(storeId, lineId, externalId) {
+          const key = `${storeId}::${lineId}`;
+          const next = { ...this.skuOverrides };
+          if (!externalId) {
+            delete next[key];
+          } else {
+            next[key] = String(externalId);
+          }
+          this.skuOverrides = next;
+        },
+
+        resetStoreSwaps(storeId) {
+          const prefix = `${storeId}::`;
+          const next = {};
+          for (const [k, v] of Object.entries(this.skuOverrides || {})) {
+            if (!k.startsWith(prefix)) {
+              next[k] = v;
+            }
+          }
+          this.skuOverrides = next;
+        },
+
+        formatPack(qty, unit) {
+          if (qty === null || qty === undefined || !unit) return "Pack";
+          const num = Number(qty);
+          if (!Number.isFinite(num) || num <= 0) return "Pack";
+          if (unit === "kg" && num < 1) {
+            return `${Math.round(num * 1000)}g`;
+          }
+          if (unit === "l" && num < 1) {
+            return `${Math.round(num * 1000)}ml`;
+          }
+          const label = unit === "l" ? "L" : unit;
+          const formatted = Number.isInteger(num) ? String(num) : num.toFixed(num * 10 % 1 === 0 ? 1 : 2);
+          return `${formatted}${label}`;
+        },
+
+        formatRequested(qty, unit) {
+          if (unit === "pack") {
+            return qty === 1 ? "1 pack" : `${this.formatNumber(qty)} packs`;
+          }
+          return this.formatPack(qty, unit);
+        },
+
+        formatSwapOptionLabel(opt) {
+          const pack = this.formatPack(opt.packQty, opt.packUnit);
+          const tag = opt.isPromo ? "PROMO" : "REG";
+          const packSummary = opt.packsNeeded > 1 ? `${opt.packsNeeded}×${pack}` : pack;
+          return `${this.formatBDT(opt.lineSubtotal)} (${packSummary}) · ${opt.name} (${tag})`;
+        },
+
+        formatMissingLabel(item) {
+          const name = item.watchlistName || item.rawText;
+          if (!item.qty || !item.unit || item.unit === "pack") {
+            return name;
+          }
+          return `${this.formatPack(item.qty, item.unit)} ${name}`;
+        },
+
+        // --- Existing Deal Radar Helpers ---
 
         getStoreMeta(storeId) {
           return STORE_META[storeId] || {
@@ -275,7 +527,7 @@
           const num = Number(value);
           if (!Number.isFinite(num)) return "0";
           const abs = Math.abs(num);
-          const isWhole = Math.abs(abs - Math.round(abs)) < 0.001;
+          const isWhole = Math.abs(abs - Math.round(abs)) < 0.005;
           return new Intl.NumberFormat("en-IN", {
             minimumFractionDigits: isWhole ? 0 : 1,
             maximumFractionDigits: isWhole ? 0 : 1
@@ -309,6 +561,14 @@
           }
           const unitLabel = deal.unit_type === "l" ? "L" : deal.unit_type;
           return `৳${this.formatNumber(deal.unit_price)}/${unitLabel}`;
+        },
+
+        formatLineUnitPrice(line) {
+          if (line.effectiveUnitPrice === null || line.effectiveUnitPrice === undefined || !line.effectiveUnitType) {
+            return null;
+          }
+          const unitLabel = line.effectiveUnitType === "l" ? "L" : line.effectiveUnitType;
+          return `৳${this.formatNumber(line.effectiveUnitPrice)}/${unitLabel}`;
         },
 
         dealKey(deal) {
@@ -356,7 +616,7 @@
 </head>
 
 <body class="bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-  <div x-data="dealRadar()" x-cloak class="mx-auto min-h-dvh w-full max-w-[430px] overflow-x-hidden pb-10">
+  <div x-data="dealRadar()" x-cloak class="mx-auto min-h-dvh w-full max-w-[430px] overflow-x-hidden pb-12">
 
     <!-- Sticky Header -->
     <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 px-3.5 py-2.5 backdrop-blur-md">
@@ -435,25 +695,632 @@
 
       <!-- Loading Skeleton -->
       <div x-show="loading" class="space-y-3" aria-busy="true" aria-label="Loading deals">
-        <div class="grid grid-cols-2 gap-2">
-          <div class="h-24 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
-          <div class="h-24 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
-          <div class="h-24 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
-          <div class="h-24 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
-        </div>
         <div class="h-10 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
-        <div class="space-y-2.5">
-          <div class="h-24 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
-          <div class="h-24 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
-          <div class="h-24 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
+        <div class="h-32 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
+        <div class="h-36 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
+        <div class="space-y-2">
+          <div class="h-16 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
+          <div class="h-16 rounded-xl bg-slate-900/90 border border-slate-800/70 animate-pulse"></div>
         </div>
       </div>
 
       <template x-if="!loading">
         <div class="space-y-3">
 
-          <!-- Compact Net Landed Verdict Deck (2-Column Grid) -->
-          <section aria-label="Net Landed Store Verdicts">
+          <!-- 4-Tab Navigation (Basket / Staples / Top Deals / By Store) -->
+          <nav aria-label="Views"
+               class="grid grid-cols-4 gap-1 rounded-xl border border-slate-800/80 bg-slate-900/90 p-1">
+            <button type="button"
+                    @click="activeTab = 'basket'"
+                    class="flex items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-semibold transition min-w-0"
+                    :class="activeTab === 'basket'
+                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'">
+              <span class="truncate">Basket</span>
+            </button>
+
+            <button type="button"
+                    @click="activeTab = 'staples'"
+                    class="flex items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-semibold transition min-w-0"
+                    :class="activeTab === 'staples'
+                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'">
+              <span class="truncate">Staples</span>
+            </button>
+
+            <button type="button"
+                    @click="activeTab = 'top'"
+                    class="flex items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-semibold transition min-w-0"
+                    :class="activeTab === 'top'
+                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'">
+              <span class="truncate">Top Deals</span>
+            </button>
+
+            <button type="button"
+                    @click="activeTab = 'stores'"
+                    class="flex items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-semibold transition min-w-0"
+                    :class="activeTab === 'stores'
+                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'">
+              <span class="truncate">By Store</span>
+            </button>
+          </nav>
+
+          <!-- ======================================================== -->
+          <!-- TAB 1: BASKET OPTIMIZER (DEFAULT HOME VIEW)              -->
+          <!-- ======================================================== -->
+          <div x-show="activeTab === 'basket'" class="space-y-3" aria-label="Basket optimizer">
+
+            <!-- Input Card + Quick-Tap Staple Chips -->
+            <section class="rounded-xl border border-slate-800/90 bg-slate-900/90 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 min-w-0">
+                <label for="basket-input" class="text-xs font-bold text-white tracking-tight">
+                  Friday Grocery List
+                </label>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button"
+                          x-show="!basketText.trim()"
+                          @click="loadSampleBasket()"
+                          class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300">
+                    Try sample
+                  </button>
+                  <button type="button"
+                          x-show="basketText.trim().length > 0"
+                          @click="clearBasket()"
+                          class="text-[11px] font-semibold text-slate-400 hover:text-rose-300">
+                    Clear
+                  </button>
+                </div>
+              </div>
+
+              <textarea id="basket-input"
+                        x-model="basketText"
+                        rows="3"
+                        spellcheck="false"
+                        placeholder="2kg lal atta, 5L soybean oil, 1 dozen eggs, 5kg miniket rice"
+                        class="w-full resize-none rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-[13px] leading-snug text-slate-100 placeholder-slate-500 outline-none transition focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/20"></textarea>
+
+              <!-- Quick-Tap Staple Chips -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    Quick-tap staples
+                  </span>
+                  <button type="button"
+                          x-show="hiddenChipCount > 0"
+                          @click="showAllChips = !showAllChips"
+                          class="text-[10px] font-semibold text-emerald-400 hover:text-emerald-300"
+                          x-text="showAllChips ? 'Show less' : `+${hiddenChipCount} more`"></button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <template x-for="chip in watchlistChips" :key="chip.id">
+                    <button type="button"
+                            @click="quickAddStaple(chip)"
+                            class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition active:scale-95"
+                            :class="isStapleInBasket(chip.id)
+                              ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-200'
+                              : 'border-slate-800 bg-slate-950/80 text-slate-300 hover:border-slate-700 hover:text-white'">
+                      <span x-text="isStapleInBasket(chip.id) ? '✓' : '+'"></span>
+                      <span x-text="chip.chipLabel"></span>
+                    </button>
+                  </template>
+                </div>
+              </div>
+
+              <!-- Compact Hassle Buffer Toggle / Input -->
+              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2">
+                <div class="min-w-0">
+                  <span class="text-[11px] text-slate-400">
+                    Trip hassle buffer:
+                    <strong class="text-slate-200 tabular-nums" x-text="formatBDT(effectiveHassleBuffer)"></strong>
+                  </span>
+                  <p class="text-[10px] text-slate-500 leading-tight">
+                    Online wins unless a trip saves ≥ <span x-text="formatBDT(effectiveHassleBuffer)"></span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button"
+                          @click="setHassleBuffer(0)"
+                          class="rounded-md border px-2 py-1 text-[10px] font-semibold tabular-nums transition"
+                          :class="effectiveHassleBuffer === 0
+                            ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
+                            : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'">
+                    ৳0
+                  </button>
+                  <button type="button"
+                          @click="setHassleBuffer(150)"
+                          class="rounded-md border px-2 py-1 text-[10px] font-semibold tabular-nums transition"
+                          :class="effectiveHassleBuffer === 150
+                            ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
+                            : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'">
+                    ৳150
+                  </button>
+                  <input type="number"
+                         min="0"
+                         step="10"
+                         inputmode="numeric"
+                         aria-label="Custom hassle buffer in BDT"
+                         x-model="hassleBufferBdt"
+                         class="w-14 rounded-md border border-slate-800 bg-slate-950 px-1.5 py-1 text-right text-[10px] font-semibold text-slate-200 tabular-nums outline-none focus:border-emerald-500/60" />
+                </div>
+              </div>
+            </section>
+
+            <!-- Empty Basket Prompt -->
+            <section x-show="basketResult.parsedItems.length === 0"
+                     class="rounded-xl border border-dashed border-slate-800 bg-slate-900/40 px-4 py-6 text-center space-y-2.5">
+              <p class="text-sm font-semibold text-slate-200">
+                Build your weekly basket
+              </p>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Type comma- or line-separated items above, or tap the staple chips. Your list stays saved in this browser for next Friday.
+              </p>
+              <button type="button"
+                      @click="loadSampleBasket()"
+                      class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25 active:scale-95">
+                Load sample 4-item basket
+              </button>
+            </section>
+
+            <!-- Parsed Basket With Zero Matches -->
+            <section x-show="basketResult.parsedItems.length > 0 && !basketResult.winner"
+                     class="rounded-xl border border-amber-500/30 bg-amber-950/25 px-4 py-5 text-center space-y-1.5">
+              <p class="text-sm font-semibold text-amber-200">No in-stock matches found</p>
+              <p class="text-xs text-amber-300/80">
+                Check item names or try common staples like lal atta, soybean oil, eggs, or miniket rice.
+              </p>
+            </section>
+
+            <!-- ==================================================== -->
+            <!-- DOMINANT WINNER CARD                                 -->
+            <!-- ==================================================== -->
+            <template x-if="basketResult.winner">
+              <section aria-label="Best basket recommendation"
+                       class="rounded-2xl border p-4 space-y-3 shadow-lg"
+                       :class="basketResult.winner.isPromoOnly
+                         ? 'border-amber-500/40 bg-gradient-to-br from-amber-950/45 via-slate-900 to-slate-950'
+                         : basketResult.winner.mode === 'online'
+                           ? 'border-emerald-500/45 bg-gradient-to-br from-emerald-950/65 via-slate-900 to-slate-950'
+                           : 'border-sky-500/45 bg-gradient-to-br from-sky-950/65 via-slate-900 to-slate-950'">
+
+                <!-- Row 1: Recommendation Eyebrow & Coverage Pill -->
+                <div class="flex items-center justify-between gap-2 min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider leading-none"
+                          :class="basketResult.winner.isPromoOnly
+                            ? 'bg-amber-500/25 text-amber-200 border border-amber-500/40'
+                            : basketResult.winner.mode === 'online'
+                              ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-500/40'
+                              : 'bg-sky-500/25 text-sky-200 border border-sky-500/40'"
+                          x-text="basketResult.winner.isPromoOnly
+                            ? 'Promo-Only Match'
+                            : (basketResult.winner.mode === 'online' ? 'Best Online Verdict' : 'Best Trip Verdict')"></span>
+
+                    <span x-show="basketResult.winner.mode === 'physical' && basketResult.winner.supportsFreePickup"
+                          class="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200 leading-none">
+                      Order Online + Free Pickup
+                    </span>
+                  </div>
+
+                  <span class="shrink-0 rounded-full border border-slate-700 bg-slate-950/70 px-2 py-0.5 text-[10px] font-bold tabular-nums text-slate-200 leading-none"
+                        x-text="`${basketResult.winner.coverageMatched}/${basketResult.winner.coverageTotal} items`"></span>
+                </div>
+
+                <!-- Row 2: Dominant Headline + Total Cash -->
+                <div class="flex items-end justify-between gap-3 min-w-0">
+                  <div class="min-w-0">
+                    <h2 class="text-lg font-extrabold tracking-tight text-white leading-snug"
+                        x-text="basketResult.winner.headline"></h2>
+                    <p class="mt-0.5 text-[11px] font-medium"
+                       :class="basketResult.winner.isPromoOnly
+                         ? 'text-amber-300'
+                         : 'text-emerald-300'">
+                      <template x-if="basketResult.winner.isPromoOnly">
+                        <span>Promo-only match (regular price unknown)</span>
+                      </template>
+                      <template x-if="!basketResult.winner.isPromoOnly && !basketResult.winner.isSoleCompleteStore && basketResult.winner.savingsVsRunnerUp > 0">
+                        <span>
+                          Saves <strong x-text="formatBDT(basketResult.winner.savingsVsRunnerUp)"></strong>
+                          vs <span x-text="basketResult.winner.runnerUpStoreName"></span>
+                        </span>
+                      </template>
+                      <template x-if="!basketResult.winner.isPromoOnly && !basketResult.winner.isSoleCompleteStore && basketResult.winner.savingsVsRunnerUp === 0">
+                        <span>
+                          Tied with <span x-text="basketResult.winner.runnerUpStoreName"></span> on price
+                        </span>
+                      </template>
+                      <template x-if="!basketResult.winner.isPromoOnly && basketResult.winner.isSoleCompleteStore">
+                        <span>
+                          Only store with <span x-text="`${basketResult.winner.coverageMatched}/${basketResult.winner.coverageTotal}`"></span> items in stock
+                        </span>
+                      </template>
+                    </p>
+                  </div>
+
+                  <div class="text-right shrink-0">
+                    <p class="text-[10px] uppercase tracking-wider text-slate-400">Cash Total</p>
+                    <p class="text-2xl font-black tracking-tight text-white tabular-nums leading-none mt-0.5"
+                       x-text="formatBDT(basketResult.winner.cashTotal)"></p>
+                  </div>
+                </div>
+
+                <!-- Row 3: Subtotal / Fee Breakdown -->
+                <div class="rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-[11px] space-y-1">
+                  <template x-if="!basketResult.winner.isPromoOnly">
+                    <div class="flex items-center justify-between gap-2 text-slate-300 tabular-nums">
+                      <span>
+                        Basket subtotal: <strong class="text-white" x-text="formatBDT(basketResult.winner.matchedSubtotal)"></strong>
+                      </span>
+                      <span>
+                        <span x-text="basketResult.winner.feeLabel"></span>:
+                        <strong :class="basketResult.winner.fee === 0 ? 'text-emerald-400' : 'text-white'"
+                                x-text="basketResult.winner.fee === 0 ? 'FREE' : formatBDT(basketResult.winner.fee)"></strong>
+                      </span>
+                    </div>
+                  </template>
+
+                  <p class="text-[11px] font-medium"
+                     :class="basketResult.winner.deliveryNote === 'Free delivery unlocked'
+                       ? 'text-emerald-300'
+                       : (basketResult.winner.isPromoOnly ? 'text-amber-300' : 'text-slate-300')"
+                     x-text="basketResult.winner.deliveryNote"></p>
+
+                  <template x-if="!basketResult.winner.isPromoOnly && basketResult.winner.mode === 'physical' && basketResult.winner.bestOnlineStoreId !== basketResult.winner.storeId">
+                    <p class="text-[10px] text-sky-300 tabular-nums">
+                      Saves <strong x-text="formatBDT(basketResult.winner.savingsVsBestOnline)"></strong> cash vs online at
+                      <span x-text="basketResult.winner.bestOnlineStoreName"></span>
+                      (<span x-text="formatBDT(basketResult.winner.bestOnlineTotal)"></span>)
+                    </p>
+                  </template>
+
+                  <template x-if="!basketResult.winner.isPromoOnly && basketResult.winner.mode === 'online' && basketResult.winner.physicalCashSavings > 0 && basketResult.winner.physicalCashSavings < effectiveHassleBuffer">
+                    <p class="text-[10px] text-slate-400 tabular-nums">
+                      A trip only saves <span class="text-slate-200" x-text="formatBDT(basketResult.winner.physicalCashSavings)"></span>
+                      (below your <span x-text="formatBDT(effectiveHassleBuffer)"></span> hassle buffer)
+                    </p>
+                  </template>
+                </div>
+
+                <!-- Branch Pinned Warning -->
+                <div x-show="basketResult.winner.branchWarning"
+                     class="flex items-start gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200">
+                  <span class="shrink-0 leading-tight">⚠</span>
+                  <span class="leading-tight" x-text="basketResult.winner.branchWarning"></span>
+                </div>
+
+                <!-- Missing Items Warning -->
+                <div x-show="basketResult.winner.missingItems && basketResult.winner.missingItems.length > 0"
+                     class="rounded-lg border border-rose-500/30 bg-rose-950/40 px-2.5 py-1.5 text-[11px] text-rose-200">
+                  <span class="font-semibold text-rose-300">Missing:</span>
+                  <span x-text="basketResult.winner.missingItems.map(i => formatMissingLabel(i)).join(', ')"></span>
+                </div>
+              </section>
+            </template>
+
+            <!-- ==================================================== -->
+            <!-- COMPACT 4-STORE COMPARISON LIST                      -->
+            <!-- ==================================================== -->
+            <section x-show="basketResult.parsedItems.length > 0 && basketResult.stores.length > 0"
+                     aria-label="4-store basket comparison"
+                     class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 px-0.5">
+                <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  All 4 Stores (tap to inspect)
+                </h3>
+                <span class="text-[10px] text-slate-500">Ranked by coverage first</span>
+              </div>
+
+              <div class="space-y-1.5">
+                <template x-for="st in basketResult.stores" :key="'cmp-' + st.storeId">
+                  <button type="button"
+                          @click="inspectStore(st.storeId)"
+                          class="w-full rounded-xl border p-2.5 text-left transition active:scale-[0.99] space-y-1.5"
+                          :class="[
+                            inspectedStore && inspectedStore.storeId === st.storeId
+                              ? 'border-emerald-400/70 bg-slate-900 ring-1 ring-emerald-400/40'
+                              : 'border-slate-800/90 bg-slate-900/75 hover:border-slate-700'
+                          ]">
+                    <!-- Store Row Header -->
+                    <div class="flex items-center justify-between gap-2 min-w-0">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="h-2 w-2 shrink-0 rounded-full"
+                              :class="getStoreMeta(st.storeId).dotClass"></span>
+                        <span class="truncate text-xs font-bold text-white"
+                              x-text="st.displayName"></span>
+                        <span x-show="basketResult.winner && basketResult.winner.storeId === st.storeId"
+                              class="shrink-0 rounded border border-emerald-500/40 bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-300 leading-none">
+                          Winner
+                        </span>
+                        <span x-show="inspectedStore && inspectedStore.storeId === st.storeId && !(basketResult.winner && basketResult.winner.storeId === st.storeId)"
+                              class="shrink-0 rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-slate-300 leading-none">
+                          Viewing
+                        </span>
+                        <span x-show="!st.branchPinned"
+                              title="Online catalog — Mirpur shelf stock/price may vary"
+                              class="shrink-0 text-[10px] text-amber-400">⚠</span>
+                      </div>
+
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <span x-show="st.swapCount > 0"
+                              class="rounded bg-sky-500/20 px-1.5 py-0.5 text-[9px] font-semibold text-sky-300 leading-none tabular-nums"
+                              x-text="`${st.swapCount} swap`"></span>
+                        <span class="rounded-full border px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none"
+                              :class="st.totalWatchlistCount > 0 && st.matchedWatchlistCount === st.totalWatchlistCount
+                                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                                : 'border-amber-500/35 bg-amber-500/10 text-amber-300'"
+                              x-text="st.totalWatchlistCount > 0
+                                ? `${st.matchedWatchlistCount}/${st.totalWatchlistCount}`
+                                : `${st.promoOnlyItems.length}/${basketResult.unlistedItemsCount} promo`"></span>
+                      </div>
+                    </div>
+
+                    <!-- Online vs Physical 2-Column Strip -->
+                    <template x-if="st.totalWatchlistCount > 0">
+                      <div class="grid grid-cols-2 gap-1.5 text-[11px] tabular-nums">
+                        <div class="rounded-lg bg-slate-950/70 px-2 py-1 min-w-0">
+                          <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] text-slate-400">Online</span>
+                            <span class="font-bold text-slate-100"
+                                  x-text="st.matchedWatchlistCount > 0 ? formatBDT(st.onlineTotal) : '—'"></span>
+                          </div>
+                          <p class="truncate text-[9px] mt-0.5"
+                             :class="st.delivery.freeDeliveryUnlocked ? 'text-emerald-400' : 'text-slate-500'"
+                             x-text="st.matchedWatchlistCount > 0 ? st.delivery.note : 'No matches'"></p>
+                        </div>
+
+                        <div class="rounded-lg bg-slate-950/70 px-2 py-1 min-w-0">
+                          <div class="flex items-center justify-between gap-1">
+                            <span class="truncate text-[10px]"
+                                  :class="st.supportsFreePickup ? 'text-emerald-300/90' : 'text-slate-400'"
+                                  x-text="st.supportsFreePickup ? 'Free Pickup' : 'Trip'"></span>
+                            <span class="font-bold text-slate-100"
+                                  x-text="st.matchedWatchlistCount > 0 ? formatBDT(st.physicalTotal) : '—'"></span>
+                          </div>
+                          <p class="truncate text-[9px] text-slate-500 mt-0.5"
+                             x-text="st.matchedWatchlistCount > 0
+                               ? (st.supportsFreePickup ? `Order+Pickup · RT ${formatBDT(st.physicalTripFee)}` : `Rickshaw RT ${formatBDT(st.physicalTripFee)}`)
+                               : 'No matches'"></p>
+                        </div>
+                      </div>
+                    </template>
+
+                    <!-- Pure Promo-Only Comparison Strip -->
+                    <template x-if="st.totalWatchlistCount === 0 && st.promoOnlyItems.length > 0">
+                      <div class="flex items-center justify-between rounded-lg bg-amber-950/30 border border-amber-500/20 px-2 py-1 text-[10px] text-amber-200 tabular-nums">
+                        <span>Promo-only subtotal (regular price unknown)</span>
+                        <span class="font-bold" x-text="formatBDT(st.promoOnlySubtotal)"></span>
+                      </div>
+                    </template>
+
+                    <!-- Missing Items Hint -->
+                    <p x-show="st.missingWatchlistItems.length > 0"
+                       class="truncate text-[10px] text-rose-300/90">
+                      Missing: <span x-text="st.missingWatchlistItems.map(i => formatMissingLabel(i)).join(', ')"></span>
+                    </p>
+                  </button>
+                </template>
+              </div>
+            </section>
+
+            <!-- ==================================================== -->
+            <!-- INSPECTED STORE ITEMIZED SHOPPING LIST               -->
+            <!-- ==================================================== -->
+            <template x-if="basketResult.parsedItems.length > 0 && inspectedStore">
+              <section id="basket-itemized-list"
+                       class="scroll-mt-16 rounded-xl border border-slate-800/90 bg-slate-900/80 p-3 space-y-2.5"
+                       aria-label="Itemized shopping list">
+
+                <!-- Header -->
+                <div class="flex items-start justify-between gap-2 min-w-0">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <h3 class="text-xs font-bold text-white"
+                          x-text="`${inspectedStore.displayName} Shopping List`"></h3>
+                      <span x-show="isInspectingWinner"
+                            class="rounded border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300 leading-none">
+                        Recommended
+                      </span>
+                    </div>
+                    <p class="mt-0.5 text-[10px] text-slate-400">
+                      <span x-text="inspectedStore.location"></span>
+                      <span class="mx-1 text-slate-600">·</span>
+                      <span x-text="inspectedStore.supportsFreePickup ? 'Order Online + Free Pickup available' : `Rickshaw RT ${formatBDT(inspectedStore.rickshawRoundTripBdt)}`"></span>
+                    </p>
+                  </div>
+
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button"
+                            x-show="inspectedStore.swapCount > 0"
+                            @click="resetStoreSwaps(inspectedStore.storeId)"
+                            class="text-[10px] font-semibold text-sky-400 hover:text-sky-300">
+                      Reset swaps
+                    </button>
+                    <button type="button"
+                            x-show="basketResult.winner && !isInspectingWinner"
+                            @click="backToWinner()"
+                            class="rounded border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                      Winner
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Branch Unpinned Amber Banner -->
+                <div x-show="inspectedStore.branchWarning"
+                     class="flex items-start gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[10px] text-amber-200">
+                  <span class="shrink-0">⚠</span>
+                  <span x-text="inspectedStore.branchWarning"></span>
+                </div>
+
+                <!-- Matched Watchlist Items -->
+                <div class="space-y-2">
+                  <template x-for="line in inspectedStore.matchedWatchlistItems" :key="inspectedStore.storeId + '-' + line.lineId">
+                    <article class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 space-y-2">
+                      <!-- Row 1: Request & Badges -->
+                      <div class="flex items-center justify-between gap-2 min-w-0">
+                        <span class="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                          Need <span class="text-slate-200" x-text="formatRequested(line.requestedQty, line.requestedUnit)"></span>
+                          <span x-text="line.watchlistName"></span>
+                        </span>
+
+                        <div class="flex items-center gap-1 shrink-0">
+                          <span x-show="line.checkExpiryWarning"
+                                class="rounded border border-amber-500/40 bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-200 leading-none">
+                            Check expiry / terms
+                          </span>
+                          <span class="rounded border px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none tabular-nums"
+                                :class="line.isPromo
+                                  ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
+                                  : 'border-slate-700 bg-slate-800 text-slate-300'"
+                                x-text="line.isPromo ? `PROMO -${formatPct(line.discountPct)}` : 'REG'"></span>
+                        </div>
+                      </div>
+
+                      <!-- Row 2: Product Name Link + Subtotal -->
+                      <div class="flex items-start justify-between gap-2 min-w-0">
+                        <div class="min-w-0 flex-1">
+                          <a :href="line.url"
+                             target="_blank"
+                             rel="noopener noreferrer"
+                             class="inline text-[13px] font-semibold leading-snug text-slate-100 underline decoration-slate-700 underline-offset-2 hover:text-emerald-300 hover:decoration-emerald-400"
+                             x-text="line.name"></a>
+
+                          <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400 tabular-nums">
+                            <span>
+                              Pack: <strong class="text-slate-200" x-text="formatPack(line.packQty, line.packUnit)"></strong>
+                            </span>
+                            <span x-show="line.packsNeeded > 1"
+                                  class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200 leading-none"
+                                  x-text="`${line.packsNeeded} × ${formatBDT(line.currentPrice)}`"></span>
+                            <span x-show="line.isPromo && line.originalPrice > line.currentPrice"
+                                  class="line-through text-slate-500 text-[10px]"
+                                  x-text="formatBDT(line.originalPrice)"></span>
+                            <span x-show="formatLineUnitPrice(line)"
+                                  class="rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-medium text-slate-300 leading-none"
+                                  x-text="formatLineUnitPrice(line)"></span>
+                          </div>
+                        </div>
+
+                        <div class="text-right shrink-0 tabular-nums">
+                          <p class="text-sm font-extrabold text-white"
+                             x-text="formatBDT(line.lineSubtotal)"></p>
+                          <p x-show="line.packsNeeded === 1"
+                             class="text-[10px] text-slate-500">1 pack</p>
+                          <p x-show="line.packsNeeded > 1"
+                             class="text-[10px] text-slate-400"
+                             x-text="`${line.packsNeeded} packs`"></p>
+                        </div>
+                      </div>
+
+                      <!-- Row 3: 1-Tap Brand/Pack Swap Selector -->
+                      <div x-show="line.swapOptions && line.swapOptions.length > 1"
+                           class="flex items-center gap-2 border-t border-slate-800/80 pt-1.5 min-w-0">
+                        <label :for="`swap-${inspectedStore.storeId}-${line.lineId}`"
+                               class="shrink-0 text-[10px] font-semibold text-slate-400">
+                          Swap:
+                        </label>
+                        <select :id="`swap-${inspectedStore.storeId}-${line.lineId}`"
+                                :value="line.externalId"
+                                @change="swapSku(inspectedStore.storeId, line.lineId, $event.target.value)"
+                                class="w-full min-w-0 flex-1 truncate rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-200 outline-none focus:border-emerald-500/60">
+                          <template x-for="opt in line.swapOptions" :key="opt.externalId">
+                            <option :value="opt.externalId"
+                                    :selected="opt.externalId === line.externalId"
+                                    x-text="formatSwapOptionLabel(opt)"></option>
+                          </template>
+                        </select>
+                      </div>
+                    </article>
+                  </template>
+                </div>
+
+                <!-- Store Delivery / Trip Footer Totals -->
+                <div x-show="inspectedStore.matchedWatchlistCount > 0"
+                     class="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-[11px] space-y-1 tabular-nums">
+                  <div class="flex items-center justify-between text-slate-300">
+                    <span>Matched regular/promo subtotal</span>
+                    <span class="font-bold text-white" x-text="formatBDT(inspectedStore.matchedSubtotal)"></span>
+                  </div>
+                  <div class="flex items-center justify-between text-slate-300">
+                    <span>
+                      Online delivery
+                      <span class="text-[10px]"
+                            :class="inspectedStore.delivery.freeDeliveryUnlocked ? 'text-emerald-400' : 'text-slate-500'"
+                            x-text="`(${inspectedStore.delivery.note})`"></span>
+                    </span>
+                    <span class="font-bold"
+                          :class="inspectedStore.delivery.fee === 0 ? 'text-emerald-400' : 'text-white'"
+                          x-text="formatBDT(inspectedStore.onlineTotal)"></span>
+                  </div>
+                  <div class="flex items-center justify-between text-slate-300">
+                    <span x-text="`${inspectedStore.physicalLabel} (+${formatBDT(inspectedStore.physicalTripFee)} RT)`"></span>
+                    <span class="font-bold text-white" x-text="formatBDT(inspectedStore.physicalTotal)"></span>
+                  </div>
+                </div>
+
+                <!-- Missing Watchlist Items -->
+                <div x-show="inspectedStore.missingWatchlistItems.length > 0"
+                     class="rounded-lg border border-rose-500/25 bg-rose-950/30 px-2.5 py-2 text-[11px] text-rose-200">
+                  <span class="font-semibold text-rose-300">Missing watchlist items:</span>
+                  <span x-text="inspectedStore.missingWatchlistItems.map(i => formatMissingLabel(i)).join(', ')"></span>
+                </div>
+
+                <!-- Unlisted Promo-Only Fallback Matches (Kept Separate From Regular Totals) -->
+                <div x-show="inspectedStore.promoOnlyItems.length > 0"
+                     class="space-y-1.5 border-t border-slate-800/80 pt-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                      Promo-only match (regular price unknown)
+                    </span>
+                    <span class="text-[10px] font-semibold text-amber-200 tabular-nums"
+                          x-text="`Separate: ${formatBDT(inspectedStore.promoOnlySubtotal)}`"></span>
+                  </div>
+                  <p class="text-[10px] text-slate-400 leading-tight">
+                    Not in the 18-item watchlist — excluded from regular-price totals and delivery thresholds above.
+                  </p>
+
+                  <template x-for="pm in inspectedStore.promoOnlyItems" :key="'promo-' + inspectedStore.storeId + '-' + pm.lineId">
+                    <article class="rounded-lg border border-amber-500/30 bg-amber-950/20 p-2.5 space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold text-amber-200 leading-none">
+                          Promo-only match
+                        </span>
+                        <div class="flex items-center gap-1">
+                          <span x-show="pm.checkExpiryWarning"
+                                class="rounded border border-amber-500/40 bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-200 leading-none">
+                            Check expiry / terms
+                          </span>
+                          <span class="rounded border border-emerald-500/35 bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300 leading-none tabular-nums"
+                                x-text="`-${formatPct(pm.discountPct)}`"></span>
+                        </div>
+                      </div>
+                      <div class="flex items-start justify-between gap-2 min-w-0">
+                        <a :href="pm.url"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="text-xs font-semibold text-slate-100 underline decoration-amber-700/60 underline-offset-2 hover:text-amber-200 min-w-0"
+                           x-text="pm.name"></a>
+                        <span class="shrink-0 text-xs font-extrabold text-amber-200 tabular-nums"
+                              x-text="formatBDT(pm.lineSubtotal)"></span>
+                      </div>
+                    </article>
+                  </template>
+                </div>
+
+                <!-- Missing Unlisted Items -->
+                <div x-show="inspectedStore.missingUnlistedItems.length > 0"
+                     class="rounded-lg border border-slate-800 bg-slate-950/50 px-2.5 py-1.5 text-[10px] text-slate-400">
+                  <span class="font-semibold text-slate-300">No promo match for:</span>
+                  <span x-text="inspectedStore.missingUnlistedItems.map(i => i.rawText).join(', ')"></span>
+                </div>
+              </section>
+            </template>
+          </div>
+
+          <!-- ======================================================== -->
+          <!-- SECONDARY TABS: COMPACT NET LANDED VERDICT DECK          -->
+          <!-- ======================================================== -->
+          <section x-show="activeTab !== 'basket'" aria-label="Net Landed Store Verdicts">
             <div class="mb-1.5 flex items-center justify-between gap-2">
               <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Net Landed Verdict
@@ -528,48 +1395,8 @@
             </div>
           </section>
 
-          <!-- 3-Tab Navigation (Staples / Top Deals / By Store) -->
-          <nav aria-label="Views"
-               class="grid grid-cols-3 gap-1 rounded-xl border border-slate-800/80 bg-slate-900/90 p-1">
-            <button type="button"
-                    @click="activeTab = 'staples'"
-                    class="flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs font-semibold transition min-w-0"
-                    :class="activeTab === 'staples'
-                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'">
-              <span class="truncate">Staples</span>
-              <span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums"
-                    :class="activeTab === 'staples' ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'"
-                    x-text="stapleDeals.length"></span>
-            </button>
-
-            <button type="button"
-                    @click="activeTab = 'top'"
-                    class="flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs font-semibold transition min-w-0"
-                    :class="activeTab === 'top'
-                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'">
-              <span class="truncate">Top Deals</span>
-              <span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums"
-                    :class="activeTab === 'top' ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'"
-                    x-text="topDeals.length"></span>
-            </button>
-
-            <button type="button"
-                    @click="activeTab = 'stores'"
-                    class="flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs font-semibold transition min-w-0"
-                    :class="activeTab === 'stores'
-                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'">
-              <span class="truncate">By Store</span>
-              <span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums"
-                    :class="activeTab === 'stores' ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'"
-                    x-text="`${okStoreCount}/${storeSummaries.length}`"></span>
-            </button>
-          </nav>
-
           <!-- Search, Filter & Sort Controls (Staples / Top Deals) -->
-          <section x-show="activeTab !== 'stores'" class="space-y-2" aria-label="Search and filter deals">
+          <section x-show="activeTab === 'staples' || activeTab === 'top'" class="space-y-2" aria-label="Search and filter deals">
             <!-- Search Input -->
             <div class="relative">
               <svg xmlns="http://www.w3.org/2000/svg"
@@ -648,7 +1475,7 @@
           </section>
 
           <!-- Deal Cards List (Staples / Top Deals) -->
-          <section x-show="activeTab !== 'stores'" class="space-y-2.5" aria-label="Deals list">
+          <section x-show="activeTab === 'staples' || activeTab === 'top'" class="space-y-2.5" aria-label="Deals list">
             <template x-for="deal in filteredDeals" :key="dealKey(deal)">
               <a :href="deal.url"
                  target="_blank"
