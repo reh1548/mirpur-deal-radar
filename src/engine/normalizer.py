@@ -32,6 +32,8 @@ UNIT_MAP: dict[str, tuple[UnitType, float]] = {
     "litres": ("l", 1.0),
     "ltr": ("l", 1.0),
     "ltrs": ("l", 1.0),
+    "lit": ("l", 1.0),
+    "lits": ("l", 1.0),
     "l": ("l", 1.0),
     "লিটার": ("l", 1.0),
     "মিলিলিটার": ("l", 0.001),
@@ -39,6 +41,9 @@ UNIT_MAP: dict[str, tuple[UnitType, float]] = {
     "ml": ("l", 0.001),
     "mls": ("l", 0.001),
     # Count -> pc
+    "dozen": ("pc", 12.0),
+    "doz": ("pc", 12.0),
+    "ডজন": ("pc", 12.0),
     "pieces": ("pc", 1.0),
     "piece": ("pc", 1.0),
     "pcs": ("pc", 1.0),

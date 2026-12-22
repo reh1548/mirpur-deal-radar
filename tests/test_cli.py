@@ -17,9 +17,11 @@ from src.models import DealsPayload, RawProduct, StoreId
 from src.scrapers import (
     AgoraAdapter,
     BaseAdapter,
+    KrishibidBazaarAdapter,
     MeenaBazarAdapter,
     PrinceBazarAdapter,
     ShwapnoAdapter,
+    UnimartAdapter,
 )
 
 FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "shwapno_sample.json"
@@ -127,6 +129,8 @@ def test_dry_run_end_to_end_writes_valid_deals_json(
         "meenabazar",
         "agora",
         "princebazar",
+        "unimart",
+        "krishibidbazaar",
     }
 
     shwapno = by_store["shwapno"]
@@ -138,14 +142,14 @@ def test_dry_run_end_to_end_writes_valid_deals_json(
     assert shwapno.error_message is None
     assert shwapno.watchlist_status == "skipped"
 
-    for store_id in ("meenabazar", "agora", "princebazar"):
+    for store_id in ("meenabazar", "agora", "princebazar", "unimart", "krishibidbazaar"):
         summary = by_store[store_id]
         assert summary.status == "failed"
         assert summary.error_message is not None
         assert "dry-run" in summary.error_message.lower()
         assert summary.watchlist_status == "skipped"
 
-    assert len(payload.stores) == 4
+    assert len(payload.stores) == 6
     assert len(payload.watchlist) == 18
 
     stdout = capsys.readouterr().out
@@ -215,7 +219,7 @@ def test_live_mode_with_mocked_shwapno_transport(
     assert by_store["shwapno"].status == "ok"
     assert by_store["shwapno"].deal_count == 36
 
-    for store_id in ("meenabazar", "agora", "princebazar"):
+    for store_id in ("meenabazar", "agora", "princebazar", "unimart", "krishibidbazaar"):
         summary = by_store[store_id]
         assert summary.status == "failed"
         assert summary.error_message == "Adapter not implemented"
@@ -383,12 +387,16 @@ def test_build_live_adapters_registers_all_implemented_stores() -> None:
             AgoraAdapter,
             MeenaBazarAdapter,
             PrinceBazarAdapter,
+            UnimartAdapter,
+            KrishibidBazaarAdapter,
         ]
         assert [a.store_id for a in adapters] == [
             "shwapno",
             "agora",
             "meenabazar",
             "princebazar",
+            "unimart",
+            "krishibidbazaar",
         ]
     finally:
         for adapter in adapters:

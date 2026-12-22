@@ -71,9 +71,13 @@ def test_load_stores_config_matches_spec(
         "meenabazar",
         "agora",
         "princebazar",
+        "unimart",
+        "krishibidbazaar",
     }
 
     shwapno = stores_config["shwapno"]
+    assert shwapno.shop_url == "https://www.shwapno.com"
+    assert shwapno.online_only is False
     assert shwapno.transport_cost == 80.0
     assert shwapno.rickshaw_round_trip_bdt == 80.0
     assert shwapno.hassle_buffer_bdt == 150.0
@@ -85,6 +89,8 @@ def test_load_stores_config_matches_spec(
     assert shwapno.calculate_delivery_fee(1500.0) == 0.0
 
     meena = stores_config["meenabazar"]
+    assert meena.shop_url == "https://meenabazaronline.com"
+    assert meena.online_only is False
     assert meena.transport_cost == 90.0
     assert meena.rickshaw_round_trip_bdt == 90.0
     assert meena.hassle_buffer_bdt == 150.0
@@ -97,6 +103,8 @@ def test_load_stores_config_matches_spec(
     assert meena.calculate_delivery_fee(1500.0) == 0.0
 
     agora = stores_config["agora"]
+    assert agora.shop_url == "https://agorasuperstores.com"
+    assert agora.online_only is False
     assert agora.transport_cost == 100.0
     assert agora.rickshaw_round_trip_bdt == 100.0
     assert agora.hassle_buffer_bdt == 150.0
@@ -107,6 +115,8 @@ def test_load_stores_config_matches_spec(
     assert agora.calculate_delivery_fee(5000.0) == 60.0
 
     prince = stores_config["princebazar"]
+    assert prince.shop_url == "https://princebazarbd.com"
+    assert prince.online_only is False
     assert prince.location == "Mirpur Block-B"
     assert prince.transport_cost == 70.0
     assert prince.rickshaw_round_trip_bdt == 70.0
@@ -116,6 +126,32 @@ def test_load_stores_config_matches_spec(
     assert prince.free_delivery_threshold == 1450.0
     assert prince.calculate_delivery_fee(1449.99) == 60.0
     assert prince.calculate_delivery_fee(1450.0) == 0.0
+
+    unimart = stores_config["unimart"]
+    assert unimart.shop_url == "https://www.unimart.online"
+    assert unimart.online_only is True
+    assert unimart.branch_pinned is False
+    assert unimart.transport_type == "delivery"
+    assert unimart.transport_cost == 80.0
+    assert unimart.rickshaw_round_trip_bdt is None
+    assert unimart.hassle_buffer_bdt == 150.0
+    assert unimart.supports_free_pickup is False
+    assert unimart.free_delivery_threshold is None
+    assert unimart.calculate_delivery_fee(0.0) == 80.0
+    assert unimart.calculate_delivery_fee(5000.0) == 80.0
+
+    kb = stores_config["krishibidbazaar"]
+    assert kb.shop_url == "https://krishibidbazaar.com"
+    assert kb.online_only is True
+    assert kb.branch_pinned is True
+    assert kb.transport_type == "delivery"
+    assert kb.transport_cost == 50.0
+    assert kb.rickshaw_round_trip_bdt is None
+    assert kb.hassle_buffer_bdt == 150.0
+    assert kb.supports_free_pickup is False
+    assert kb.free_delivery_threshold is None
+    assert kb.calculate_delivery_fee(0.0) == 50.0
+    assert kb.calculate_delivery_fee(5000.0) == 50.0
 
 
 def test_load_staples_config_has_all_10_categories(

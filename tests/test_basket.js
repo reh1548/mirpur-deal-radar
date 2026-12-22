@@ -208,7 +208,7 @@ test("resolveProductPack handles Agora 60-65gm 12pcs egg quirk and excludes cat 
   assert.equal(picked.swapOptions.some((o) => o.externalId === "cat-food"), false);
 });
 
-test("calculateDeliveryFee matches tiered thresholds for all 4 stores", () => {
+test("calculateDeliveryFee matches tiered thresholds for all 6 stores", () => {
   const byId = Object.fromEntries(BasketEngine.DEFAULT_STORES.map((s) => [s.store_id, s]));
 
   // Shwapno: 60 below 1500, free >= 1500
@@ -238,6 +238,59 @@ test("calculateDeliveryFee matches tiered thresholds for all 4 stores", () => {
   assert.equal(BasketEngine.calculateDeliveryFee(byId.princebazar, 1449.99).fee, 60);
   assert.equal(BasketEngine.calculateDeliveryFee(byId.princebazar, 1400).note, "Add ৳50 more for free delivery");
   assert.equal(BasketEngine.calculateDeliveryFee(byId.princebazar, 1450).note, "Free delivery unlocked");
+
+  // Unimart Online: flat 80 always
+  const unimartFee = BasketEngine.calculateDeliveryFee(byId.unimart, 3000);
+  assert.equal(unimartFee.fee, 80);
+  assert.equal(unimartFee.freeDeliveryThreshold, null);
+  assert.equal(unimartFee.note, "Flat ৳80 delivery");
+
+  // Krishibid Bazaar: flat 50 always
+  const kbFee = BasketEngine.calculateDeliveryFee(byId.krishibidbazaar, 3000);
+  assert.equal(kbFee.fee, 50);
+  assert.equal(kbFee.freeDeliveryThreshold, null);
+  assert.equal(kbFee.note, "Flat ৳50 delivery");
+});
+
+test("online-only stores never win as physical trip and resolve 1LIT units", () => {
+  const [reqOil] = BasketEngine.parseBasketText("1L soybean oil");
+  const oilSku = makeSku({
+    store_id: "unimart",
+    external_id: "4279",
+    watchlist_id: "soybean_oil",
+    name: "FRESH SOYABEAN OIL 1LIT",
+    current_price: 207,
+    unit_qty: null,
+    unit_type: null
+  });
+  const pickedOil = BasketEngine.selectBestWatchlistSku(reqOil, [oilSku]);
+  assert.equal(pickedOil.packQty, 1);
+  assert.equal(pickedOil.packUnit, "l");
+  assert.equal(pickedOil.packsNeeded, 1);
+
+  const payload = makePayload({
+    watchlist_products: [
+      makeSku({ store_id: "unimart", external_id: "u-1", watchlist_id: "sugar", name: "Sugar 1kg", current_price: 100 }),
+      makeSku({ store_id: "krishibidbazaar", external_id: "k-1", watchlist_id: "sugar", name: "Sugar 1kg", current_price: 90 }),
+      makeSku({ store_id: "shwapno", external_id: "s-1", watchlist_id: "sugar", name: "Sugar 1kg", current_price: 140 })
+    ]
+  });
+
+  // Even with hassleBufferBdt = 0, online-only stores must never be picked as mode === "physical".
+  const res = BasketEngine.evaluateBasket("1kg sugar", payload, { hassleBufferBdt: 0 });
+  assert.equal(res.winner.storeId, "krishibidbazaar");
+  assert.equal(res.winner.mode, "online");
+  assert.equal(res.winner.onlineOnly, true);
+  assert.equal(res.winner.cashTotal, 140); // 90 + 50 flat delivery
+
+  const kbStore = res.stores.find((s) => s.storeId === "krishibidbazaar");
+  const unimartStore = res.stores.find((s) => s.storeId === "unimart");
+  assert.equal(kbStore.onlineOnly, true);
+  assert.equal(kbStore.physicalTotal, null);
+  assert.equal(kbStore.physicalTripFee, null);
+  assert.equal(unimartStore.onlineOnly, true);
+  assert.equal(unimartStore.physicalTotal, null);
+  assert.equal(unimartStore.physicalTripFee, null);
 });
 
 test("coverage-first ranking ensures 4/4 beats a cheaper 3/4 store", () => {
@@ -390,7 +443,7 @@ test("live docs/data/deals.json smoke test with Friday 4-item basket", () => {
 
   assert.equal(res.parsedItems.length, 4);
   assert.equal(res.watchlistItemsCount, 4);
-  assert.equal(res.stores.length, 4);
+  assert.equal(res.stores.length, 6);
   assert.ok(res.winner, "expected a winner store");
   assert.equal(res.winner.coverageMatched, 4);
   assert.equal(res.winner.coverageTotal, 4);

@@ -38,7 +38,9 @@
             "marker-sky": "#BAE6FD",
             "marker-rose": "#FBCFE8",
             "marker-lemon": "#FEF08A",
-            "marker-tangerine": "#FED7AA"
+            "marker-tangerine": "#FED7AA",
+            "marker-lavender": "#E9D5FF",
+            "marker-mint": "#A7F3D0"
           }
         }
       }
@@ -255,6 +257,26 @@
         transparent 12px
       );
     }
+    .marker-lavender {
+      background-color: #E9D5FF;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 253, 248, 0.44) 0px,
+        rgba(255, 253, 248, 0.44) 4px,
+        transparent 4px,
+        transparent 12px
+      );
+    }
+    .marker-mint {
+      background-color: #A7F3D0;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 253, 248, 0.44) 0px,
+        rgba(255, 253, 248, 0.44) 4px,
+        transparent 4px,
+        transparent 12px
+      );
+    }
     .marker-amber {
       background-color: #FDE68A;
       background-image: repeating-linear-gradient(
@@ -433,11 +455,32 @@
       princebazar: {
         name: "Prince Bazar",
         location: "Mirpur Block-B",
+        onlineOnly: false,
         transportLabel: "Trip",
         transportFull: "Rickshaw RT · Free Delivery ≥ ৳1,450",
         cardClass: "marker-tangerine",
         badgeClass: "bg-[#FED7AA] text-[#1A1A1A] border-[#1A1A1A]",
         dotClass: "bg-[#FB923C] border border-[#1A1A1A]"
+      },
+      unimart: {
+        name: "Unimart Online",
+        location: "Dhaka Online (Gulshan-2 Hub)",
+        onlineOnly: true,
+        transportLabel: "Delivery",
+        transportFull: "Online Only · Flat Delivery ৳80",
+        cardClass: "marker-lavender",
+        badgeClass: "bg-[#E9D5FF] text-[#1A1A1A] border-[#1A1A1A]",
+        dotClass: "bg-[#A855F7] border border-[#1A1A1A]"
+      },
+      krishibidbazaar: {
+        name: "Krishibid Bazaar",
+        location: "Kazipara, Mirpur (Online Warehouse)",
+        onlineOnly: true,
+        transportLabel: "Delivery",
+        transportFull: "Online Only · Flat Delivery ৳50",
+        cardClass: "marker-mint",
+        badgeClass: "bg-[#A7F3D0] text-[#1A1A1A] border-[#1A1A1A]",
+        dotClass: "bg-[#10B981] border border-[#1A1A1A]"
       }
     };
 
@@ -1040,17 +1083,18 @@
 
         breakEvenNote(store) {
           if (store.status === "failed") {
-            return "Store feed unavailable — skip trip";
+            return "Store feed unavailable — skip";
           }
           const cost = Number(store.transport_cost) || 0;
           const savings = Number(store.staple_savings_total) || 0;
           const net = Number(store.net_trip_value) || 0;
+          const costLabel = this.getStoreMeta(store.store_id).onlineOnly ? "delivery fee" : "transport cost";
           if (store.worth_the_trip && cost > 0) {
             const mult = (savings / cost).toFixed(1);
-            return `${mult}× transport cost covered by staple savings`;
+            return `${mult}× ${costLabel} covered by staple savings`;
           }
           if (store.worth_the_trip) {
-            return "Free transport — pure staple savings";
+            return `Free ${costLabel} — pure staple savings`;
           }
           const needed = Math.max(0, Math.abs(net));
           return `Needs ${this.formatBDT(needed)} more staple savings to break even`;
@@ -1502,14 +1546,14 @@
             </template>
 
             <!-- ==================================================== -->
-            <!-- 4-STORE PASTEL MARKER COMPARISON CARDS               -->
+            <!-- ACTIVE STORE PASTEL MARKER COMPARISON CARDS          -->
             <!-- ==================================================== -->
             <section x-show="basketResult.parsedItems.length > 0 && basketResult.stores.length > 0"
-                     aria-label="4-store basket comparison"
+                     aria-label="Store basket comparison"
                      class="space-y-2.5">
               <div class="flex items-center justify-between gap-2 px-0.5">
                 <h3 class="font-signage text-[17px] uppercase text-[#1A1A1A]">
-                  All 4 Stores <span class="font-sketch text-[14px] normal-case text-[#4A463F]">(tap to inspect)</span>
+                  All <span class="font-num" x-text="basketResult.stores.length"></span> Stores <span class="font-sketch text-[14px] normal-case text-[#4A463F]">(tap to inspect)</span>
                 </h3>
                 <span class="text-[13px] font-bold text-[#4A463F]">Coverage first</span>
               </div>
@@ -1579,18 +1623,29 @@
                              x-text="st.matchedWatchlistCount > 0 ? st.delivery.note : 'No matches'"></p>
                         </div>
 
-                        <div class="sketch-slip px-2.5 py-2 min-w-0">
-                          <div class="flex items-center justify-between gap-1">
-                            <span class="truncate text-[13px] font-bold text-[#4A463F]"
-                                  x-text="st.supportsFreePickup ? 'Free Pickup' : 'Trip'"></span>
-                            <span class="font-num text-[14px] font-bold text-[#1A1A1A]"
-                                  x-text="st.matchedWatchlistCount > 0 ? formatBDT(st.physicalTotal) : '—'"></span>
+                        <template x-if="!st.onlineOnly">
+                          <div class="sketch-slip px-2.5 py-2 min-w-0">
+                            <div class="flex items-center justify-between gap-1">
+                              <span class="truncate text-[13px] font-bold text-[#4A463F]"
+                                    x-text="st.supportsFreePickup ? 'Free Pickup' : 'Trip'"></span>
+                              <span class="font-num text-[14px] font-bold text-[#1A1A1A]"
+                                    x-text="st.matchedWatchlistCount > 0 ? formatBDT(st.physicalTotal) : '—'"></span>
+                            </div>
+                            <p class="truncate text-[12px] text-[#4A463F] mt-0.5"
+                               x-text="st.matchedWatchlistCount > 0
+                                 ? (st.supportsFreePickup ? `Order+Pickup · RT ${formatBDT(st.physicalTripFee)}` : `Rickshaw RT ${formatBDT(st.physicalTripFee)}`)
+                                 : 'No matches'"></p>
                           </div>
-                          <p class="truncate text-[12px] text-[#4A463F] mt-0.5"
-                             x-text="st.matchedWatchlistCount > 0
-                               ? (st.supportsFreePickup ? `Order+Pickup · RT ${formatBDT(st.physicalTripFee)}` : `Rickshaw RT ${formatBDT(st.physicalTripFee)}`)
-                               : 'No matches'"></p>
-                        </div>
+                        </template>
+                        <template x-if="st.onlineOnly">
+                          <div class="sketch-slip px-2.5 py-2 min-w-0 opacity-85">
+                            <div class="flex items-center justify-between gap-1">
+                              <span class="truncate text-[13px] font-bold text-[#4A463F]">Online Only</span>
+                              <span class="font-num text-[14px] font-bold text-[#7A7366]">—</span>
+                            </div>
+                            <p class="truncate text-[12px] text-[#4A463F] mt-0.5">No walk-in store</p>
+                          </div>
+                        </template>
                       </div>
                     </template>
 
@@ -1634,7 +1689,9 @@
                     <p class="mt-1 text-[13px] text-[#4A463F]">
                       <span x-text="inspectedStore.location"></span>
                       <span class="mx-1 opacity-50">·</span>
-                      <span x-text="inspectedStore.supportsFreePickup ? 'Order Online + Free Pickup available' : `Rickshaw RT ${formatBDT(inspectedStore.rickshawRoundTripBdt)}`"></span>
+                      <span x-text="inspectedStore.onlineOnly
+                        ? 'Online delivery only (no walk-in store)'
+                        : (inspectedStore.supportsFreePickup ? 'Order Online + Free Pickup available' : `Rickshaw RT ${formatBDT(inspectedStore.rickshawRoundTripBdt)}`)"></span>
                     </p>
                   </div>
 
@@ -1771,7 +1828,8 @@
                     <span class="font-num shrink-0 font-bold"
                           x-text="formatBDT(inspectedStore.onlineTotal)"></span>
                   </div>
-                  <div class="flex items-center justify-between gap-2 text-[#1A1A1A]">
+                  <div x-show="!inspectedStore.onlineOnly"
+                       class="flex items-center justify-between gap-2 text-[#1A1A1A]">
                     <span x-text="`${inspectedStore.physicalLabel} (+${formatBDT(inspectedStore.physicalTripFee)} RT)`"></span>
                     <span class="font-num shrink-0 font-bold" x-text="formatBDT(inspectedStore.physicalTotal)"></span>
                   </div>

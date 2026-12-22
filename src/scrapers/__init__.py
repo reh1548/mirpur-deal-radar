@@ -12,6 +12,12 @@ from src.scrapers.base import (
     WatchlistAdapterResult,
     run_adapters,
 )
+from src.scrapers.krishibidbazaar import (
+    KRISHIBID_OFFERS_BASE_URL,
+    KRISHIBID_SEARCH_BASE_URL,
+    KrishibidBazaarAdapter,
+    KrishibidBazaarScraper,
+)
 from src.scrapers.meenabazar import (
     MEENABAZAR_OFFERS_URL,
     MEENABAZAR_SEARCH_URL,
@@ -32,6 +38,12 @@ from src.scrapers.shwapno import (
     ShwapnoAdapter,
     ShwapnoScraper,
 )
+from src.scrapers.unimart import (
+    UNIMART_DISCOUNTED_URL,
+    UNIMART_SEARCH_URL,
+    UnimartAdapter,
+    UnimartScraper,
+)
 
 __all__ = [
     "AGORA_OFFER_URLS",
@@ -40,6 +52,10 @@ __all__ = [
     "AgoraAdapter",
     "AgoraScraper",
     "BaseAdapter",
+    "KRISHIBID_OFFERS_BASE_URL",
+    "KRISHIBID_SEARCH_BASE_URL",
+    "KrishibidBazaarAdapter",
+    "KrishibidBazaarScraper",
     "MEENABAZAR_OFFERS_URL",
     "MEENABAZAR_SEARCH_URL",
     "MeenaBazarAdapter",
@@ -54,6 +70,10 @@ __all__ = [
     "SHWAPNO_SEARCH_API_URL",
     "ShwapnoAdapter",
     "ShwapnoScraper",
+    "UNIMART_DISCOUNTED_URL",
+    "UNIMART_SEARCH_URL",
+    "UnimartAdapter",
+    "UnimartScraper",
     "WatchlistAdapterResult",
     "run_adapters",
 ]

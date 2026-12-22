@@ -28,6 +28,8 @@ STORE_DISPLAY_NAMES: dict[str, str] = {
     "meenabazar": "Meena Bazar",
     "agora": "Agora",
     "princebazar": "Prince Bazar",
+    "unimart": "Unimart Online",
+    "krishibidbazaar": "Krishibid Bazaar",
 }
 
 

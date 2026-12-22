@@ -3,11 +3,13 @@
     {
       "store_id": "shwapno",
       "display_name": "Shwapno",
+      "shop_url": "https://www.shwapno.com",
       "location": "Mirpur 10 / 11 (Bata)",
       "transport_type": "rickshaw_rt",
       "transport_cost": 80.0,
       "free_delivery_threshold": 1500.0,
       "branch_pinned": false,
+      "online_only": false,
       "rickshaw_round_trip_bdt": 80.0,
       "hassle_buffer_bdt": 150.0,
       "supports_free_pickup": false,
@@ -27,11 +29,13 @@
     {
       "store_id": "meenabazar",
       "display_name": "Meena Bazar",
+      "shop_url": "https://meenabazaronline.com",
       "location": "Mirpur 10 / 12",
       "transport_type": "rickshaw_rt",
       "transport_cost": 90.0,
       "free_delivery_threshold": 1500.0,
       "branch_pinned": true,
+      "online_only": false,
       "rickshaw_round_trip_bdt": 90.0,
       "hassle_buffer_bdt": 150.0,
       "supports_free_pickup": true,
@@ -56,11 +60,13 @@
     {
       "store_id": "agora",
       "display_name": "Agora",
+      "shop_url": "https://agorasuperstores.com",
       "location": "ECB Chattar",
       "transport_type": "rickshaw_rt",
       "transport_cost": 100.0,
       "free_delivery_threshold": null,
       "branch_pinned": false,
+      "online_only": false,
       "rickshaw_round_trip_bdt": 100.0,
       "hassle_buffer_bdt": 150.0,
       "supports_free_pickup": false,
@@ -75,11 +81,13 @@
     {
       "store_id": "princebazar",
       "display_name": "Prince Bazar",
+      "shop_url": "https://princebazarbd.com",
       "location": "Mirpur Block-B",
       "transport_type": "rickshaw_rt",
       "transport_cost": 70.0,
       "free_delivery_threshold": 1450.0,
       "branch_pinned": true,
+      "online_only": false,
       "rickshaw_round_trip_bdt": 70.0,
       "hassle_buffer_bdt": 150.0,
       "supports_free_pickup": false,
@@ -93,6 +101,48 @@
           "min_order_bdt": 1450.0,
           "max_order_bdt": null,
           "fee_bdt": 0.0
+        }
+      ]
+    },
+    {
+      "store_id": "unimart",
+      "display_name": "Unimart Online",
+      "shop_url": "https://www.unimart.online",
+      "location": "Dhaka Online (Gulshan-2 Hub)",
+      "transport_type": "delivery",
+      "transport_cost": 80.0,
+      "free_delivery_threshold": null,
+      "branch_pinned": false,
+      "online_only": true,
+      "rickshaw_round_trip_bdt": null,
+      "hassle_buffer_bdt": 150.0,
+      "supports_free_pickup": false,
+      "delivery_fee_tiers": [
+        {
+          "min_order_bdt": 0.0,
+          "max_order_bdt": null,
+          "fee_bdt": 80.0
+        }
+      ]
+    },
+    {
+      "store_id": "krishibidbazaar",
+      "display_name": "Krishibid Bazaar",
+      "shop_url": "https://krishibidbazaar.com",
+      "location": "Kazipara, Mirpur (Online Warehouse)",
+      "transport_type": "delivery",
+      "transport_cost": 50.0,
+      "free_delivery_threshold": null,
+      "branch_pinned": true,
+      "online_only": true,
+      "rickshaw_round_trip_bdt": null,
+      "hassle_buffer_bdt": 150.0,
+      "supports_free_pickup": false,
+      "delivery_fee_tiers": [
+        {
+          "min_order_bdt": 0.0,
+          "max_order_bdt": null,
+          "fee_bdt": 50.0
         }
       ]
     }

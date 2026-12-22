@@ -27,6 +27,9 @@ from src.scrapers import (
     AgoraAdapter,
     AgoraScraper,
     BaseAdapter,
+    KRISHIBID_OFFERS_BASE_URL,
+    KrishibidBazaarAdapter,
+    KrishibidBazaarScraper,
     MEENABAZAR_OFFERS_URL,
     MeenaBazarAdapter,
     MeenaBazarScraper,
@@ -38,6 +41,9 @@ from src.scrapers import (
     SHWAPNO_FALLBACK_CAMPAIGN_ID,
     ShwapnoAdapter,
     ShwapnoScraper,
+    UNIMART_DISCOUNTED_URL,
+    UnimartAdapter,
+    UnimartScraper,
     run_adapters,
 )
 from src.scrapers.base import (
@@ -57,6 +63,12 @@ MEENABAZAR_FIXTURE_PATH = (
 )
 PRINCEBAZAR_FIXTURE_PATH = (
     Path(__file__).resolve().parent / "fixtures" / "princebazar_sample.json"
+)
+UNIMART_FIXTURE_PATH = (
+    Path(__file__).resolve().parent / "fixtures" / "unimart_sample.json"
+)
+KRISHIBID_FIXTURE_PATH = (
+    Path(__file__).resolve().parent / "fixtures" / "krishibidbazaar_sample.json"
 )
 FIXED_TS = datetime(2026, 12, 19, 2, 0, tzinfo=timezone.utc)
 
@@ -129,6 +141,18 @@ def meenabazar_fixture() -> dict[str, Any]:
 @pytest.fixture(scope="module")
 def princebazar_fixture() -> dict[str, Any]:
     with PRINCEBAZAR_FIXTURE_PATH.open("r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+@pytest.fixture(scope="module")
+def unimart_fixture() -> dict[str, Any]:
+    with UNIMART_FIXTURE_PATH.open("r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+@pytest.fixture(scope="module")
+def krishibid_fixture() -> dict[str, Any]:
+    with KRISHIBID_FIXTURE_PATH.open("r", encoding="utf-8") as handle:
         return json.load(handle)
 
 
@@ -1559,6 +1583,260 @@ def test_princebazar_safe_scrape_403_never_retries() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Unimart Online fixture parsing, pagination & fail isolation
+# ---------------------------------------------------------------------------
+
+
+def test_unimart_scraper_alias_matches_adapter() -> None:
+    assert UnimartScraper is UnimartAdapter
+
+
+def test_unimart_parse_fixture_percent_and_amount_discounts(
+    unimart_fixture: dict[str, Any],
+) -> None:
+    products = UnimartAdapter.parse_payload(unimart_fixture, scraped_at=FIXED_TS)
+    assert len(products) == 12
+    assert all(p.store_id == "unimart" for p in products)
+    assert all(p.in_stock is True for p in products)
+    assert all(p.scraped_at == FIXED_TS for p in products)
+
+    by_id = {p.external_id: p for p in products}
+    # Percent discount: 185 with 5% off -> 175.75
+    eggs = by_id["1014"]
+    assert eggs.name == "RRP Unique Antibiotic Free Eggs(12 Pc Box )"
+    assert eggs.regular_price == 185.0
+    assert eggs.sale_price == 175.75
+    assert eggs.url == "https://www.unimart.online/item-details?id=1014&page=item"
+    assert eggs.image_url is not None and eggs.image_url.startswith("https://")
+
+    # Amount discount: 75 with 10 off -> 65.0
+    drink = by_id["190"]
+    assert drink.regular_price == 75.0
+    assert drink.sale_price == 65.0
+
+
+def test_unimart_parse_edge_cases_and_schema_rejection() -> None:
+    payload = {
+        "products": [
+            {"id": 1, "name": "OOS Item", "price": 100, "discount": 10, "discount_type": "percent", "stock": 0, "status": 1},
+            {"id": 2, "name": "Disabled Item", "price": 100, "discount": 10, "discount_type": "amount", "stock": 5, "status": 0},
+            {"id": 3, "name": "Invalid Discount", "price": 100, "discount": 150, "discount_type": "amount", "stock": 5, "status": 1},
+            {"id": None, "name": "Missing ID", "price": 100},
+            "bad-entry",
+        ]
+    }
+    products = UnimartAdapter.parse_payload(payload, scraped_at=FIXED_TS)
+    assert [p.external_id for p in products] == ["1", "2", "3"]
+    assert products[0].in_stock is False
+    assert products[0].sale_price == 90.0
+    assert products[1].in_stock is False
+    assert products[2].sale_price == 100.0
+
+    for bad in ([], {}, {"products": "oops"}):
+        with pytest.raises(ValueError, match="Unexpected Unimart API payload"):
+            UnimartAdapter.parse_payload(bad)
+
+
+def test_unimart_scrape_paginates_deduplicates_and_isolates_403() -> None:
+    clock = FakeClock()
+    seen_offsets: list[str | None] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url).startswith(UNIMART_DISCOUNTED_URL)
+        assert request.headers.get("zoneid") == "[1]"
+        assert request.headers.get("moduleid") == "1"
+        assert request.headers.get("storeid") == "1"
+        offset = request.url.params.get("offset")
+        seen_offsets.append(offset)
+        if offset == "1":
+            return httpx.Response(
+                200,
+                json={
+                    "total_size": 3,
+                    "products": [
+                        {"id": 10, "name": "Item A", "price": 100, "discount": 10, "discount_type": "percent", "stock": 5, "status": 1},
+                        {"id": 11, "name": "Item B", "price": 200, "discount": 20, "discount_type": "amount", "stock": 5, "status": 1},
+                    ],
+                },
+            )
+        return httpx.Response(
+            200,
+            json={
+                "total_size": 3,
+                "products": [
+                    {"id": 11, "name": "Item B Dup", "price": 200, "discount": 20, "discount_type": "amount", "stock": 5, "status": 1},
+                    {"id": 12, "name": "Item C", "price": 150, "discount": 15, "discount_type": "amount", "stock": 5, "status": 1},
+                ],
+            },
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = UnimartAdapter(
+            client=client,
+            deals_limit=2,
+            max_pages=5,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        products = adapter.scrape()
+
+    assert seen_offsets == ["1", "2"]
+    assert len(clock.sleeps) == 1
+    assert [p.external_id for p in products] == ["10", "11", "12"]
+
+    attempts = 0
+
+    def forbidden(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        return httpx.Response(403, text="Forbidden")
+
+    with httpx.Client(transport=httpx.MockTransport(forbidden)) as client:
+        adapter = UnimartAdapter(
+            client=client,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        res = adapter.safe_scrape()
+
+    assert res.status == "failed"
+    assert attempts == 1
+    assert res.error_message is not None and "403" in res.error_message
+
+
+# ---------------------------------------------------------------------------
+# Krishibid Bazaar fixture parsing, pagination & fail isolation
+# ---------------------------------------------------------------------------
+
+
+def test_krishibid_scraper_alias_matches_adapter() -> None:
+    assert KrishibidBazaarScraper is KrishibidBazaarAdapter
+
+
+def test_krishibid_parse_fixture_stock_and_pack_names(
+    krishibid_fixture: dict[str, Any],
+) -> None:
+    products = KrishibidBazaarAdapter.parse_payload(
+        krishibid_fixture, scraped_at=FIXED_TS
+    )
+    assert len(products) == 12
+    assert all(p.store_id == "krishibidbazaar" for p in products)
+
+    by_id = {p.external_id: p for p in products}
+    # Discounted in-stock item
+    surf = by_id["8703"]
+    assert surf.regular_price == 445.0
+    assert surf.sale_price == 345.0
+    assert surf.in_stock is True
+    assert surf.url == "https://krishibidbazaar.com/product/buy-surf-excel-1kg-and-400ml-liquid-combo-get-100tk-discount"
+    assert surf.image_url == "https://admin.krishibidbazaar.com/storage/app/product/mCq2z1O6kc8JoGoe8i748703.png"
+    assert "bundle" not in surf.name.lower()
+
+    # Measurable qty/qty_unit appended when name lacks unit
+    lux = by_id["7658"]
+    assert lux.name == "Lux Body Wash Black Orchid Scent & Juniper Oil 245 ml"
+    assert lux.regular_price == 200.0
+    assert lux.sale_price == 150.0
+
+    # Out of Stock MUST be False even though stock_qty == "available"
+    assert by_id["7574"].in_stock is False
+    assert by_id["4302"].in_stock is False
+    assert by_id["8701"].in_stock is False
+    assert by_id["8278"].in_stock is False
+
+
+def test_krishibid_parse_edge_cases_and_schema_rejection() -> None:
+    payload = {
+        "productList": {
+            "data": [
+                {"_id": "1", "name": "Fallback Price", "price": "100", "sell_price": "0", "stock": "Stock In"},
+                {"_id": "2", "name": "Inverted Price", "price": "80", "sell_price": "100", "stock": "Stock In"},
+                {"_id": "3", "name": "No Prices", "price": None, "sell_price": None, "stock": "Stock In"},
+                {"code": "C-4", "name": "Code ID", "price": "50", "sell_price": "40", "stock": "Stock In"},
+                "not-a-dict",
+            ]
+        }
+    }
+    products = KrishibidBazaarAdapter.parse_payload(payload, scraped_at=FIXED_TS)
+    assert [p.external_id for p in products] == ["1", "C-4"]
+    assert products[0].regular_price == 100.0
+    assert products[0].sale_price == 100.0
+    assert products[1].url == "https://krishibidbazaar.com/category/offers"
+
+    for bad in ([], {}, {"productList": []}, {"productList": {"data": "oops"}}):
+        with pytest.raises(ValueError, match="Unexpected Krishibid Bazaar API payload"):
+            KrishibidBazaarAdapter.parse_payload(bad)
+
+
+def test_krishibid_scrape_paginates_deduplicates_and_isolates_403() -> None:
+    clock = FakeClock()
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        assert str(request.url).startswith(f"{KRISHIBID_OFFERS_BASE_URL}/30")
+        page = request.url.params.get("page")
+        if page == "1":
+            return httpx.Response(
+                200,
+                json={
+                    "productList": {
+                        "current_page": 1,
+                        "last_page": 2,
+                        "data": [
+                            {"_id": "10", "name": "Offer A", "price": "100", "sell_price": "80", "stock": "Stock In"},
+                        ],
+                    }
+                },
+            )
+        return httpx.Response(
+            200,
+            json={
+                "productList": {
+                    "current_page": 2,
+                    "last_page": 2,
+                    "data": [
+                        {"_id": "10", "name": "Offer A Dup", "price": "100", "sell_price": "80", "stock": "Stock In"},
+                        {"_id": "11", "name": "Offer B", "price": "200", "sell_price": "160", "stock": "Stock In"},
+                    ],
+                }
+            },
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = KrishibidBazaarAdapter(
+            client=client,
+            max_pages=5,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        products = adapter.scrape()
+
+    assert len(seen_urls) == 2
+    assert len(clock.sleeps) == 1
+    assert [p.external_id for p in products] == ["10", "11"]
+
+    attempts = 0
+
+    def forbidden(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        return httpx.Response(403, text="Forbidden")
+
+    with httpx.Client(transport=httpx.MockTransport(forbidden)) as client:
+        adapter = KrishibidBazaarAdapter(
+            client=client,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        res = adapter.safe_scrape()
+
+    assert res.status == "failed"
+    assert attempts == 1
+    assert res.error_message is not None and "403" in res.error_message
+
+
+# ---------------------------------------------------------------------------
 # Cross-store pipeline integration (offline fixtures)
 # ---------------------------------------------------------------------------
 
@@ -1567,11 +1845,15 @@ def test_all_new_fixtures_integrate_with_normalizer_and_scorer(
     agora_fixture_html: str,
     meenabazar_fixture: dict[str, Any],
     princebazar_fixture: dict[str, Any],
+    unimart_fixture: dict[str, Any],
+    krishibid_fixture: dict[str, Any],
 ) -> None:
     raw = (
         AgoraAdapter.parse_html(agora_fixture_html, scraped_at=FIXED_TS)
         + MeenaBazarAdapter.parse_payload(meenabazar_fixture, scraped_at=FIXED_TS)
         + PrinceBazarAdapter.parse_payload(princebazar_fixture, scraped_at=FIXED_TS)
+        + UnimartAdapter.parse_payload(unimart_fixture, scraped_at=FIXED_TS)
+        + KrishibidBazaarAdapter.parse_payload(krishibid_fixture, scraped_at=FIXED_TS)
     )
     normalized = normalize_products(raw)
     payload = score_deals(
@@ -1582,7 +1864,8 @@ def test_all_new_fixtures_integrate_with_normalizer_and_scorer(
     )
     assert isinstance(payload, DealsPayload)
     by_store = {s.store_id: s for s in payload.store_summaries}
-    for sid in ("agora", "meenabazar", "princebazar"):
+    for sid in ("agora", "meenabazar", "princebazar", "unimart", "krishibidbazaar"):
         assert by_store[sid].status == "ok"
         assert by_store[sid].deal_count > 0
+    for sid in ("agora", "meenabazar", "princebazar"):
         assert by_store[sid].staple_savings_total > 0

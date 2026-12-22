@@ -14,6 +14,8 @@ StoreId = Literal[
     "meenabazar",
     "agora",
     "princebazar",
+    "unimart",
+    "krishibidbazaar",
 ]
 UnitType = Literal["kg", "l", "pc"]
 WatchlistUnitType = Literal["weight", "volume", "count"]
@@ -53,8 +55,10 @@ class StoreConfig(BaseModel):
     transport_type: Literal["delivery", "rickshaw_rt"]
     transport_cost: float = Field(ge=0)
     free_delivery_threshold: Optional[float] = Field(default=None, gt=0)
+    shop_url: Optional[str] = None
     branch_pinned: bool = False
-    rickshaw_round_trip_bdt: float = Field(default=0.0, ge=0)
+    online_only: bool = False
+    rickshaw_round_trip_bdt: Optional[float] = Field(default=0.0, ge=0)
     hassle_buffer_bdt: float = Field(default=150.0, ge=0)
     supports_free_pickup: bool = False
     delivery_fee_tiers: list[DeliveryFeeTier] = Field(default_factory=list)

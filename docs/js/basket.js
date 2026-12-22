@@ -383,11 +383,13 @@
     {
       store_id: "shwapno",
       display_name: "Shwapno",
+      shop_url: "https://www.shwapno.com",
       location: "Mirpur 10 / 11 (Bata)",
       transport_type: "rickshaw_rt",
       transport_cost: 80.0,
       free_delivery_threshold: 1500.0,
       branch_pinned: false,
+      online_only: false,
       rickshaw_round_trip_bdt: 80.0,
       hassle_buffer_bdt: 150.0,
       supports_free_pickup: false,
@@ -399,11 +401,13 @@
     {
       store_id: "meenabazar",
       display_name: "Meena Bazar",
+      shop_url: "https://meenabazaronline.com",
       location: "Mirpur 10 / 12",
       transport_type: "rickshaw_rt",
       transport_cost: 90.0,
       free_delivery_threshold: 1500.0,
       branch_pinned: true,
+      online_only: false,
       rickshaw_round_trip_bdt: 90.0,
       hassle_buffer_bdt: 150.0,
       supports_free_pickup: true,
@@ -416,11 +420,13 @@
     {
       store_id: "agora",
       display_name: "Agora",
+      shop_url: "https://agorasuperstores.com",
       location: "ECB Chattar",
       transport_type: "rickshaw_rt",
       transport_cost: 100.0,
       free_delivery_threshold: null,
       branch_pinned: false,
+      online_only: false,
       rickshaw_round_trip_bdt: 100.0,
       hassle_buffer_bdt: 150.0,
       supports_free_pickup: false,
@@ -431,17 +437,53 @@
     {
       store_id: "princebazar",
       display_name: "Prince Bazar",
+      shop_url: "https://princebazarbd.com",
       location: "Mirpur Block-B",
       transport_type: "rickshaw_rt",
       transport_cost: 70.0,
       free_delivery_threshold: 1450.0,
       branch_pinned: true,
+      online_only: false,
       rickshaw_round_trip_bdt: 70.0,
       hassle_buffer_bdt: 150.0,
       supports_free_pickup: false,
       delivery_fee_tiers: [
         { min_order_bdt: 0.0, max_order_bdt: 1449.99, fee_bdt: 60.0 },
         { min_order_bdt: 1450.0, max_order_bdt: null, fee_bdt: 0.0 }
+      ]
+    },
+    {
+      store_id: "unimart",
+      display_name: "Unimart Online",
+      shop_url: "https://www.unimart.online",
+      location: "Dhaka Online (Gulshan-2 Hub)",
+      transport_type: "delivery",
+      transport_cost: 80.0,
+      free_delivery_threshold: null,
+      branch_pinned: false,
+      online_only: true,
+      rickshaw_round_trip_bdt: null,
+      hassle_buffer_bdt: 150.0,
+      supports_free_pickup: false,
+      delivery_fee_tiers: [
+        { min_order_bdt: 0.0, max_order_bdt: null, fee_bdt: 80.0 }
+      ]
+    },
+    {
+      store_id: "krishibidbazaar",
+      display_name: "Krishibid Bazaar",
+      shop_url: "https://krishibidbazaar.com",
+      location: "Kazipara, Mirpur (Online Warehouse)",
+      transport_type: "delivery",
+      transport_cost: 50.0,
+      free_delivery_threshold: null,
+      branch_pinned: true,
+      online_only: true,
+      rickshaw_round_trip_bdt: null,
+      hassle_buffer_bdt: 150.0,
+      supports_free_pickup: false,
+      delivery_fee_tiers: [
+        { min_order_bdt: 0.0, max_order_bdt: null, fee_bdt: 50.0 }
       ]
     }
   ];
@@ -588,7 +630,7 @@
     if (["g", "gm", "gms", "gram", "grams", "গ্রাম"].includes(u)) {
       return { qty: round3(qty / 1000), unit: "kg" };
     }
-    if (["l", "lt", "ltr", "ltrs", "liter", "liters", "litre", "litres", "লিটার"].includes(u)) {
+    if (["l", "lt", "ltr", "ltrs", "lit", "lits", "liter", "liters", "litre", "litres", "লিটার"].includes(u)) {
       return { qty: round3(qty), unit: "l" };
     }
     if (["ml", "mls", "মিলি"].includes(u)) {
@@ -616,7 +658,7 @@
   const UNIT_TOKEN_SOURCE = [
     "kilograms?", "kilos?", "kgs?", "কেজি",
     "grams?", "gms?", "gm", "g", "গ্রাম",
-    "liters?", "litres?", "ltrs?", "ltr", "lt", "l", "লিটার",
+    "liters?", "litres?", "ltrs?", "ltr", "lits?", "lt", "l", "লিটার",
     "mls?", "মিলি",
     "dozen", "doz", "dz", "ডজন",
     "hali", "হালি",
@@ -876,7 +918,7 @@
     }
 
     if (expectedUnit === "l") {
-      const lMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:liters?|litres?|ltrs?|ltr|lt|l)(?:\b|\.)/i);
+      const lMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:liters?|litres?|ltrs?|ltr|lits?|lt|l)(?:\b|\.)/i);
       if (lMatch) {
         const val = Number(lMatch[1]);
         if (val > 0) return { qty: round3(val), unit: "l", inferred: true };
@@ -1407,17 +1449,21 @@
         ? [...storeConfig.delivery_fee_tiers].sort((a, b) => Number(b.min_order_bdt) - Number(a.min_order_bdt))
         : [];
       const freeDeliveryThreshold = getFreeDeliveryThreshold(storeConfig);
-      const rickshawFee = round2(
-        storeConfig.rickshaw_round_trip_bdt != null
-          ? Number(storeConfig.rickshaw_round_trip_bdt)
-          : (Number(storeConfig.transport_cost) || 0)
-      );
+      const onlineOnly = Boolean(storeConfig.online_only || storeConfig.transport_type === "delivery");
+      const rickshawFee = onlineOnly
+        ? null
+        : round2(
+            storeConfig.rickshaw_round_trip_bdt != null
+              ? Number(storeConfig.rickshaw_round_trip_bdt)
+              : (Number(storeConfig.transport_cost) || 0)
+          );
       return {
         ...storeConfig,
         _sortedDeliveryTiers: sortedDeliveryTiers,
         _freeDeliveryThreshold: freeDeliveryThreshold,
+        _onlineOnly: onlineOnly,
         _rickshawFee: rickshawFee,
-        _supportsFreePickup: Boolean(storeConfig.supports_free_pickup),
+        _supportsFreePickup: onlineOnly ? false : Boolean(storeConfig.supports_free_pickup),
         _branchPinned: Boolean(storeConfig.branch_pinned)
       };
     });
@@ -1626,33 +1672,46 @@
     const promoOnlySubtotal = round2(promoOnlySubtotalRaw);
 
     const delivery = calculateDeliveryFee(storeConfig, matchedSubtotal);
-    const rickshawFee = storeConfig._rickshawFee !== undefined
-      ? storeConfig._rickshawFee
-      : round2(
-          storeConfig.rickshaw_round_trip_bdt != null
-            ? Number(storeConfig.rickshaw_round_trip_bdt)
-            : (Number(storeConfig.transport_cost) || 0)
-        );
-    const supportsFreePickup = storeConfig._supportsFreePickup !== undefined
-      ? storeConfig._supportsFreePickup
-      : Boolean(storeConfig.supports_free_pickup);
+    const onlineOnly = storeConfig._onlineOnly !== undefined
+      ? storeConfig._onlineOnly
+      : Boolean(storeConfig.online_only || storeConfig.transport_type === "delivery");
+    const rickshawFee = onlineOnly
+      ? null
+      : (storeConfig._rickshawFee !== undefined
+          ? storeConfig._rickshawFee
+          : round2(
+              storeConfig.rickshaw_round_trip_bdt != null
+                ? Number(storeConfig.rickshaw_round_trip_bdt)
+                : (Number(storeConfig.transport_cost) || 0)
+            ));
+    const supportsFreePickup = onlineOnly
+      ? false
+      : (storeConfig._supportsFreePickup !== undefined
+          ? storeConfig._supportsFreePickup
+          : Boolean(storeConfig.supports_free_pickup));
     const branchPinned = storeConfig._branchPinned !== undefined
       ? storeConfig._branchPinned
       : Boolean(storeConfig.branch_pinned);
 
     const onlineTotal = matchedWatchlistCount > 0 ? round2(matchedSubtotal + delivery.fee) : 0;
-    const physicalTotal = matchedWatchlistCount > 0 ? round2(matchedSubtotal + rickshawFee) : 0;
+    const physicalTotal = (!onlineOnly && matchedWatchlistCount > 0)
+      ? round2(matchedSubtotal + rickshawFee)
+      : null;
 
     return {
       storeId,
       displayName: storeConfig.display_name || storeId,
+      shopUrl: storeConfig.shop_url || null,
       location: storeConfig.location || "Mirpur",
       status,
       errorMessage,
       branchPinned,
       branchWarning: branchPinned ? null : BRANCH_WARNING_TEXT,
+      onlineOnly,
       supportsFreePickup,
-      physicalLabel: supportsFreePickup ? "Order Online + Free Pickup" : "Physical Trip",
+      physicalLabel: onlineOnly
+        ? "Online Delivery Only"
+        : (supportsFreePickup ? "Order Online + Free Pickup" : "Physical Trip"),
       rickshawRoundTripBdt: rickshawFee,
       deliveryFeeTiers: storeConfig.delivery_fee_tiers || [],
       matchedWatchlistCount,
@@ -1677,12 +1736,16 @@
   function compareOnlineBest(a, b) {
     if (a.onlineTotal !== b.onlineTotal) return a.onlineTotal - b.onlineTotal;
     if (a.branchPinned !== b.branchPinned) return a.branchPinned ? -1 : 1;
-    if (a.physicalTotal !== b.physicalTotal) return a.physicalTotal - b.physicalTotal;
+    const aPhys = a.physicalTotal ?? Infinity;
+    const bPhys = b.physicalTotal ?? Infinity;
+    if (aPhys !== bPhys) return aPhys - bPhys;
     return a.storeId.localeCompare(b.storeId);
   }
 
   function comparePhysicalBest(a, b) {
-    if (a.physicalTotal !== b.physicalTotal) return a.physicalTotal - b.physicalTotal;
+    const aPhys = a.physicalTotal ?? Infinity;
+    const bPhys = b.physicalTotal ?? Infinity;
+    if (aPhys !== bPhys) return aPhys - bPhys;
     if (a.supportsFreePickup !== b.supportsFreePickup) return a.supportsFreePickup ? -1 : 1;
     if (a.branchPinned !== b.branchPinned) return a.branchPinned ? -1 : 1;
     if (a.onlineTotal !== b.onlineTotal) return a.onlineTotal - b.onlineTotal;
@@ -1794,12 +1857,15 @@
     if (maxCoverage > 0) {
       const topTier = stores.filter((s) => s.matchedWatchlistCount === maxCoverage);
       const onlineSorted = [...topTier].sort(compareOnlineBest);
-      const physicalSorted = [...topTier].sort(comparePhysicalBest);
+      const physicalCandidates = topTier.filter((s) => !s.onlineOnly && s.physicalTotal != null);
+      const physicalSorted = [...physicalCandidates].sort(comparePhysicalBest);
 
       const bestOnline = onlineSorted[0];
-      const bestPhysical = physicalSorted[0];
-      const physicalCashSavings = round2(bestOnline.onlineTotal - bestPhysical.physicalTotal);
-      const pickPhysical = physicalCashSavings >= hassleBufferBdt;
+      const bestPhysical = physicalSorted.length > 0 ? physicalSorted[0] : null;
+      const physicalCashSavings = bestPhysical
+        ? round2(bestOnline.onlineTotal - bestPhysical.physicalTotal)
+        : 0;
+      const pickPhysical = Boolean(bestPhysical) && physicalCashSavings >= hassleBufferBdt;
 
       const winStore = pickPhysical ? bestPhysical : bestOnline;
       const mode = pickPhysical ? "physical" : "online";
@@ -1809,7 +1875,7 @@
       const runnerUpTotal = runnerUp ? (pickPhysical ? runnerUp.physicalTotal : runnerUp.onlineTotal) : null;
       const savingsVsRunnerUp = runnerUp ? round2(runnerUpTotal - cashTotal) : 0;
 
-      // Sort full 4-store list: coverage DESC, then best mode total (winner always #1).
+      // Sort full active store list: coverage DESC, then best mode total (winner always #1).
       stores.sort((a, b) => {
         if (b.matchedWatchlistCount !== a.matchedWatchlistCount) {
           return b.matchedWatchlistCount - a.matchedWatchlistCount;
@@ -1829,6 +1895,8 @@
       winner = {
         storeId: winStore.storeId,
         displayName: winStore.displayName,
+        shopUrl: winStore.shopUrl,
+        onlineOnly: winStore.onlineOnly,
         mode,
         headline,
         cashTotal,

@@ -66,6 +66,7 @@ def test_normalize_bengali_digits() -> None:
         # Volume — English & Bengali
         ("Soybean Oil 1 l", 1.0, "l"),
         ("Soybean Oil 5 ltr", 5.0, "l"),
+        ("FRESH SOYABEAN OIL 1LIT", 1.0, "l"),
         ("Milk 1.25L", 1.25, "l"),
         ("Cooking Oil 2 liter", 2.0, "l"),
         ("Cooking Oil 2 litre", 2.0, "l"),
@@ -74,6 +75,7 @@ def test_normalize_bengali_digits() -> None:
         ("গোলাপজল ২০০ মিলি", 0.2, "l"),
         ("দুধ ২৫০ মিলিলিটার", 0.25, "l"),
         # Count — English & Bengali
+        ("Chicken Eggs (Deshi) 1 dozen", 12.0, "pc"),
         ("Brown Eggs 12 pcs", 12.0, "pc"),
         ("Single Egg 1 pc", 1.0, "pc"),
         ("Noodles 1 pack", 1.0, "pc"),

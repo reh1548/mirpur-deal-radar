@@ -37,9 +37,11 @@ from src.scrapers import (
     AdapterResult,
     AgoraAdapter,
     BaseAdapter,
+    KrishibidBazaarAdapter,
     MeenaBazarAdapter,
     PrinceBazarAdapter,
     ShwapnoAdapter,
+    UnimartAdapter,
     WatchlistAdapterResult,
 )
 
@@ -59,6 +61,8 @@ def build_live_adapters() -> list[BaseAdapter]:
         AgoraAdapter(),
         MeenaBazarAdapter(),
         PrinceBazarAdapter(),
+        UnimartAdapter(),
+        KrishibidBazaarAdapter(),
     ]
 
 

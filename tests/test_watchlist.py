@@ -29,14 +29,18 @@ from src.models import (
 )
 from src.scrapers import (
     AGORA_SEARCH_URL,
+    KRISHIBID_SEARCH_BASE_URL,
     MEENABAZAR_SEARCH_URL,
     PRINCEBAZAR_SEARCH_BASE_URL,
     SHWAPNO_SEARCH_API_URL,
+    UNIMART_SEARCH_URL,
     AgoraAdapter,
     BaseAdapter,
+    KrishibidBazaarAdapter,
     MeenaBazarAdapter,
     PrinceBazarAdapter,
     ShwapnoAdapter,
+    UnimartAdapter,
 )
 from src.scrapers.base import (
     DEFAULT_MAX_DELAY_SECONDS,
@@ -48,6 +52,10 @@ SHWAPNO_SEARCH_FIXTURE = FIXTURES_DIR / "shwapno_search_sample.json"
 MEENABAZAR_SEARCH_FIXTURE = FIXTURES_DIR / "meenabazar_search_sample.json"
 PRINCEBAZAR_SEARCH_FIXTURE = FIXTURES_DIR / "princebazar_search_sample.json"
 AGORA_SEARCH_FIXTURE = FIXTURES_DIR / "agora_search_sample.html"
+UNIMART_DEALS_FIXTURE = FIXTURES_DIR / "unimart_sample.json"
+UNIMART_SEARCH_FIXTURE = FIXTURES_DIR / "unimart_search_sample.json"
+KRISHIBID_DEALS_FIXTURE = FIXTURES_DIR / "krishibidbazaar_sample.json"
+KRISHIBID_SEARCH_FIXTURE = FIXTURES_DIR / "krishibidbazaar_search_sample.json"
 FIXED_TS = datetime(2026, 12, 22, 17, 0, tzinfo=timezone.utc)
 
 EXPECTED_WATCHLIST_IDS = {
@@ -126,6 +134,16 @@ def agora_search_html() -> str:
     return AGORA_SEARCH_FIXTURE.read_text(encoding="utf-8")
 
 
+@pytest.fixture(scope="module")
+def unimart_search_payload() -> dict[str, Any]:
+    return json.loads(UNIMART_SEARCH_FIXTURE.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def krishibid_search_payload() -> dict[str, Any]:
+    return json.loads(KRISHIBID_SEARCH_FIXTURE.read_text(encoding="utf-8"))
+
+
 def _make_raw(
     *,
     store_id: StoreId = "shwapno",
@@ -160,6 +178,10 @@ def _make_raw(
         MEENABAZAR_SEARCH_FIXTURE,
         PRINCEBAZAR_SEARCH_FIXTURE,
         AGORA_SEARCH_FIXTURE,
+        UNIMART_DEALS_FIXTURE,
+        UNIMART_SEARCH_FIXTURE,
+        KRISHIBID_DEALS_FIXTURE,
+        KRISHIBID_SEARCH_FIXTURE,
     ],
 )
 def test_search_fixtures_are_under_50kb(fixture_path: Path) -> None:
@@ -431,6 +453,114 @@ def test_agora_search_fixture_base64_encodes_and_filters_noise(
     assert "10011956" not in by_id  # OOS
 
 
+def test_unimart_search_fixture_regular_promo_and_filtering(
+    unimart_search_payload: dict[str, Any],
+    watchlist_by_id: dict[str, WatchlistItem],
+) -> None:
+    raw = UnimartAdapter.parse_search_payload(
+        unimart_search_payload, scraped_at=FIXED_TS
+    )
+    assert len(raw) == 12
+
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        assert str(request.url).startswith(UNIMART_SEARCH_URL)
+        assert request.url.params.get("store_id") == "1"
+        assert request.url.params.get("offset") == "1"
+        assert request.headers.get("zoneid") == "[1]"
+        assert request.headers.get("moduleid") == "1"
+        assert request.headers.get("storeid") == "1"
+        return httpx.Response(200, json=unimart_search_payload)
+
+    clock = FakeClock()
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = UnimartAdapter(
+            client=client,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        wl = adapter.search_watchlist(
+            [
+                watchlist_by_id["lal_atta"],
+                watchlist_by_id["white_atta"],
+                watchlist_by_id["soybean_oil"],
+            ]
+        )
+
+    assert len(seen_urls) == 4  # brown atta, whole wheat atta, atta, soyabean oil
+    by_id = {p.external_id: p for p in wl}
+    assert by_id["4450"].watchlist_id == "lal_atta"
+    assert by_id["4450"].is_promo is True
+    assert by_id["4450"].current_price == 142.5
+    assert by_id["4450"].original_price == 150.0
+    assert by_id["4449"].watchlist_id == "lal_atta"
+    assert by_id["4449"].is_promo is False
+    assert by_id["4329"].watchlist_id == "white_atta"
+    assert by_id["4329"].is_promo is True
+    assert by_id["49076"].watchlist_id == "white_atta"
+    assert by_id["49076"].is_promo is False
+    assert by_id["4279"].watchlist_id == "soybean_oil"
+    assert by_id["4279"].unit_qty == 1.0
+    assert by_id["4279"].unit_type == "l"
+    # Excluded noise items
+    assert "58148" not in by_id  # Jhatpot Atta Roti
+    assert "55172" not in by_id  # Attack Liquid Detergent
+    assert "55178" not in by_id  # Attack Liquid Detergent
+
+
+def test_krishibid_search_fixture_filters_oos_noise_and_normalizes_units(
+    krishibid_search_payload: dict[str, Any],
+    watchlist_by_id: dict[str, WatchlistItem],
+) -> None:
+    raw = KrishibidBazaarAdapter.parse_search_payload(
+        krishibid_search_payload, scraped_at=FIXED_TS
+    )
+    assert len(raw) == 11
+
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        assert str(request.url).startswith(KRISHIBID_SEARCH_BASE_URL)
+        assert request.url.params.get("warehouse") == "30"
+        return httpx.Response(200, json=krishibid_search_payload)
+
+    clock = FakeClock()
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = KrishibidBazaarAdapter(
+            client=client,
+            sleep_fn=clock.sleep,
+            monotonic_fn=clock.monotonic,
+        )
+        wl = adapter.search_watchlist(
+            [
+                watchlist_by_id["lal_atta"],
+                watchlist_by_id["white_atta"],
+                watchlist_by_id["eggs"],
+            ]
+        )
+
+    assert len(seen_urls) == 5
+    by_id = {p.external_id: p for p in wl}
+    assert by_id["7346"].watchlist_id == "lal_atta"
+    assert by_id["7346"].unit_qty == 2.0
+    assert by_id["7346"].unit_type == "kg"
+    assert by_id["962"].watchlist_id == "white_atta"
+    assert by_id["99"].watchlist_id == "eggs"
+    assert by_id["99"].unit_qty == 12.0
+    assert by_id["99"].unit_type == "pc"
+    assert by_id["101"].watchlist_id == "eggs"
+    assert by_id["101"].unit_qty == 1.0
+    assert by_id["101"].unit_type == "pc"
+    # Out-of-stock (despite stock_qty="available") and egg noodles noise dropped
+    assert "947" not in by_id
+    assert "2679" not in by_id
+    assert "7595" not in by_id
+    assert "4562" not in by_id
+
+
 def test_zero_result_search_payloads_return_empty_list() -> None:
     assert ShwapnoAdapter.parse_search_payload({"products": []}) == []
     assert (
@@ -445,6 +575,10 @@ def test_zero_result_search_payloads_return_empty_list() -> None:
         )
         == []
     )
+    assert UnimartAdapter.parse_search_payload({"products": []}) == []
+    assert (
+        KrishibidBazaarAdapter.parse_search_payload({"getData": {"data": []}}) == []
+    )
 
 
 @pytest.mark.parametrize(
@@ -455,6 +589,9 @@ def test_zero_result_search_payloads_return_empty_list() -> None:
         (MeenaBazarAdapter, {"status": "success", "data": []}),
         (PrinceBazarAdapter, {"success": False, "data": {"products": []}}),
         (PrinceBazarAdapter, {"success": True, "data": []}),
+        (UnimartAdapter, {"items": []}),
+        (KrishibidBazaarAdapter, {"data": []}),
+        (KrishibidBazaarAdapter, {"getData": []}),
     ],
 )
 def test_parse_search_payload_rejects_schema_change(
