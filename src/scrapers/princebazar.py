@@ -6,6 +6,7 @@ import logging
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from typing import Any, ClassVar, Optional
+from urllib.parse import quote
 
 import httpx
 from pydantic import ValidationError
@@ -18,6 +19,7 @@ logger = logging.getLogger(__name__)
 PRINCEBAZAR_BASE_URL = "https://princebazarbd.com"
 PRINCEBAZAR_API_BASE_URL = "https://ba.princebazarbd.com/api"
 PRINCEBAZAR_MEDIA_BASE_URL = "https://ba.princebazarbd.com/admin"
+PRINCEBAZAR_SEARCH_BASE_URL = f"{PRINCEBAZAR_API_BASE_URL}/global-search"
 PRINCEBAZAR_DEFAULT_BRANCH_ID = 1  # Mirpur 1, Block-B: Paradise Plaza
 PRINCEBAZAR_OFFER_ENDPOINTS: tuple[str, ...] = (
     "/products/discountItem",
@@ -84,6 +86,7 @@ class PrinceBazarAdapter(BaseAdapter):
         self,
         *,
         offer_urls: Sequence[str] = PRINCEBAZAR_OFFER_URLS,
+        search_base_url: str = PRINCEBAZAR_SEARCH_BASE_URL,
         branch_id: int = PRINCEBAZAR_DEFAULT_BRANCH_ID,
         headers: Optional[Mapping[str, str]] = None,
         **kwargs: Any,
@@ -98,6 +101,7 @@ class PrinceBazarAdapter(BaseAdapter):
             merged_headers.update(headers)
         super().__init__(headers=merged_headers, **kwargs)
         self.offer_urls = urls
+        self.search_base_url = search_base_url
         self.branch_id = branch_id
 
     @classmethod
@@ -216,6 +220,46 @@ class PrinceBazarAdapter(BaseAdapter):
             if product is not None:
                 parsed.append(product)
         return parsed
+
+    @classmethod
+    def parse_search_payload(
+        cls,
+        payload: Any,
+        *,
+        scraped_at: Optional[datetime] = None,
+    ) -> list[RawProduct]:
+        """Parse a Prince Bazar /global-search JSON response into RawProduct models."""
+        if (
+            not isinstance(payload, Mapping)
+            or payload.get("success") is False
+            or not isinstance(payload.get("data"), Mapping)
+            or not isinstance(payload["data"].get("products"), list)
+        ):
+            raise ValueError(
+                "Unexpected Prince Bazar search API payload: expected object with 'data.products' list"
+            )
+
+        timestamp = (
+            scraped_at if scraped_at is not None else datetime.now(timezone.utc)
+        )
+        parsed: list[RawProduct] = []
+        for item in payload["data"]["products"]:
+            product = cls._parse_product(item, scraped_at=timestamp)
+            if product is not None:
+                parsed.append(product)
+        return parsed
+
+    def search_query(
+        self,
+        query: str,
+        *,
+        scraped_at: Optional[datetime] = None,
+    ) -> list[RawProduct]:
+        """Fetch page 1 of Prince Bazar's public /global-search API for ``query``."""
+        encoded = quote(query.strip(), safe="")
+        url = f"{self.search_base_url.rstrip('/')}/{encoded}"
+        payload = self.get_json(url, params={"branch_id": self.branch_id})
+        return self.parse_search_payload(payload, scraped_at=scraped_at)
 
     def scrape(self) -> list[RawProduct]:
         """Fetch all configured Prince Bazar offer endpoints and deduplicate products."""

@@ -17,10 +17,12 @@ logger = logging.getLogger(__name__)
 MEENABAZAR_BASE_URL = "https://meenabazaronline.com"
 MEENABAZAR_API_BASE_URL = "https://mbonlineapi.com/api/front"
 MEENABAZAR_OFFERS_URL = f"{MEENABAZAR_API_BASE_URL}/offer/product/all"
+MEENABAZAR_SEARCH_URL = f"{MEENABAZAR_API_BASE_URL}/search/product"
 MEENABAZAR_DEFAULT_SUB_UNIT_ID = 1100  # Mirpur-12 / Pallabi outlet
 MEENABAZAR_DEFAULT_AREA_ID = 0
 MEENABAZAR_DEFAULT_THUMB_SIZE = "md"
 DEFAULT_PAGE_SIZE = 200
+DEFAULT_SEARCH_PAGE_SIZE = 50
 DEFAULT_MAX_PAGES = 10
 
 _MEENABAZAR_HEADERS: dict[str, str] = {
@@ -76,16 +78,20 @@ class MeenaBazarAdapter(BaseAdapter):
         self,
         *,
         offers_url: str = MEENABAZAR_OFFERS_URL,
+        search_url: str = MEENABAZAR_SEARCH_URL,
         sub_unit_id: int = MEENABAZAR_DEFAULT_SUB_UNIT_ID,
         area_id: int = MEENABAZAR_DEFAULT_AREA_ID,
         thumb_size: str = MEENABAZAR_DEFAULT_THUMB_SIZE,
         page_size: int = DEFAULT_PAGE_SIZE,
+        search_page_size: int = DEFAULT_SEARCH_PAGE_SIZE,
         max_pages: int = DEFAULT_MAX_PAGES,
         headers: Optional[Mapping[str, str]] = None,
         **kwargs: Any,
     ) -> None:
         if page_size < 1:
             raise ValueError("page_size must be >= 1")
+        if search_page_size < 1:
+            raise ValueError("search_page_size must be >= 1")
         if max_pages < 1:
             raise ValueError("max_pages must be >= 1")
         merged_headers = dict(_MEENABAZAR_HEADERS)
@@ -93,10 +99,12 @@ class MeenaBazarAdapter(BaseAdapter):
             merged_headers.update(headers)
         super().__init__(headers=merged_headers, **kwargs)
         self.offers_url = offers_url
+        self.search_url = search_url
         self.sub_unit_id = sub_unit_id
         self.area_id = area_id
         self.thumb_size = thumb_size
         self.page_size = page_size
+        self.search_page_size = search_page_size
         self.max_pages = max_pages
 
     @classmethod
@@ -206,6 +214,55 @@ class MeenaBazarAdapter(BaseAdapter):
             if product is not None:
                 parsed.append(product)
         return parsed
+
+    @classmethod
+    def parse_search_payload(
+        cls,
+        payload: Any,
+        *,
+        scraped_at: Optional[datetime] = None,
+    ) -> list[RawProduct]:
+        """Parse a Meena Bazar POST /search/product response into RawProduct models."""
+        if (
+            not isinstance(payload, Mapping)
+            or str(payload.get("status") or "").casefold() == "failed"
+            or not isinstance(payload.get("data"), Mapping)
+            or not isinstance(payload["data"].get("product"), list)
+        ):
+            raise ValueError(
+                "Unexpected Meena Bazar search API payload: expected object with 'data.product' list"
+            )
+
+        timestamp = (
+            scraped_at if scraped_at is not None else datetime.now(timezone.utc)
+        )
+        parsed: list[RawProduct] = []
+        for item in payload["data"]["product"]:
+            product = cls._parse_product(item, scraped_at=timestamp)
+            if product is not None:
+                parsed.append(product)
+        return parsed
+
+    def search_query(
+        self,
+        query: str,
+        *,
+        scraped_at: Optional[datetime] = None,
+    ) -> list[RawProduct]:
+        """Fetch page 1 of Meena Bazar's public POST search API for ``query``."""
+        body = {
+            "TagName": query,
+            "StartSl": 1,
+            "NoOfItem": self.search_page_size,
+            "SubUnitId": self.sub_unit_id,
+            "AreaId": self.area_id,
+            "ThumbSize": self.thumb_size,
+            "CategoryId": [],
+            "SubCategoryId": [],
+            "BrandId": [],
+        }
+        payload = self.post_json(self.search_url, json=body)
+        return self.parse_search_payload(payload, scraped_at=scraped_at)
 
     def scrape(self) -> list[RawProduct]:
         """Paginate Meena Bazar's offers endpoint and deduplicate products."""

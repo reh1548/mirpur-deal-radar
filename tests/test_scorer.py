@@ -67,25 +67,55 @@ def test_load_stores_config_matches_spec(
     stores_config: dict[StoreId, StoreConfig],
 ) -> None:
     assert set(stores_config.keys()) == {
-        "chaldal",
         "shwapno",
         "meenabazar",
         "agora",
         "princebazar",
-        "dailyshopping",
     }
-    assert stores_config["chaldal"].transport_cost == 59.0
-    assert stores_config["chaldal"].free_delivery_threshold == 1500.0
-    assert stores_config["shwapno"].transport_cost == 80.0
-    assert stores_config["shwapno"].free_delivery_threshold is None
-    assert stores_config["meenabazar"].transport_cost == 90.0
-    assert stores_config["agora"].transport_cost == 100.0
-    assert stores_config["princebazar"].location == "Mirpur Block-B"
-    assert stores_config["princebazar"].transport_cost == 70.0
-    assert stores_config["princebazar"].free_delivery_threshold == 1450.0
-    assert stores_config["dailyshopping"].location == "Mirpur 12 Block-B"
-    assert stores_config["dailyshopping"].transport_cost == 70.0
-    assert stores_config["dailyshopping"].free_delivery_threshold is None
+
+    shwapno = stores_config["shwapno"]
+    assert shwapno.transport_cost == 80.0
+    assert shwapno.rickshaw_round_trip_bdt == 80.0
+    assert shwapno.hassle_buffer_bdt == 150.0
+    assert shwapno.branch_pinned is False
+    assert shwapno.supports_free_pickup is False
+    assert shwapno.free_delivery_threshold == 1500.0
+    assert shwapno.calculate_delivery_fee(0.0) == 60.0
+    assert shwapno.calculate_delivery_fee(1499.99) == 60.0
+    assert shwapno.calculate_delivery_fee(1500.0) == 0.0
+
+    meena = stores_config["meenabazar"]
+    assert meena.transport_cost == 90.0
+    assert meena.rickshaw_round_trip_bdt == 90.0
+    assert meena.hassle_buffer_bdt == 150.0
+    assert meena.branch_pinned is True
+    assert meena.supports_free_pickup is True
+    assert meena.free_delivery_threshold == 1500.0
+    assert meena.calculate_delivery_fee(499.99) == 40.0
+    assert meena.calculate_delivery_fee(500.0) == 30.0
+    assert meena.calculate_delivery_fee(1499.99) == 30.0
+    assert meena.calculate_delivery_fee(1500.0) == 0.0
+
+    agora = stores_config["agora"]
+    assert agora.transport_cost == 100.0
+    assert agora.rickshaw_round_trip_bdt == 100.0
+    assert agora.hassle_buffer_bdt == 150.0
+    assert agora.branch_pinned is False
+    assert agora.supports_free_pickup is False
+    assert agora.free_delivery_threshold is None
+    assert agora.calculate_delivery_fee(100.0) == 60.0
+    assert agora.calculate_delivery_fee(5000.0) == 60.0
+
+    prince = stores_config["princebazar"]
+    assert prince.location == "Mirpur Block-B"
+    assert prince.transport_cost == 70.0
+    assert prince.rickshaw_round_trip_bdt == 70.0
+    assert prince.hassle_buffer_bdt == 150.0
+    assert prince.branch_pinned is True
+    assert prince.supports_free_pickup is False
+    assert prince.free_delivery_threshold == 1450.0
+    assert prince.calculate_delivery_fee(1449.99) == 60.0
+    assert prince.calculate_delivery_fee(1450.0) == 0.0
 
 
 def test_load_staples_config_has_all_10_categories(
@@ -242,7 +272,7 @@ def test_score_deals_end_to_end_and_json_roundtrip(
     staples_config: StaplesConfig,
 ) -> None:
     deals = [
-        _make_deal(store_id="chaldal", external_id="c1", name="Rupchanda Soybean Oil 5 L", regular_price=900.0, sale_price=800.0),
+        _make_deal(store_id="princebazar", external_id="p1", name="Rupchanda Soybean Oil 5 L", regular_price=900.0, sale_price=800.0),
         _make_deal(store_id="shwapno", external_id="s1", name="Miniket Rice 5 kg", regular_price=400.0, sale_price=360.0),
         _make_deal(store_id="shwapno", external_id="s2", name="Potato Chips 50 gm", regular_price=50.0, sale_price=35.0),
         _make_deal(store_id="shwapno", external_id="s3", name="Sugar 1 kg", regular_price=140.0, sale_price=137.0),  # trivial
@@ -258,14 +288,14 @@ def test_score_deals_end_to_end_and_json_roundtrip(
     )
 
     assert len(payload.top_deals) == 3
-    assert [deal.external_id for deal in payload.top_deals] == ["s2", "c1", "s1"]
-    assert [deal.external_id for deal in payload.staple_deals] == ["c1", "s1"]
+    assert [deal.external_id for deal in payload.top_deals] == ["s2", "p1", "s1"]
+    assert [deal.external_id for deal in payload.staple_deals] == ["p1", "s1"]
 
     by_store = {summary.store_id: summary for summary in payload.store_summaries}
-    assert by_store["chaldal"].status == "ok"
-    assert by_store["chaldal"].staple_savings_total == 100.0
-    assert by_store["chaldal"].net_trip_value == 41.0
-    assert by_store["chaldal"].worth_the_trip is True
+    assert by_store["princebazar"].status == "ok"
+    assert by_store["princebazar"].staple_savings_total == 100.0
+    assert by_store["princebazar"].net_trip_value == 30.0
+    assert by_store["princebazar"].worth_the_trip is True
 
     assert by_store["shwapno"].status == "ok"
     assert by_store["shwapno"].deal_count == 2

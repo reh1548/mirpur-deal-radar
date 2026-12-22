@@ -1,0 +1,747 @@
+{
+  "query": "miniket",
+  "products": [
+    {
+      "product": {
+        "name": "Miniket Rice Premium Loose Kg",
+        "sku": "2400213",
+        "orderMinimumQuantity": 500,
+        "orderMaximumQuantity": 10000000,
+        "orderPackageQuantity": 500,
+        "allowExpressDelivery": false,
+        "seName": "miniket-rice-loose-p-jirashail",
+        "showReviewInProductBox": true,
+        "ratingAverage": 0,
+        "totalReviews": 0,
+        "price": {
+          "oldPrice": "৳70",
+          "oldPriceValue": 70,
+          "price": "৳66",
+          "priceValue": 66,
+          "discountAmountValue": 4,
+          "discountAmount": "৳4",
+          "unitPrice": "৳66",
+          "unitPriceValue": 66,
+          "discountMaxQuantity": 0,
+          "discountMinQuantity": 0
+        },
+        "picture": {
+          "largeDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e1115075f231ec519a_Miniket-Rice-Loose-Premium_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e1115075f231ec519a_Miniket-Rice-Loose-Premium_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "smallDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e1115075f231ec519a_Miniket-Rice-Loose-Premium_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e1115075f231ec519a_Miniket-Rice-Loose-Premium_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "title": "Miniket-Rice-Loose-Premium_1",
+          "alternateText": "Miniket-Rice-Loose-Premium_1"
+        },
+        "enableBuyNow": false,
+        "unit": "Kg",
+        "deliveryInfo": "1-2 hours",
+        "allowAddToCart": true,
+        "cantAddOtherItems": false,
+        "uomType": 20,
+        "displayOrder": 0,
+        "stock": "InStock",
+        "uomOptions": [
+          {
+            "name": "1kg",
+            "unitValue": 1000,
+            "isPreSelected": true,
+            "displayOrder": 0,
+            "isStockSubscribed": false,
+            "productId": "696e01f4310037bf287fcb62",
+            "stock": "InStock",
+            "price": {
+              "priceValue": 0,
+              "discountAmountValue": 0,
+              "unitPriceValue": 0,
+              "discountMaxQuantity": 0,
+              "discountMinQuantity": 0
+            },
+            "orderMinimumQuantity": 0,
+            "orderMaximumQuantity": 0,
+            "orderPackageQuantity": 0,
+            "id": "696e01f4310037bf287fcb6c"
+          },
+          {
+            "name": "500gm",
+            "unitValue": 500,
+            "isPreSelected": false,
+            "displayOrder": 0,
+            "isStockSubscribed": false,
+            "productId": "696e01f4310037bf287fcb62",
+            "stock": "InStock",
+            "price": {
+              "priceValue": 0,
+              "discountAmountValue": 0,
+              "unitPriceValue": 0,
+              "discountMaxQuantity": 0,
+              "discountMinQuantity": 0
+            },
+            "orderMinimumQuantity": 0,
+            "orderMaximumQuantity": 0,
+            "orderPackageQuantity": 0,
+            "id": "696e01f4310037bf287fcb6d"
+          },
+          {
+            "name": "5kg",
+            "unitValue": 5000,
+            "isPreSelected": false,
+            "displayOrder": 0,
+            "isStockSubscribed": false,
+            "productId": "696e01f4310037bf287fcb62",
+            "stock": "InStock",
+            "price": {
+              "priceValue": 0,
+              "discountAmountValue": 0,
+              "unitPriceValue": 0,
+              "discountMaxQuantity": 0,
+              "discountMinQuantity": 0
+            },
+            "orderMinimumQuantity": 0,
+            "orderMaximumQuantity": 0,
+            "orderPackageQuantity": 0,
+            "id": "696e01f4310037bf287fcb6b"
+          },
+          {
+            "name": "10kg",
+            "unitValue": 10000,
+            "isPreSelected": false,
+            "displayOrder": 0,
+            "isStockSubscribed": false,
+            "productId": "696e01f4310037bf287fcb62",
+            "stock": "InStock",
+            "price": {
+              "priceValue": 0,
+              "discountAmountValue": 0,
+              "unitPriceValue": 0,
+              "discountMaxQuantity": 0,
+              "discountMinQuantity": 0
+            },
+            "orderMinimumQuantity": 0,
+            "orderMaximumQuantity": 0,
+            "orderPackageQuantity": 0,
+            "id": "696e01f4310037bf287fcb6a"
+          }
+        ],
+        "isQuickView": false,
+        "isBestSeller": false,
+        "isNew": false,
+        "ribbons": [
+          {
+            "title": "Most Picked",
+            "backgroundColor": "#ff7406",
+            "active": true
+          }
+        ],
+        "status": "Available",
+        "hasMultipleAttributes": false,
+        "id": "696e01f4310037bf287fcb62"
+      },
+      "promoInfo": {
+        "promoType": "SearchPage",
+        "position": 0,
+        "searchIndex": "Position",
+        "queryId": "q1.20261222.w.e.65eb62a4452e887cd78e256b.3af979258318.79_VJTnn1_w",
+        "objectId": "696e01f4310037bf287fcb62",
+        "id": "6b2ab700b065a0ecbd1f3629"
+      }
+    },
+    {
+      "product": {
+        "name": "Pran Miniket (Jirashail) Rice 5kg",
+        "sku": "2400055",
+        "orderMinimumQuantity": 1,
+        "orderMaximumQuantity": 1000,
+        "orderPackageQuantity": 1,
+        "allowExpressDelivery": false,
+        "seName": "pran-miniket-rice-5kg",
+        "showReviewInProductBox": true,
+        "ratingAverage": 0,
+        "totalReviews": 0,
+        "price": {
+          "price": "৳450",
+          "priceValue": 450,
+          "discountAmountValue": 0,
+          "unitPriceValue": 0,
+          "discountMaxQuantity": 0,
+          "discountMinQuantity": 0
+        },
+        "picture": {
+          "largeDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94d7115075f231ec4f81_Pran-Miniket-Rice-5Kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94d7115075f231ec4f81_Pran-Miniket-Rice-5Kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "smallDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94d7115075f231ec4f81_Pran-Miniket-Rice-5Kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94d7115075f231ec4f81_Pran-Miniket-Rice-5Kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "title": "Pran-Miniket-Rice-5Kg_1",
+          "alternateText": "Pran-Miniket-Rice-5Kg_1"
+        },
+        "enableBuyNow": false,
+        "unit": "Piece",
+        "deliveryInfo": "1-2 hours",
+        "allowAddToCart": true,
+        "cantAddOtherItems": false,
+        "uomType": 10,
+        "displayOrder": 0,
+        "stock": "InStock",
+        "isQuickView": false,
+        "isBestSeller": false,
+        "isNew": false,
+        "ribbons": [],
+        "status": "Available",
+        "hasMultipleAttributes": false,
+        "id": "65efed5b4029080802d0393a"
+      },
+      "promoInfo": {
+        "promoType": "SearchPage",
+        "position": 1,
+        "searchIndex": "Position",
+        "queryId": "q1.20261222.w.e.65eb62a4452e887cd78e256b.3af979258318.79_VJTnn1_w",
+        "objectId": "65efed5b4029080802d0393a",
+        "id": "6b2ab700b065a0ecbd1f362b"
+      }
+    },
+    {
+      "product": {
+        "name": "Shukran Miniket Rice 10kg",
+        "sku": "2402026",
+        "orderMinimumQuantity": 1,
+        "orderMaximumQuantity": 1000,
+        "orderPackageQuantity": 1,
+        "allowExpressDelivery": false,
+        "seName": "shukran-miniket-rice-10-kg",
+        "showReviewInProductBox": true,
+        "ratingAverage": 0,
+        "totalReviews": 0,
+        "price": {
+          "price": "৳950",
+          "priceValue": 950,
+          "discountAmountValue": 0,
+          "unitPriceValue": 0,
+          "discountMaxQuantity": 0,
+          "discountMinQuantity": 0
+        },
+        "picture": {
+          "largeDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6ab22e577927dabcbf2b6037_Shukran-Miniket-Rice-10kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6ab22e577927dabcbf2b6037_Shukran-Miniket-Rice-10kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "smallDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6ab22e577927dabcbf2b6037_Shukran-Miniket-Rice-10kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6ab22e577927dabcbf2b6037_Shukran-Miniket-Rice-10kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "title": "Shukran-Miniket-Rice-10kg_1",
+          "alternateText": "Shukran-Miniket-Rice-10kg_1"
+        },
+        "enableBuyNow": false,
+        "unit": "Piece",
+        "deliveryInfo": "1-2 hours",
+        "allowAddToCart": true,
+        "cantAddOtherItems": false,
+        "uomType": 10,
+        "displayOrder": 0,
+        "stock": "OutOfStock",
+        "isQuickView": false,
+        "isBestSeller": false,
+        "isNew": false,
+        "ribbons": [],
+        "status": "Available",
+        "hasMultipleAttributes": false,
+        "id": "6a5bc88a475b783309535e09"
+      },
+      "promoInfo": {
+        "promoType": "SearchPage",
+        "position": 6,
+        "searchIndex": "Position",
+        "queryId": "q1.20261222.w.e.65eb62a4452e887cd78e256b.3af979258318.79_VJTnn1_w",
+        "objectId": "6a5bc88a475b783309535e09",
+        "id": "6b2ab700b065a0ecbd1f3635"
+      }
+    },
+    {
+      "product": {
+        "name": "Nautilus Lite Tuna Chunk in Soybean oil 185(±)20gm",
+        "sku": "2802319",
+        "orderMinimumQuantity": 1,
+        "orderMaximumQuantity": 1000,
+        "orderPackageQuantity": 1,
+        "allowExpressDelivery": false,
+        "seName": "nautilus-lite-tuna-chunk-in-soybean-oil-18520gm",
+        "showReviewInProductBox": true,
+        "ratingAverage": 0,
+        "totalReviews": 0,
+        "price": {
+          "price": "৳345",
+          "priceValue": 345,
+          "discountAmountValue": 0,
+          "unitPriceValue": 0,
+          "discountMaxQuantity": 0,
+          "discountMinQuantity": 0
+        },
+        "picture": {
+          "largeDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa9636d61902ef23078db6_Nautilus-Lite-Tuna-Chunk-in-Soybean-oil-18520gm_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa9636d61902ef23078db6_Nautilus-Lite-Tuna-Chunk-in-Soybean-oil-18520gm_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "smallDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa9636d61902ef23078db6_Nautilus-Lite-Tuna-Chunk-in-Soybean-oil-18520gm_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa9636d61902ef23078db6_Nautilus-Lite-Tuna-Chunk-in-Soybean-oil-18520gm_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "title": "Nautilus-Lite-Tuna-Chunk-in-Soybean-oil-18520gm_1",
+          "alternateText": "Nautilus-Lite-Tuna-Chunk-in-Soybean-oil-18520gm_1"
+        },
+        "enableBuyNow": false,
+        "unit": "Piece",
+        "deliveryInfo": "1-2 hours",
+        "allowAddToCart": true,
+        "cantAddOtherItems": false,
+        "uomType": 10,
+        "displayOrder": 0,
+        "stock": "InStock",
+        "isQuickView": false,
+        "isBestSeller": false,
+        "isNew": false,
+        "ribbons": [],
+        "status": "Available",
+        "hasMultipleAttributes": false,
+        "id": "65eff406ae4f247aa6ee9884"
+      },
+      "promoInfo": {
+        "promoType": "SearchPage",
+        "position": 2,
+        "searchIndex": "Position",
+        "queryId": "q1.20261222.w.e.65eb62a4452e887cd78e256b.284879912771.QNXywmCLCro",
+        "objectId": "65eff406ae4f247aa6ee9884",
+        "id": "6b2ab7007f1826363d0e0118"
+      }
+    },
+    {
+      "product": {
+        "name": "Rupchanda Miniket (Jirashail) Rice 10kg",
+        "sku": "2401725",
+        "orderMinimumQuantity": 1,
+        "orderMaximumQuantity": 1000,
+        "orderPackageQuantity": 1,
+        "allowExpressDelivery": false,
+        "seName": "Rupchanda-Miniket-Rice-10kg",
+        "showReviewInProductBox": true,
+        "ratingAverage": 0,
+        "totalReviews": 0,
+        "price": {
+          "oldPrice": "৳950",
+          "oldPriceValue": 950,
+          "price": "৳920",
+          "priceValue": 920,
+          "discountAmountValue": 30,
+          "discountAmount": "৳30",
+          "unitPriceValue": 0,
+          "discountMaxQuantity": 0,
+          "discountMinQuantity": 0
+        },
+        "picture": {
+          "largeDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/68d51a0d6f3cea39bc647c2b_Rupchanda-Miniket-Jirashail-Rice-10kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/68d51a0d6f3cea39bc647c2b_Rupchanda-Miniket-Jirashail-Rice-10kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "smallDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/68d51a0d6f3cea39bc647c2b_Rupchanda-Miniket-Jirashail-Rice-10kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/68d51a0d6f3cea39bc647c2b_Rupchanda-Miniket-Jirashail-Rice-10kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "title": "Rupchanda-Miniket-Jirashail-Rice-10kg_1",
+          "alternateText": "Rupchanda-Miniket-Jirashail-Rice-10kg_1"
+        },
+        "enableBuyNow": false,
+        "unit": "",
+        "deliveryInfo": "1-2 hours",
+        "allowAddToCart": true,
+        "cantAddOtherItems": false,
+        "uomType": 10,
+        "displayOrder": 0,
+        "stock": "InStock",
+        "isQuickView": false,
+        "isBestSeller": false,
+        "isNew": false,
+        "ribbons": [],
+        "status": "Available",
+        "hasMultipleAttributes": false,
+        "id": "66570ba3a30da7ca620bf6e6"
+      },
+      "promoInfo": {
+        "promoType": "SearchPage",
+        "position": 2,
+        "searchIndex": "Position",
+        "queryId": "q1.20261222.w.e.65eb62a4452e887cd78e256b.3af979258318.79_VJTnn1_w",
+        "objectId": "66570ba3a30da7ca620bf6e6",
+        "id": "6b2ab700b065a0ecbd1f362d"
+      }
+    },
+    {
+      "product": {
+        "name": "Akij Essential Miniket Rice 5kg",
+        "sku": "2401940",
+        "orderMinimumQuantity": 1,
+        "orderMaximumQuantity": 1000,
+        "orderPackageQuantity": 1,
+        "allowExpressDelivery": false,
+        "seName": "akij-essential-miniket-rice-5-kg",
+        "showReviewInProductBox": true,
+        "ratingAverage": 0,
+        "totalReviews": 0,
+        "price": {
+          "price": "৳480",
+          "priceValue": 480,
+          "discountAmountValue": 0,
+          "unitPriceValue": 0,
+          "discountMaxQuantity": 0,
+          "discountMinQuantity": 0
+        },
+        "picture": {
+          "largeDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/68186802106347c1a56f0d80_Akij-Essential-Miniket-Rice-5kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/68186802106347c1a56f0d80_Akij-Essential-Miniket-Rice-5kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "smallDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/68186802106347c1a56f0d80_Akij-Essential-Miniket-Rice-5kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/68186802106347c1a56f0d80_Akij-Essential-Miniket-Rice-5kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "title": "Akij-Essential-Miniket-Rice-5kg_1",
+          "alternateText": "Akij-Essential-Miniket-Rice-5kg_1"
+        },
+        "enableBuyNow": false,
+        "unit": "Piece",
+        "deliveryInfo": "1-2 hours",
+        "allowAddToCart": true,
+        "cantAddOtherItems": false,
+        "uomType": 10,
+        "displayOrder": 0,
+        "stock": "InStock",
+        "isQuickView": false,
+        "isBestSeller": false,
+        "isNew": false,
+        "ribbons": [],
+        "status": "Available",
+        "hasMultipleAttributes": false,
+        "id": "68186200642a1e2a802654cd"
+      },
+      "promoInfo": {
+        "promoType": "SearchPage",
+        "position": 3,
+        "searchIndex": "Position",
+        "queryId": "q1.20261222.w.e.65eb62a4452e887cd78e256b.3af979258318.79_VJTnn1_w",
+        "objectId": "68186200642a1e2a802654cd",
+        "id": "6b2ab700b065a0ecbd1f362f"
+      }
+    },
+    {
+      "product": {
+        "name": "ACI Pure Miniket (Jirashail) Rice 10kg",
+        "sku": "2401465",
+        "orderMinimumQuantity": 1,
+        "orderMaximumQuantity": 1000,
+        "orderPackageQuantity": 1,
+        "allowExpressDelivery": false,
+        "seName": "aci-pure-miniket-rice-10kg-poly",
+        "showReviewInProductBox": true,
+        "ratingAverage": 0,
+        "totalReviews": 0,
+        "price": {
+          "oldPrice": "৳950",
+          "oldPriceValue": 950,
+          "price": "৳910",
+          "priceValue": 910,
+          "discountAmountValue": 40,
+          "discountAmount": "৳40",
+          "unitPriceValue": 0,
+          "discountMaxQuantity": 0,
+          "discountMinQuantity": 0
+        },
+        "picture": {
+          "largeDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f5115075f231ec5fe4_ACI-Pure-Miniket-Rice-10kg-Poly_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f5115075f231ec5fe4_ACI-Pure-Miniket-Rice-10kg-Poly_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "smallDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f5115075f231ec5fe4_ACI-Pure-Miniket-Rice-10kg-Poly_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f5115075f231ec5fe4_ACI-Pure-Miniket-Rice-10kg-Poly_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "title": "ACI-Pure-Miniket-Rice-10kg-Poly_1",
+          "alternateText": "ACI-Pure-Miniket-Rice-10kg-Poly_1"
+        },
+        "enableBuyNow": false,
+        "unit": "Piece",
+        "deliveryInfo": "1-2 hours",
+        "allowAddToCart": true,
+        "cantAddOtherItems": false,
+        "uomType": 10,
+        "displayOrder": 0,
+        "stock": "InStock",
+        "isQuickView": false,
+        "isBestSeller": false,
+        "isNew": false,
+        "ribbons": [
+          {
+            "title": "Hot",
+            "backgroundColor": "#f8c807",
+            "active": true
+          },
+          {
+            "title": "Most Picked",
+            "backgroundColor": "#ff7406",
+            "active": true
+          }
+        ],
+        "status": "Available",
+        "hasMultipleAttributes": false,
+        "id": "65efed634029080802d03a4e"
+      },
+      "promoInfo": {
+        "promoType": "SearchPage",
+        "position": 4,
+        "searchIndex": "Position",
+        "queryId": "q1.20261222.w.e.65eb62a4452e887cd78e256b.3af979258318.79_VJTnn1_w",
+        "objectId": "65efed634029080802d03a4e",
+        "id": "6b2ab700b065a0ecbd1f3631"
+      }
+    },
+    {
+      "product": {
+        "name": "ACI Pure Miniket (Jirashail) Rice 5kg",
+        "sku": "2400477",
+        "orderMinimumQuantity": 1,
+        "orderMaximumQuantity": 1000,
+        "orderPackageQuantity": 1,
+        "allowExpressDelivery": false,
+        "seName": "aci-pure-premium-miniket-rice-5kg",
+        "showReviewInProductBox": true,
+        "ratingAverage": 0,
+        "totalReviews": 0,
+        "price": {
+          "oldPrice": "৳480",
+          "oldPriceValue": 480,
+          "price": "৳460",
+          "priceValue": 460,
+          "discountAmountValue": 20,
+          "discountAmount": "৳20",
+          "unitPriceValue": 0,
+          "discountMaxQuantity": 0,
+          "discountMinQuantity": 0
+        },
+        "picture": {
+          "largeDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e6115075f231ec54d5_ACI-Pure-Premium-Miniket-Rice-5kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e6115075f231ec54d5_ACI-Pure-Premium-Miniket-Rice-5kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "smallDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e6115075f231ec54d5_ACI-Pure-Premium-Miniket-Rice-5kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94e6115075f231ec54d5_ACI-Pure-Premium-Miniket-Rice-5kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "title": "ACI-Pure-Premium-Miniket-Rice-5kg_1",
+          "alternateText": "ACI-Pure-Premium-Miniket-Rice-5kg_1"
+        },
+        "enableBuyNow": false,
+        "unit": "Piece",
+        "deliveryInfo": "1-2 hours",
+        "allowAddToCart": true,
+        "cantAddOtherItems": false,
+        "uomType": 10,
+        "displayOrder": 0,
+        "stock": "InStock",
+        "isQuickView": false,
+        "isBestSeller": false,
+        "isNew": false,
+        "ribbons": [
+          {
+            "title": "Hot",
+            "backgroundColor": "#f8c807",
+            "active": true
+          },
+          {
+            "title": "Most Picked",
+            "backgroundColor": "#ff7406",
+            "active": true
+          }
+        ],
+        "status": "Available",
+        "hasMultipleAttributes": false,
+        "id": "65efed5e4029080802d039a3"
+      },
+      "promoInfo": {
+        "promoType": "SearchPage",
+        "position": 5,
+        "searchIndex": "Position",
+        "queryId": "q1.20261222.w.e.65eb62a4452e887cd78e256b.3af979258318.79_VJTnn1_w",
+        "objectId": "65efed5e4029080802d039a3",
+        "id": "6b2ab700b065a0ecbd1f3633"
+      }
+    },
+    {
+      "product": {
+        "name": "Fresh Miniket Rice 5kg",
+        "sku": "2402067",
+        "orderMinimumQuantity": 1,
+        "orderMaximumQuantity": 1000,
+        "orderPackageQuantity": 1,
+        "allowExpressDelivery": false,
+        "seName": "fresh-miniket-rice-5-kg",
+        "showReviewInProductBox": true,
+        "ratingAverage": 0,
+        "totalReviews": 0,
+        "price": {
+          "oldPrice": "৳490",
+          "oldPriceValue": 490,
+          "price": "৳470",
+          "priceValue": 470,
+          "discountAmountValue": 20,
+          "discountAmount": "৳20",
+          "unitPriceValue": 0,
+          "discountMaxQuantity": 0,
+          "discountMinQuantity": 0
+        },
+        "picture": {
+          "largeDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/69f2facd01410e572cad9af7_Fresh-Miniket-Rice-5kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/69f2facd01410e572cad9af7_Fresh-Miniket-Rice-5kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "smallDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/69f2facd01410e572cad9af7_Fresh-Miniket-Rice-5kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/69f2facd01410e572cad9af7_Fresh-Miniket-Rice-5kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "title": "Fresh-Miniket-Rice-5kg_1",
+          "alternateText": "Fresh-Miniket-Rice-5kg_1"
+        },
+        "enableBuyNow": false,
+        "unit": "Piece",
+        "deliveryInfo": "1-2 hours",
+        "allowAddToCart": true,
+        "cantAddOtherItems": false,
+        "uomType": 10,
+        "displayOrder": 0,
+        "stock": "OutOfStock",
+        "isQuickView": false,
+        "isBestSeller": false,
+        "isNew": false,
+        "ribbons": [],
+        "status": "Available",
+        "hasMultipleAttributes": false,
+        "id": "69f2fa9a4a03eb201149c432"
+      },
+      "promoInfo": {
+        "promoType": "SearchPage",
+        "position": 8,
+        "searchIndex": "Position",
+        "queryId": "q1.20261222.w.e.65eb62a4452e887cd78e256b.3af979258318.79_VJTnn1_w",
+        "objectId": "69f2fa9a4a03eb201149c432",
+        "id": "6b2ab700b065a0ecbd1f3639"
+      }
+    },
+    {
+      "product": {
+        "name": "Rupchanda Miniket (Jirashail) Rice 5Kg",
+        "sku": "2401577",
+        "orderMinimumQuantity": 1,
+        "orderMaximumQuantity": 1000,
+        "orderPackageQuantity": 1,
+        "allowExpressDelivery": false,
+        "seName": "rupchanda-miniket-rice-5kg",
+        "showReviewInProductBox": true,
+        "ratingAverage": 0,
+        "totalReviews": 0,
+        "price": {
+          "oldPrice": "৳480",
+          "oldPriceValue": 480,
+          "price": "৳465",
+          "priceValue": 465,
+          "discountAmountValue": 15,
+          "discountAmount": "৳15",
+          "unitPriceValue": 0,
+          "discountMaxQuantity": 0,
+          "discountMinQuantity": 0
+        },
+        "picture": {
+          "largeDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f7115075f231ec6129_Rupchanda-Miniket-Rice-5kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f7115075f231ec6129_Rupchanda-Miniket-Rice-5kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "smallDeviceUrl": {
+            "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f7115075f231ec6129_Rupchanda-Miniket-Rice-5kg_1.webp",
+            "fullSizeImageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94f7115075f231ec6129_Rupchanda-Miniket-Rice-5kg_1.webp",
+            "width": 420,
+            "height": 336
+          },
+          "title": "Rupchanda-Miniket-Rice-5kg_1",
+          "alternateText": "Rupchanda-Miniket-Rice-5kg_1"
+        },
+        "enableBuyNow": false,
+        "unit": "Piece",
+        "deliveryInfo": "1-2 hours",
+        "allowAddToCart": true,
+        "cantAddOtherItems": false,
+        "uomType": 10,
+        "displayOrder": 0,
+        "stock": "OutOfStock",
+        "isQuickView": false,
+        "isBestSeller": false,
+        "isNew": false,
+        "ribbons": [],
+        "status": "Available",
+        "hasMultipleAttributes": false,
+        "id": "65efed644029080802d03a69"
+      },
+      "promoInfo": {
+        "promoType": "SearchPage",
+        "position": 14,
+        "searchIndex": "Position",
+        "queryId": "q1.20261222.w.e.65eb62a4452e887cd78e256b.3af979258318.79_VJTnn1_w",
+        "objectId": "65efed644029080802d03a69",
+        "id": "6b2ab700b065a0ecbd1f3645"
+      }
+    }
+  ],
+  "totalCount": 10,
+  "totalPages": 1,
+  "currentPage": 1
+}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
 import logging
 import sys
@@ -11,21 +12,26 @@ from collections.abc import Sequence
 from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import ValidationError
 
 from src.engine.normalizer import normalize_products
 from src.engine.notifier import send_ntfy_notification
 from src.engine.scorer import score_deals
+from src.engine.watchlist import merge_watchlist_and_promo
 from src.models import (
     DEFAULT_STAPLES_PATH,
     DEFAULT_STORES_PATH,
+    DEFAULT_WATCHLIST_PATH,
     DealsPayload,
     RawProduct,
     StoreId,
+    WatchlistConfig,
+    WatchlistProduct,
     load_staples_config,
     load_stores_config,
+    load_watchlist_config,
 )
 from src.scrapers import (
     AdapterResult,
@@ -34,7 +40,7 @@ from src.scrapers import (
     MeenaBazarAdapter,
     PrinceBazarAdapter,
     ShwapnoAdapter,
-    run_adapters,
+    WatchlistAdapterResult,
 )
 
 logger = logging.getLogger(__name__)
@@ -74,6 +80,16 @@ def load_dry_run_results(
     ]
 
 
+def _run_single_adapter(
+    adapter: BaseAdapter,
+    watchlist_config: WatchlistConfig,
+) -> tuple[AdapterResult, WatchlistAdapterResult]:
+    """Run promo scrape and watchlist search sequentially for a single domain."""
+    promo_result = adapter.safe_scrape()
+    watchlist_result = adapter.safe_search_watchlist(watchlist_config)
+    return promo_result, watchlist_result
+
+
 def write_deals_payload(payload: DealsPayload, output_path: Path) -> Path:
     """Serialize, re-validate, and atomically write DealsPayload JSON."""
     target = Path(output_path)
@@ -111,14 +127,17 @@ def run_pipeline(
     fixture_path: Path = DEFAULT_SHWAPNO_FIXTURE_PATH,
     stores_config_path: Path = DEFAULT_STORES_PATH,
     staples_config_path: Path = DEFAULT_STAPLES_PATH,
+    watchlist_config_path: Path = DEFAULT_WATCHLIST_PATH,
     adapters: Optional[Sequence[BaseAdapter]] = None,
     generated_at: Optional[datetime] = None,
 ) -> DealsPayload:
     """Execute scraping (or fixture loading), normalization, scoring, and output."""
     stores_config = load_stores_config(stores_config_path)
     staples_config = load_staples_config(staples_config_path)
+    watchlist_config = load_watchlist_config(watchlist_config_path)
     now = generated_at if generated_at is not None else datetime.now(timezone.utc)
 
+    watchlist_results: list[WatchlistAdapterResult] = []
     if dry_run:
         logger.info("Running dry-run using fixture: %s", fixture_path)
         results = load_dry_run_results(fixture_path, scraped_at=now)
@@ -127,7 +146,25 @@ def run_pipeline(
         logger.info("Running live scrape with %d adapter(s)", len(adapter_list))
         with ExitStack() as stack:
             managed = [stack.enter_context(adapter) for adapter in adapter_list]
-            results = run_adapters(managed)
+            if len(managed) > 1:
+                with concurrent.futures.ThreadPoolExecutor(
+                    max_workers=len(managed)
+                ) as executor:
+                    paired = list(
+                        executor.map(
+                            lambda adapter: _run_single_adapter(
+                                adapter, watchlist_config
+                            ),
+                            managed,
+                        )
+                    )
+            else:
+                paired = [
+                    _run_single_adapter(adapter, watchlist_config)
+                    for adapter in managed
+                ]
+            results = [pair[0] for pair in paired]
+            watchlist_results = [pair[1] for pair in paired]
 
     raw_products: list[RawProduct] = []
     store_errors: dict[StoreId, str] = {}
@@ -140,12 +177,33 @@ def run_pipeline(
         else:
             store_errors[result.store_id] = result.error_message or "Scrape failed"
 
+    search_products: list[WatchlistProduct] = []
+    watchlist_statuses: dict[StoreId, Literal["ok", "failed", "skipped"]] = {}
+    watchlist_errors: dict[StoreId, str] = {}
+
+    for wl_result in watchlist_results:
+        watchlist_statuses[wl_result.store_id] = wl_result.status
+        if wl_result.status == "ok":
+            search_products.extend(wl_result.products)
+        else:
+            watchlist_errors[wl_result.store_id] = (
+                wl_result.error_message or "Watchlist search failed"
+            )
+
     missing_reason = (
         "Skipped in dry-run (no fixture)" if dry_run else "Adapter not implemented"
     )
     for store_id in stores_config:
         if store_id not in seen_stores:
             store_errors[store_id] = missing_reason
+        if store_id not in watchlist_statuses:
+            watchlist_statuses[store_id] = "skipped"
+
+    merged_watchlist = merge_watchlist_and_promo(
+        search_products,
+        raw_products,
+        watchlist_config,
+    )
 
     normalized = normalize_products(raw_products)
     payload = score_deals(
@@ -154,6 +212,10 @@ def run_pipeline(
         staples_config,
         store_errors=store_errors,
         generated_at=now,
+        watchlist_config=watchlist_config,
+        watchlist_products=merged_watchlist,
+        watchlist_statuses=watchlist_statuses,
+        watchlist_errors=watchlist_errors,
     )
     write_deals_payload(payload, output_path)
     if not dry_run:
@@ -171,20 +233,24 @@ def format_run_summary(
         (
             f"Generated at: {payload.generated_at.isoformat()} | "
             f"top_deals={len(payload.top_deals)} | "
-            f"staple_deals={len(payload.staple_deals)}"
+            f"staple_deals={len(payload.staple_deals)} | "
+            f"watchlist_products={len(payload.watchlist_products)}"
         ),
     ]
     for summary in payload.store_summaries:
+        wl_info = f"watchlist={summary.watchlist_status}({summary.watchlist_sku_count})"
         if summary.status == "ok":
             worth = "worth_it" if summary.worth_the_trip else "skip"
             lines.append(
                 f"  - {summary.store_id}: ok | deals={summary.deal_count} | "
+                f"{wl_info} | "
                 f"staple_savings={summary.staple_savings_total:.2f} | "
                 f"net={summary.net_trip_value:+.2f} | {worth}"
             )
         else:
             lines.append(
-                f"  - {summary.store_id}: failed | {summary.error_message or 'unknown error'}"
+                f"  - {summary.store_id}: failed | {wl_info} | "
+                f"{summary.error_message or 'unknown error'}"
             )
     return "\n".join(lines)
 
@@ -232,6 +298,12 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"Path to staples.json (default: {DEFAULT_STAPLES_PATH}).",
     )
     run_parser.add_argument(
+        "--watchlist-config",
+        type=Path,
+        default=DEFAULT_WATCHLIST_PATH,
+        help=f"Path to watchlist.json (default: {DEFAULT_WATCHLIST_PATH}).",
+    )
+    run_parser.add_argument(
         "--log-level",
         choices=["DEBUG", "INFO", "WARNING", "ERROR"],
         default="INFO",
@@ -258,6 +330,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 fixture_path=args.fixture,
                 stores_config_path=args.stores_config,
                 staples_config_path=args.staples_config,
+                watchlist_config_path=args.watchlist_config,
             )
         except (FileNotFoundError, json.JSONDecodeError, ValueError, ValidationError) as exc:
             logger.error("Pipeline failed: %s", exc)

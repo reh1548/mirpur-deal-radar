@@ -1,20 +1,28 @@
 {
   "stores": [
     {
-      "store_id": "chaldal",
-      "display_name": "Chaldal",
-      "location": "Online Delivery",
-      "transport_type": "delivery",
-      "transport_cost": 59.0,
-      "free_delivery_threshold": 1500.0
-    },
-    {
       "store_id": "shwapno",
       "display_name": "Shwapno",
       "location": "Mirpur 10 / 11 (Bata)",
       "transport_type": "rickshaw_rt",
       "transport_cost": 80.0,
-      "free_delivery_threshold": null
+      "free_delivery_threshold": 1500.0,
+      "branch_pinned": false,
+      "rickshaw_round_trip_bdt": 80.0,
+      "hassle_buffer_bdt": 150.0,
+      "supports_free_pickup": false,
+      "delivery_fee_tiers": [
+        {
+          "min_order_bdt": 0.0,
+          "max_order_bdt": 1499.99,
+          "fee_bdt": 60.0
+        },
+        {
+          "min_order_bdt": 1500.0,
+          "max_order_bdt": null,
+          "fee_bdt": 0.0
+        }
+      ]
     },
     {
       "store_id": "meenabazar",
@@ -22,7 +30,28 @@
       "location": "Mirpur 10 / 12",
       "transport_type": "rickshaw_rt",
       "transport_cost": 90.0,
-      "free_delivery_threshold": null
+      "free_delivery_threshold": 1500.0,
+      "branch_pinned": true,
+      "rickshaw_round_trip_bdt": 90.0,
+      "hassle_buffer_bdt": 150.0,
+      "supports_free_pickup": true,
+      "delivery_fee_tiers": [
+        {
+          "min_order_bdt": 0.0,
+          "max_order_bdt": 499.99,
+          "fee_bdt": 40.0
+        },
+        {
+          "min_order_bdt": 500.0,
+          "max_order_bdt": 1499.99,
+          "fee_bdt": 30.0
+        },
+        {
+          "min_order_bdt": 1500.0,
+          "max_order_bdt": null,
+          "fee_bdt": 0.0
+        }
+      ]
     },
     {
       "store_id": "agora",
@@ -30,7 +59,18 @@
       "location": "ECB Chattar",
       "transport_type": "rickshaw_rt",
       "transport_cost": 100.0,
-      "free_delivery_threshold": null
+      "free_delivery_threshold": null,
+      "branch_pinned": false,
+      "rickshaw_round_trip_bdt": 100.0,
+      "hassle_buffer_bdt": 150.0,
+      "supports_free_pickup": false,
+      "delivery_fee_tiers": [
+        {
+          "min_order_bdt": 0.0,
+          "max_order_bdt": null,
+          "fee_bdt": 60.0
+        }
+      ]
     },
     {
       "store_id": "princebazar",
@@ -38,15 +78,23 @@
       "location": "Mirpur Block-B",
       "transport_type": "rickshaw_rt",
       "transport_cost": 70.0,
-      "free_delivery_threshold": 1450.0
-    },
-    {
-      "store_id": "dailyshopping",
-      "display_name": "Daily Shopping",
-      "location": "Mirpur 12 Block-B",
-      "transport_type": "rickshaw_rt",
-      "transport_cost": 70.0,
-      "free_delivery_threshold": null
+      "free_delivery_threshold": 1450.0,
+      "branch_pinned": true,
+      "rickshaw_round_trip_bdt": 70.0,
+      "hassle_buffer_bdt": 150.0,
+      "supports_free_pickup": false,
+      "delivery_fee_tiers": [
+        {
+          "min_order_bdt": 0.0,
+          "max_order_bdt": 1449.99,
+          "fee_bdt": 60.0
+        },
+        {
+          "min_order_bdt": 1450.0,
+          "max_order_bdt": null,
+          "fee_bdt": 0.0
+        }
+      ]
     }
   ]
 }

@@ -44,7 +44,7 @@ class FakeClock:
 class StubAdapter(BaseAdapter):
     """Concrete BaseAdapter returning prebuilt products or raising an exception."""
 
-    store_id: ClassVar[StoreId] = "chaldal"
+    store_id: ClassVar[StoreId] = "princebazar"
 
     def __init__(
         self,
@@ -77,7 +77,7 @@ def shwapno_fixture() -> dict[str, Any]:
 
 
 def _sample_product(
-    store_id: StoreId = "chaldal", external_id: str = "ext-1"
+    store_id: StoreId = "princebazar", external_id: str = "ext-1"
 ) -> RawProduct:
     return RawProduct(
         store_id=store_id,
@@ -123,12 +123,10 @@ def test_dry_run_end_to_end_writes_valid_deals_json(
 
     by_store = {s.store_id: s for s in payload.store_summaries}
     assert set(by_store.keys()) == {
-        "chaldal",
         "shwapno",
         "meenabazar",
         "agora",
         "princebazar",
-        "dailyshopping",
     }
 
     shwapno = by_store["shwapno"]
@@ -138,12 +136,17 @@ def test_dry_run_end_to_end_writes_valid_deals_json(
     assert shwapno.net_trip_value == 354.0
     assert shwapno.worth_the_trip is True
     assert shwapno.error_message is None
+    assert shwapno.watchlist_status == "skipped"
 
-    for store_id in ("chaldal", "meenabazar", "agora", "princebazar", "dailyshopping"):
+    for store_id in ("meenabazar", "agora", "princebazar"):
         summary = by_store[store_id]
         assert summary.status == "failed"
         assert summary.error_message is not None
         assert "dry-run" in summary.error_message.lower()
+        assert summary.watchlist_status == "skipped"
+
+    assert len(payload.stores) == 4
+    assert len(payload.watchlist) == 18
 
     stdout = capsys.readouterr().out
     assert "dry-run" in stdout
@@ -212,7 +215,7 @@ def test_live_mode_with_mocked_shwapno_transport(
     assert by_store["shwapno"].status == "ok"
     assert by_store["shwapno"].deal_count == 36
 
-    for store_id in ("chaldal", "meenabazar", "agora", "princebazar", "dailyshopping"):
+    for store_id in ("meenabazar", "agora", "princebazar"):
         summary = by_store[store_id]
         assert summary.status == "failed"
         assert summary.error_message == "Adapter not implemented"
@@ -238,9 +241,9 @@ def test_live_mode_partial_failure_is_isolated(
             sleep_fn=clock.sleep,
             monotonic_fn=clock.monotonic,
         )
-        healthy_chaldal = StubAdapter(products=[_sample_product(store_id="chaldal")])
+        healthy_prince = StubAdapter(products=[_sample_product(store_id="princebazar")])
         monkeypatch.setattr(
-            cli, "build_live_adapters", lambda: [failing_shwapno, healthy_chaldal]
+            cli, "build_live_adapters", lambda: [failing_shwapno, healthy_prince]
         )
 
         output_path = tmp_path / "partial_deals.json"
@@ -251,14 +254,14 @@ def test_live_mode_partial_failure_is_isolated(
     assert exit_code == 0
     payload = DealsPayload.model_validate_json(output_path.read_text(encoding="utf-8"))
     assert len(payload.top_deals) == 1
-    assert payload.top_deals[0].store_id == "chaldal"
+    assert payload.top_deals[0].store_id == "princebazar"
 
     by_store = {s.store_id: s for s in payload.store_summaries}
     assert by_store["shwapno"].status == "failed"
     assert by_store["shwapno"].error_message is not None
     assert "403" in by_store["shwapno"].error_message
-    assert by_store["chaldal"].status == "ok"
-    assert by_store["chaldal"].deal_count == 1
+    assert by_store["princebazar"].status == "ok"
+    assert by_store["princebazar"].deal_count == 1
 
 
 def test_live_mode_total_failure_still_writes_valid_empty_payload(
@@ -299,7 +302,7 @@ def test_live_mode_closes_owned_adapter_client(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    adapter = StubAdapter(products=[_sample_product(store_id="chaldal")])
+    adapter = StubAdapter(products=[_sample_product(store_id="princebazar")])
     assert adapter._owns_client is True
     assert adapter._client.is_closed is False
 

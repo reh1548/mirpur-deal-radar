@@ -91,12 +91,12 @@ def _make_staple_deal(store_id: StoreId, external_id: str) -> NormalizedDeal:
 def _make_payload(*, generated_at: datetime = FIXED_TS) -> DealsPayload:
     summaries = [
         StoreSummary(
-            store_id="chaldal",
+            store_id="princebazar",
             status="ok",
             error_message=None,
             deal_count=10,
-            transport_cost=59.0,
-            staple_savings_total=184.5,
+            transport_cost=70.0,
+            staple_savings_total=195.5,
             net_trip_value=125.5,
             worth_the_trip=True,
         ),
@@ -132,7 +132,7 @@ def _make_payload(*, generated_at: datetime = FIXED_TS) -> DealsPayload:
         ),
     ]
     staples = [
-        _make_staple_deal("chaldal", "c-1"),
+        _make_staple_deal("princebazar", "p-1"),
         _make_staple_deal("shwapno", "s-1"),
         _make_staple_deal("shwapno", "s-2"),
     ]
@@ -153,7 +153,7 @@ def test_format_notification_body_includes_verdicts_savings_and_staple_counts() 
     assert body.isascii()
     assert body.splitlines() == [
         "Net Landed Verdict (2026-12-18)",
-        "Chaldal: worth_it (+125.50 BDT net, 1 staple)",
+        "Prince Bazar: worth_it (+125.50 BDT net, 1 staple)",
         "Shwapno: worth_it (+354 BDT net, 2 staples)",
         "Meena Bazar: skip (-59 BDT net, 0 staples)",
         "Agora: skip [failed] (-100 BDT net, 0 staples)",
@@ -166,16 +166,16 @@ def test_format_notification_body_fallback_names_and_empty_summaries() -> None:
     assert "Meena Bazar: skip (-59 BDT net, 0 staples)" in body
 
     custom_config: dict[StoreId, StoreConfig] = {
-        "chaldal": StoreConfig(
-            store_id="chaldal",
-            display_name="Chaldal Express",
-            location="Online",
-            transport_type="delivery",
-            transport_cost=59.0,
+        "princebazar": StoreConfig(
+            store_id="princebazar",
+            display_name="Prince Express",
+            location="Mirpur Block-B",
+            transport_type="rickshaw_rt",
+            transport_cost=70.0,
         )
     }
     custom_body = format_notification_body(payload, stores_config=custom_config)
-    assert "Chaldal Express: worth_it (+125.50 BDT net, 1 staple)" in custom_body
+    assert "Prince Express: worth_it (+125.50 BDT net, 1 staple)" in custom_body
     assert "Shwapno: worth_it (+354 BDT net, 2 staples)" in custom_body
 
     empty_payload = DealsPayload(
@@ -395,11 +395,11 @@ def test_cli_live_run_sends_single_ntfy_notification(
     }
     body = post_calls[0]["kwargs"]["content"]
     assert "Shwapno: worth_it (+354 BDT net, 20 staples)" in body
-    assert "Chaldal: skip [failed] (-59 BDT net, 0 staples)" in body
     assert "Meena Bazar: skip [failed] (-90 BDT net, 0 staples)" in body
     assert "Agora: skip [failed] (-100 BDT net, 0 staples)" in body
     assert "Prince Bazar: skip [failed] (-70 BDT net, 0 staples)" in body
-    assert "Daily Shopping: skip [failed] (-70 BDT net, 0 staples)" in body
+    assert "Chaldal" not in body
+    assert "Daily Shopping" not in body
 
 
 def test_cli_live_run_skips_notification_when_topic_unset(

@@ -24,12 +24,10 @@ DHAKA_TZ = timezone(timedelta(hours=6))
 FRIDAY_WEEKDAY = 4
 
 STORE_DISPLAY_NAMES: dict[str, str] = {
-    "chaldal": "Chaldal",
     "shwapno": "Shwapno",
     "meenabazar": "Meena Bazar",
     "agora": "Agora",
     "princebazar": "Prince Bazar",
-    "dailyshopping": "Daily Shopping",
 }
 
 

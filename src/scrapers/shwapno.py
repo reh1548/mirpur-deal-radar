@@ -19,6 +19,7 @@ logger = logging.getLogger(__name__)
 SHWAPNO_BASE_URL = "https://www.shwapno.com"
 SHWAPNO_DEALS_PAGE_URL = f"{SHWAPNO_BASE_URL}/deals"
 SHWAPNO_DEALS_API_URL = f"{SHWAPNO_BASE_URL}/api/deals/products"
+SHWAPNO_SEARCH_API_URL = f"{SHWAPNO_BASE_URL}/api/search"
 SHWAPNO_FALLBACK_CAMPAIGN_ID = "662a35d5d965db51765fa97d"
 SHWAPNO_DEALS_URL = (
     f"{SHWAPNO_DEALS_API_URL}?orderby=5&id={SHWAPNO_FALLBACK_CAMPAIGN_ID}"
@@ -98,6 +99,7 @@ class ShwapnoAdapter(BaseAdapter):
         *,
         deals_url: str = SHWAPNO_DEALS_URL,
         deals_page_url: str = SHWAPNO_DEALS_PAGE_URL,
+        search_url: str = SHWAPNO_SEARCH_API_URL,
         fallback_campaign_id: str = SHWAPNO_FALLBACK_CAMPAIGN_ID,
         max_pages: int = DEFAULT_MAX_PAGES,
         headers: Optional[Mapping[str, str]] = None,
@@ -111,6 +113,7 @@ class ShwapnoAdapter(BaseAdapter):
         super().__init__(headers=merged_headers, **kwargs)
         self.deals_url = deals_url
         self.deals_page_url = deals_page_url
+        self.search_url = search_url
         self.fallback_campaign_id = fallback_campaign_id
         self.max_pages = max_pages
 
@@ -257,6 +260,49 @@ class ShwapnoAdapter(BaseAdapter):
             if product is not None:
                 parsed.append(product)
         return parsed
+
+    @classmethod
+    def parse_search_payload(
+        cls,
+        payload: Any,
+        *,
+        scraped_at: Optional[datetime] = None,
+    ) -> list[RawProduct]:
+        """Parse a Shwapno /api/search JSON response into validated RawProduct models."""
+        if not isinstance(payload, Mapping) or not isinstance(
+            payload.get("products"), list
+        ):
+            raise ValueError(
+                "Unexpected Shwapno search API payload: expected object with 'products' list"
+            )
+
+        timestamp = (
+            scraped_at if scraped_at is not None else datetime.now(timezone.utc)
+        )
+        parsed: list[RawProduct] = []
+        for entry in payload["products"]:
+            item = (
+                entry["product"]
+                if isinstance(entry, Mapping) and isinstance(entry.get("product"), Mapping)
+                else entry
+            )
+            product = cls._parse_product(item, scraped_at=timestamp)
+            if product is not None:
+                parsed.append(product)
+        return parsed
+
+    def search_query(
+        self,
+        query: str,
+        *,
+        scraped_at: Optional[datetime] = None,
+    ) -> list[RawProduct]:
+        """Fetch page 1 of Shwapno's public search API for ``query``."""
+        payload = self.get_json(
+            self.search_url,
+            params={"q": query, "pageNumber": 1},
+        )
+        return self.parse_search_payload(payload, scraped_at=scraped_at)
 
     def scrape(self) -> list[RawProduct]:
         """Discover active deal campaigns, paginate each, and deduplicate products."""

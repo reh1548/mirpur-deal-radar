@@ -24,7 +24,7 @@ def _make_raw(
     name: str = "Miniket Rice 5 kg",
     regular_price: float = 400.0,
     sale_price: float = 360.0,
-    store_id: str = "chaldal",
+    store_id: str = "shwapno",
     external_id: str = "p-1",
     in_stock: bool = True,
     url: str = "https://example.com/item",

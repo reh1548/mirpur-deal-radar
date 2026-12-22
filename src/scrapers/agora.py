@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import html
 import logging
 import re
@@ -20,6 +21,8 @@ from src.scrapers.base import BaseAdapter
 logger = logging.getLogger(__name__)
 
 AGORA_BASE_URL = "https://agorasuperstores.com"
+AGORA_SEARCH_URL = f"{AGORA_BASE_URL}/search"
+AGORA_DEFAULT_LOCATION = "Dhaka"
 AGORA_OFFER_PATHS: tuple[str, ...] = (
     "/offerlist",
     "/best-saving",
@@ -263,6 +266,8 @@ class AgoraAdapter(BaseAdapter):
         self,
         *,
         offer_urls: Sequence[str] = AGORA_OFFER_URLS,
+        search_url: str = AGORA_SEARCH_URL,
+        location: str = AGORA_DEFAULT_LOCATION,
         headers: Optional[Mapping[str, str]] = None,
         **kwargs: Any,
     ) -> None:
@@ -274,6 +279,32 @@ class AgoraAdapter(BaseAdapter):
             merged_headers.update(headers)
         super().__init__(headers=merged_headers, **kwargs)
         self.offer_urls = urls
+        self.search_url = search_url
+        self.location = location
+
+    @staticmethod
+    def encode_search_query(query: str) -> str:
+        """Base64-encode a search query matching Agora's frontend encodeSearch()."""
+        normalized = " ".join(query.split())
+        return base64.b64encode(normalized.encode("utf-8")).decode("ascii")
+
+    def search_query(
+        self,
+        query: str,
+        *,
+        scraped_at: Optional[datetime] = None,
+    ) -> list[RawProduct]:
+        """Fetch page 1 of Agora's SSR search HTML page for ``query``."""
+        response = self.request(
+            "GET",
+            self.search_url,
+            params={
+                "q": self.encode_search_query(query),
+                "location": self.location,
+            },
+            headers=_AGORA_HTML_HEADERS,
+        )
+        return self.parse_html(response.text, scraped_at=scraped_at)
 
     @classmethod
     def _parse_card(

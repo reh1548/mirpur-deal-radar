@@ -79,7 +79,7 @@ class FakeClock:
 class DummyAdapter(BaseAdapter):
     """Minimal concrete BaseAdapter for testing base behavior."""
 
-    store_id: ClassVar[StoreId] = "chaldal"
+    store_id: ClassVar[StoreId] = "princebazar"
 
     def __init__(self, scrape_fn: Any = None, **kwargs: Any) -> None:
         super().__init__(**kwargs)
@@ -140,7 +140,7 @@ def _single_campaign_html(campaign_id: str = SHWAPNO_FALLBACK_CAMPAIGN_ID) -> st
 
 
 def _sample_raw_product(
-    store_id: StoreId = "chaldal", external_id: str = "ext-1"
+    store_id: StoreId = "princebazar", external_id: str = "ext-1"
 ) -> RawProduct:
     return RawProduct(
         store_id=store_id,
@@ -376,7 +376,7 @@ def test_never_retries_on_403_or_404(status_code: int) -> None:
 
 
 def test_safe_scrape_and_run_adapters_isolate_failures() -> None:
-    good_product = _sample_raw_product(store_id="chaldal", external_id="good-1")
+    good_product = _sample_raw_product(store_id="princebazar", external_id="good-1")
     failing = FailingAdapter(exc=RuntimeError("schema changed"))
     healthy = DummyAdapter(scrape_fn=lambda: [good_product])
 
@@ -391,7 +391,7 @@ def test_safe_scrape_and_run_adapters_isolate_failures() -> None:
     assert failed_res.error_message is not None
     assert "RuntimeError: schema changed" in failed_res.error_message
 
-    assert ok_res.store_id == "chaldal"
+    assert ok_res.store_id == "princebazar"
     assert ok_res.status == "ok"
     assert ok_res.products == [good_product]
     assert ok_res.error_message is None

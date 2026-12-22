@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime, timezone
 from typing import Literal, Optional
 
@@ -15,6 +15,9 @@ from src.models import (
     StoreConfig,
     StoreId,
     StoreSummary,
+    WatchlistConfig,
+    WatchlistMetadata,
+    WatchlistProduct,
 )
 
 MIN_DISCOUNT_PCT = 5.0
@@ -107,6 +110,9 @@ def summarize_store(
     *,
     status: Literal["ok", "failed"] = "ok",
     error_message: Optional[str] = None,
+    watchlist_status: Literal["ok", "failed", "skipped"] = "skipped",
+    watchlist_error: Optional[str] = None,
+    watchlist_sku_count: int = 0,
 ) -> StoreSummary:
     """Compute break-even trip summary for a single store."""
     transport_cost = store_config.transport_cost
@@ -120,6 +126,9 @@ def summarize_store(
             staple_savings_total=0.0,
             net_trip_value=round(-transport_cost, 2),
             worth_the_trip=False,
+            watchlist_status=watchlist_status,
+            watchlist_error=watchlist_error,
+            watchlist_sku_count=watchlist_sku_count,
         )
 
     store_deals = [
@@ -141,6 +150,9 @@ def summarize_store(
         staple_savings_total=staple_savings_total,
         net_trip_value=net_trip_value,
         worth_the_trip=net_trip_value > 0,
+        watchlist_status=watchlist_status,
+        watchlist_error=watchlist_error,
+        watchlist_sku_count=watchlist_sku_count,
     )
 
 
@@ -152,6 +164,10 @@ def score_deals(
     store_errors: Optional[Mapping[StoreId, str]] = None,
     generated_at: Optional[datetime] = None,
     top_limit: int = DEFAULT_TOP_DEALS_LIMIT,
+    watchlist_config: Optional[WatchlistConfig] = None,
+    watchlist_products: Optional[Sequence[WatchlistProduct]] = None,
+    watchlist_statuses: Optional[Mapping[StoreId, Literal["ok", "failed", "skipped"]]] = None,
+    watchlist_errors: Optional[Mapping[StoreId, str]] = None,
 ) -> DealsPayload:
     """Tag staples, filter trivial/OOS items, rank tabs, and summarize each store."""
     tagged = tag_staples(deals, staples_config)
@@ -160,6 +176,14 @@ def score_deals(
     top_deals = rank_deals(filtered, limit=top_limit)
     staple_deals = rank_deals([deal for deal in filtered if deal.is_staple])
 
+    wl_products = list(watchlist_products or [])
+    wl_counts: dict[StoreId, int] = {}
+    for wp in wl_products:
+        wl_counts[wp.store_id] = wl_counts.get(wp.store_id, 0) + 1
+
+    wl_statuses = watchlist_statuses or {}
+    wl_errors = watchlist_errors or {}
+
     errors = store_errors or {}
     store_summaries = [
         summarize_store(
@@ -167,9 +191,21 @@ def score_deals(
             filtered,
             status="failed" if store_id in errors else "ok",
             error_message=errors.get(store_id),
+            watchlist_status=wl_statuses.get(store_id, "skipped"),
+            watchlist_error=wl_errors.get(store_id),
+            watchlist_sku_count=wl_counts.get(store_id, 0),
         )
         for store_id, store_config in stores_config.items()
     ]
+
+    watchlist_metadata = (
+        [
+            WatchlistMetadata(id=item.id, name=item.name, unit_type=item.unit_type)
+            for item in watchlist_config.items
+        ]
+        if watchlist_config is not None
+        else []
+    )
 
     timestamp = generated_at if generated_at is not None else datetime.now(timezone.utc)
     return DealsPayload(
@@ -177,4 +213,7 @@ def score_deals(
         store_summaries=store_summaries,
         top_deals=top_deals,
         staple_deals=staple_deals,
+        stores=list(stores_config.values()),
+        watchlist=watchlist_metadata,
+        watchlist_products=wl_products,
     )
