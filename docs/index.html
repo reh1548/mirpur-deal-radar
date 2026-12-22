@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#FAF7F0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Deal Radar">
@@ -14,20 +14,31 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Patrick+Hand&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
+          fontFamily: {
+            signage: ["'Londrina Solid'", "Impact", "'Arial Narrow'", "sans-serif"],
+            sketch: ["'Patrick Hand'", "ui-rounded", "'Segoe UI'", "sans-serif"],
+            num: ["'Space Grotesk'", "ui-sans-serif", "system-ui", "sans-serif"]
+          },
           colors: {
-            market: {
-              canvas: "#F6F7F2",
-              border: "#E3E7DD",
-              basil: "#166534",
-              leaf: "#15803D",
-              mint: "#ECFDF5",
-              mintStrong: "#DCFCE7"
-            }
+            paper: "#FAF7F0",
+            cream: "#FFFDF8",
+            ink: "#1A1A1A",
+            "ink-soft": "#4A463F",
+            "stamp-red": "#B91C1C",
+            "marker-lime": "#D9F99D",
+            "marker-sky": "#BAE6FD",
+            "marker-rose": "#FBCFE8",
+            "marker-lemon": "#FEF08A",
+            "marker-tangerine": "#FED7AA"
           }
         }
       }
@@ -35,14 +46,323 @@
   </script>
   <style>
     [x-cloak] { display: none !important; }
+
     html, body {
-      background-color: #F6F7F2;
-      color: #18181B;
+      background-color: #FAF7F0;
+      color: #1A1A1A;
+      font-family: "Patrick Hand", ui-rounded, "Segoe UI", sans-serif;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
     }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Typography roles */
+    .font-signage {
+      font-family: "Londrina Solid", Impact, "Arial Narrow", sans-serif;
+      letter-spacing: 0.02em;
+    }
+    .font-sketch {
+      font-family: "Patrick Hand", ui-rounded, "Segoe UI", sans-serif;
+    }
+    .font-num {
+      font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Paper & Ink System (pure CSS, zero backdrop-filter, zero SVG filters) */
+    .sketch-header {
+      background-color: #FAF7F0;
+      border-bottom: 2.5px solid #1A1A1A;
+      box-shadow: 0 3px 0 rgba(26, 26, 26, 0.08);
+    }
+
+    .sketch-card {
+      background-color: #FFFDF8;
+      border: 2px solid #1A1A1A;
+      border-radius: 16px 20px 14px 18px / 18px 14px 20px 16px;
+      box-shadow: 3px 3px 0 #1A1A1A;
+    }
+
+    .sketch-card-alt {
+      background-color: #FFFDF8;
+      border: 2px solid #1A1A1A;
+      border-radius: 19px 15px 18px 14px / 14px 19px 15px 18px;
+      box-shadow: 3px 3px 0 #1A1A1A;
+    }
+
+    .sketch-hero {
+      border: 2.5px solid #1A1A1A;
+      border-radius: 18px 22px 15px 20px / 20px 15px 22px 17px;
+      box-shadow: 4px 4px 0 #1A1A1A;
+    }
+
+    .sketch-slip {
+      background-color: #FFFDF8;
+      border: 2px solid #1A1A1A;
+      border-radius: 12px 14px 11px 13px / 13px 11px 14px 12px;
+    }
+
+    .sketch-item {
+      background-color: #FAF7F0;
+      border: 2px solid #1A1A1A;
+      border-radius: 14px 17px 13px 16px / 16px 13px 17px 14px;
+    }
+
+    .sketch-dashed {
+      background-color: #FFFDF8;
+      border: 2px dashed #1A1A1A;
+      border-radius: 16px 20px 14px 18px / 18px 14px 20px 16px;
+    }
+
+    .sketch-btn {
+      border: 2px solid #1A1A1A;
+      border-radius: 12px 15px 11px 14px / 14px 11px 15px 12px;
+      box-shadow: 3px 3px 0 #1A1A1A;
+      transition: transform 80ms ease, box-shadow 80ms ease;
+    }
+    .sketch-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #1A1A1A;
+    }
+
+    .sketch-pill {
+      border: 2px solid #1A1A1A;
+      border-radius: 9999px;
+      box-shadow: 2px 2px 0 #1A1A1A;
+      transition: transform 80ms ease, box-shadow 80ms ease;
+    }
+    .sketch-pill:active:not(:disabled) {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 0.5px 0.5px 0 #1A1A1A;
+    }
+
+    .sketch-press {
+      transition: transform 80ms ease, box-shadow 80ms ease;
+    }
+    .sketch-press:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #1A1A1A;
+    }
+
+    .sketch-tab-bar {
+      background-color: #FFFDF8;
+      border: 2px solid #1A1A1A;
+      border-radius: 14px 18px 13px 16px / 16px 13px 17px 14px;
+      box-shadow: 3px 3px 0 #1A1A1A;
+      overflow: hidden;
+    }
+
+    .sketch-input {
+      background-color: #FFFDF8;
+      border: 2px solid #1A1A1A;
+      border-radius: 12px 15px 11px 14px / 14px 11px 15px 12px;
+      box-shadow: 2px 2px 0 #1A1A1A;
+      color: #1A1A1A;
+      outline: none;
+    }
+    .sketch-input:focus {
+      box-shadow: 0 0 0 3px #D9F99D, 2px 2px 0 #1A1A1A;
+    }
+
+    .sketch-select {
+      background-color: #FFFDF8;
+      border: 2px solid #1A1A1A;
+      border-radius: 11px 14px 10px 13px / 13px 10px 14px 11px;
+      box-shadow: 2px 2px 0 #1A1A1A;
+      color: #1A1A1A;
+      outline: none;
+      padding-right: 10px;
+    }
+    .sketch-select:focus {
+      box-shadow: 0 0 0 3px #D9F99D, 2px 2px 0 #1A1A1A;
+    }
+
+    /* Ruled Notebook Pad Textarea */
+    .notepad-textarea {
+      background-color: #FFFDF8;
+      background-image:
+        linear-gradient(to right, transparent 22px, rgba(185, 28, 28, 0.28) 22px, rgba(185, 28, 28, 0.28) 23.5px, transparent 23.5px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 29px, #D8D0BF 29px, #D8D0BF 30px);
+      background-attachment: local;
+      background-position: 0 0, 0 8px;
+      border: 2px solid #1A1A1A;
+      border-radius: 12px 15px 11px 14px / 14px 11px 15px 12px;
+      box-shadow: inset 0 1px 0 rgba(26, 26, 26, 0.04);
+      padding: 8px 12px 8px 32px;
+      line-height: 30px;
+      font-family: "Patrick Hand", ui-rounded, sans-serif;
+      font-size: 17px;
+      color: #1A1A1A;
+      outline: none;
+    }
+    .notepad-textarea::placeholder {
+      color: #7A7366;
+    }
+    .notepad-textarea:focus {
+      box-shadow: 0 0 0 3px #D9F99D;
+    }
+
+    /* Marker-Stroke Diagonal Hatch Textures (Pure CSS) */
+    .marker-lime {
+      background-color: #D9F99D;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 253, 248, 0.42) 0px,
+        rgba(255, 253, 248, 0.42) 4px,
+        transparent 4px,
+        transparent 12px
+      );
+    }
+    .marker-rose {
+      background-color: #FBCFE8;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 253, 248, 0.44) 0px,
+        rgba(255, 253, 248, 0.44) 4px,
+        transparent 4px,
+        transparent 12px
+      );
+    }
+    .marker-lemon {
+      background-color: #FEF08A;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 253, 248, 0.44) 0px,
+        rgba(255, 253, 248, 0.44) 4px,
+        transparent 4px,
+        transparent 12px
+      );
+    }
+    .marker-sky {
+      background-color: #BAE6FD;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 253, 248, 0.44) 0px,
+        rgba(255, 253, 248, 0.44) 4px,
+        transparent 4px,
+        transparent 12px
+      );
+    }
+    .marker-tangerine {
+      background-color: #FED7AA;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 253, 248, 0.44) 0px,
+        rgba(255, 253, 248, 0.44) 4px,
+        transparent 4px,
+        transparent 12px
+      );
+    }
+    .marker-amber {
+      background-color: #FDE68A;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 253, 248, 0.42) 0px,
+        rgba(255, 253, 248, 0.42) 4px,
+        transparent 4px,
+        transparent 12px
+      );
+    }
+    .marker-red-soft {
+      background-color: #FEE2E2;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 253, 248, 0.45) 0px,
+        rgba(255, 253, 248, 0.45) 4px,
+        transparent 4px,
+        transparent 12px
+      );
+    }
+
+    /* Pen-hatched progress bar overlay */
+    .marker-hatch-bar {
+      background-image: repeating-linear-gradient(
+        -55deg,
+        rgba(26, 26, 26, 0.22) 0px,
+        rgba(26, 26, 26, 0.22) 2px,
+        transparent 2px,
+        transparent 6px
+      );
+    }
+
+    /* Terracotta-red hand-painted market stamp */
+    .signage-stamp {
+      background-color: #B91C1C;
+      color: #FFFDF8;
+      border: 2px solid #1A1A1A;
+      border-radius: 7px 10px 6px 9px / 9px 6px 10px 7px;
+      box-shadow: 2px 2px 0 #1A1A1A;
+      font-family: "Londrina Solid", Impact, "Arial Narrow", sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Pointed Price-Tag Discount Badge */
+    .price-tag {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px 0 12px;
+      margin-left: 8px;
+      border: 2px solid #1A1A1A;
+      border-left: none;
+      border-radius: 0 6px 6px 0;
+      isolation: isolate;
+      white-space: nowrap;
+    }
+    .price-tag::before {
+      content: "";
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      left: -7.5px;
+      top: 50%;
+      transform: translateY(-50%) rotate(45deg);
+      background-color: inherit;
+      border-left: 2px solid #1A1A1A;
+      border-bottom: 2px solid #1A1A1A;
+      border-radius: 1px;
+      z-index: -1;
+    }
+    .price-tag::after {
+      content: "";
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      left: 1px;
+      top: 50%;
+      transform: translateY(-50%);
+      background-color: #1A1A1A;
+      border-radius: 9999px;
+      z-index: 1;
+    }
+    .price-tag-lime {
+      background-color: #D9F99D;
+      color: #1A1A1A;
+    }
+    .price-tag-cream {
+      background-color: #FFFDF8;
+      color: #4A463F;
+    }
+    .price-tag-red {
+      background-color: #B91C1C;
+      color: #FFFDF8;
+    }
+    .price-tag-red::after {
+      background-color: #FFFDF8;
+    }
+
+    .sketch-selected-ring {
+      box-shadow: 0 0 0 2px #FAF7F0, 0 0 0 4.5px #1A1A1A, 5px 5px 0 #1A1A1A;
+    }
+
+    .sketch-badge-ink {
+      border: 1.5px solid #1A1A1A;
+      border-radius: 9999px;
+    }
   </style>
 
   <script src="./js/basket.js"></script>
@@ -88,32 +408,36 @@
         location: "Mirpur 10 / 11 (Bata)",
         transportLabel: "Trip",
         transportFull: "Rickshaw RT · Free Delivery ≥ ৳1,500",
-        badgeClass: "bg-red-50 text-red-700 border-red-200",
-        dotClass: "bg-red-600"
+        cardClass: "marker-rose",
+        badgeClass: "bg-[#FBCFE8] text-[#1A1A1A] border-[#1A1A1A]",
+        dotClass: "bg-[#F472B6] border border-[#1A1A1A]"
       },
       meenabazar: {
         name: "Meena Bazar",
         location: "Mirpur 10 / 12",
         transportLabel: "Trip",
         transportFull: "Rickshaw RT · Free Pickup · Free Delivery ≥ ৳1,500",
-        badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
-        dotClass: "bg-emerald-700"
+        cardClass: "marker-lemon",
+        badgeClass: "bg-[#FEF08A] text-[#1A1A1A] border-[#1A1A1A]",
+        dotClass: "bg-[#FACC15] border border-[#1A1A1A]"
       },
       agora: {
         name: "Agora",
         location: "ECB Chattar",
         transportLabel: "Trip",
         transportFull: "Rickshaw RT · Flat Delivery ৳60",
-        badgeClass: "bg-sky-50 text-sky-700 border-sky-200",
-        dotClass: "bg-sky-600"
+        cardClass: "marker-sky",
+        badgeClass: "bg-[#BAE6FD] text-[#1A1A1A] border-[#1A1A1A]",
+        dotClass: "bg-[#38BDF8] border border-[#1A1A1A]"
       },
       princebazar: {
         name: "Prince Bazar",
         location: "Mirpur Block-B",
         transportLabel: "Trip",
         transportFull: "Rickshaw RT · Free Delivery ≥ ৳1,450",
-        badgeClass: "bg-purple-50 text-purple-700 border-purple-200",
-        dotClass: "bg-purple-600"
+        cardClass: "marker-tangerine",
+        badgeClass: "bg-[#FED7AA] text-[#1A1A1A] border-[#1A1A1A]",
+        dotClass: "bg-[#FB923C] border border-[#1A1A1A]"
       }
     };
 
@@ -526,8 +850,9 @@
             location: "Dhaka",
             transportLabel: "Trip",
             transportFull: "Transport",
-            badgeClass: "bg-zinc-100 text-zinc-700 border-zinc-200",
-            dotClass: "bg-zinc-500"
+            cardClass: "bg-[#FFFDF8]",
+            badgeClass: "bg-[#FAF7F0] text-[#1A1A1A] border-[#1A1A1A]",
+            dotClass: "bg-[#7A7366] border border-[#1A1A1A]"
           };
         },
 
@@ -735,50 +1060,52 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
       });
     }
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 </head>
 
-<body class="bg-[#F6F7F2] text-[#18181B] antialiased selection:bg-[#DCFCE7] selection:text-[#166534]">
+<body class="bg-[#FAF7F0] text-[#1A1A1A] font-sketch antialiased selection:bg-[#D9F99D] selection:text-[#1A1A1A]">
   <div x-data="dealRadar()" x-cloak class="mx-auto min-h-dvh w-full max-w-[430px] overflow-x-hidden pb-12">
 
-    <!-- Sticky Header (solid white, zero backdrop-blur GPU compositing overhead) -->
-    <header class="sticky top-0 z-30 border-b border-[#E3E7DD] bg-white px-3.5 py-2.5 shadow-[0_1px_2px_rgba(24,24,27,0.04)]">
+    <!-- Sticky Header (solid cream paper, zero backdrop-blur GPU overhead) -->
+    <header class="sketch-header sticky top-0 z-30 px-3.5 py-2.5">
       <div class="flex items-center justify-between gap-2 min-w-0">
         <div class="flex items-center gap-2.5 min-w-0">
-          <img src="./icon.svg" alt="" class="h-9 w-9 shrink-0 rounded-xl shadow-sm" />
+          <img src="./icon.svg" alt="Mirpur Deal Radar" class="h-10 w-10 shrink-0" />
           <div class="min-w-0">
-            <h1 class="truncate text-[15px] font-extrabold tracking-tight text-[#18181B] leading-tight">
+            <h1 class="font-signage truncate text-[22px] font-black uppercase text-[#1A1A1A] leading-none">
               Mirpur Deal Radar
             </h1>
-            <p class="truncate text-[11px] font-medium text-[#52525B] leading-tight mt-0.5">
+            <p class="truncate text-[13px] text-[#4A463F] leading-tight mt-0.5">
               Pallabi · Mirpur 11
-              <span class="mx-1 text-zinc-300">•</span>
-              <span x-text="formattedUpdatedAt"></span>
+              <span class="mx-1 opacity-50">•</span>
+              <span class="font-num text-[11px] font-semibold" x-text="formattedUpdatedAt"></span>
             </p>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
           <span x-show="!isOnline"
-                class="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-[#FEF3C7] px-2.5 py-1 text-[10px] font-bold text-[#B45309]">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#B45309]"></span>
+                class="sketch-badge-ink inline-flex items-center gap-1 bg-[#FEF08A] px-2.5 py-1 text-[11px] font-bold text-[#1A1A1A]">
+            <span class="h-2 w-2 rounded-full bg-[#B91C1C] border border-[#1A1A1A]"></span>
             Offline
           </span>
           <button type="button"
                   @click="loadDeals(true)"
                   :disabled="refreshing"
                   aria-label="Refresh deals"
-                  class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E3E7DD] bg-[#F6F7F2] text-[#166534] transition hover:bg-[#ECFDF5] active:scale-95 disabled:opacity-50">
+                  class="sketch-btn inline-flex h-11 w-11 items-center justify-center bg-[#FFFDF8] text-[#1A1A1A] hover:bg-[#D9F99D] disabled:opacity-50">
             <svg xmlns="http://www.w3.org/2000/svg"
                  class="h-5 w-5"
                  :class="refreshing ? 'animate-spin' : ''"
-                 fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                 fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 5v5h5" />
+              <path d="M20 19v-5h-5" />
+              <path d="M6.2 9a7 7 0 0 1 12.1-2L20 9" />
+              <path d="M17.8 15a7 7 0 0 1-12.1 2L4 15" />
             </svg>
           </button>
         </div>
@@ -786,90 +1113,92 @@
 
       <!-- Failed-Store Status Strip -->
       <div x-show="!loading && failedStores.length > 0"
-           class="mt-2 flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-[#FEF2F2] px-3 py-2">
+           class="sketch-slip marker-red-soft mt-2 flex items-center justify-between gap-2 px-3 py-1.5">
         <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-          <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#DC2626] shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+          <span class="inline-flex items-center gap-1 text-[13px] font-bold text-[#B91C1C] shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="#FEF08A" stroke="#1A1A1A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3.5L2.8 19.5h18.4L12 3.5z" />
+              <path d="M12 10v4.2" />
+              <circle cx="12" cy="17.2" r="0.7" fill="#1A1A1A" />
             </svg>
             Failed:
           </span>
           <template x-for="fs in failedStores" :key="fs.store_id">
-            <span class="inline-flex items-center rounded-md border border-red-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#DC2626] leading-none"
+            <span class="sketch-badge-ink inline-flex items-center bg-[#FFFDF8] px-2 py-0.5 text-[12px] font-bold text-[#B91C1C] leading-none"
                   x-text="getStoreMeta(fs.store_id).name"></span>
           </template>
         </div>
         <button type="button"
                 @click="activeTab = 'stores'"
-                class="shrink-0 min-h-[32px] px-1 text-[11px] font-bold text-[#DC2626] underline decoration-red-300 underline-offset-2">
+                class="shrink-0 min-h-[32px] px-1 text-[13px] font-bold text-[#B91C1C] underline decoration-2 underline-offset-2">
           Details
         </button>
       </div>
     </header>
 
-    <main class="px-3.5 pt-3 space-y-3">
+    <main class="px-3.5 pt-3.5 space-y-3.5">
 
       <!-- Error Banner -->
       <div x-show="error"
-           class="rounded-2xl border border-red-200 bg-[#FEF2F2] p-4 text-center shadow-[0_1px_3px_rgba(24,24,27,0.04)]">
-        <p class="text-xs font-semibold text-[#DC2626]" x-text="error"></p>
+           class="sketch-card marker-red-soft p-4 text-center">
+        <p class="text-[15px] font-bold text-[#B91C1C]" x-text="error"></p>
         <button type="button"
                 @click="loadDeals(true)"
-                class="mt-2.5 min-h-[44px] rounded-xl bg-[#DC2626] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-red-700 active:scale-95">
+                class="sketch-btn signage-stamp mt-2.5 inline-flex min-h-[44px] items-center justify-center px-5 py-2 text-[16px]">
           Retry
         </button>
       </div>
 
       <!-- Loading Skeleton -->
-      <div x-show="loading" class="space-y-3" aria-busy="true" aria-label="Loading deals">
-        <div class="h-12 rounded-2xl bg-white border border-[#E3E7DD] animate-pulse"></div>
-        <div class="h-44 rounded-2xl bg-white border border-[#E3E7DD] animate-pulse"></div>
-        <div class="h-36 rounded-2xl bg-white border border-[#E3E7DD] animate-pulse"></div>
-        <div class="space-y-2">
-          <div class="h-20 rounded-2xl bg-white border border-[#E3E7DD] animate-pulse"></div>
-          <div class="h-20 rounded-2xl bg-white border border-[#E3E7DD] animate-pulse"></div>
+      <div x-show="loading" class="space-y-3.5" aria-busy="true" aria-label="Loading deals">
+        <div class="sketch-dashed h-12 animate-pulse"></div>
+        <div class="sketch-dashed h-44 animate-pulse"></div>
+        <div class="sketch-dashed h-36 animate-pulse"></div>
+        <div class="space-y-2.5">
+          <div class="sketch-dashed h-20 animate-pulse"></div>
+          <div class="sketch-dashed h-20 animate-pulse"></div>
         </div>
       </div>
 
       <template x-if="!loading">
-        <div class="space-y-3">
+        <div class="space-y-3.5">
 
-          <!-- 4-Tab Navigation (Basket / Staples / Top Deals / By Store) -->
+          <!-- Joined 4-Tab Wireframe Bar (Basket / Staples / Top Deals / By Store) -->
           <nav aria-label="Views"
-               class="grid grid-cols-4 gap-1 rounded-2xl border border-[#E3E7DD] bg-white p-1 shadow-[0_1px_3px_rgba(24,24,27,0.05)]">
+               class="sketch-tab-bar grid grid-cols-4 divide-x-2 divide-[#1A1A1A]">
             <button type="button"
                     @click="activeTab = 'basket'"
-                    class="flex min-h-[44px] items-center justify-center rounded-xl px-1.5 text-[12px] font-bold transition min-w-0 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/40"
+                    class="flex min-h-[44px] items-center justify-center px-1 text-[15px] font-bold transition min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A1A1A]"
                     :class="activeTab === 'basket'
-                      ? 'bg-[#166534] text-white shadow-sm'
-                      : 'text-[#52525B] hover:bg-[#F6F7F2] hover:text-[#18181B]'">
+                      ? 'marker-lime text-[#1A1A1A]'
+                      : 'bg-[#FFFDF8] text-[#4A463F] hover:bg-[#FAF7F0] hover:text-[#1A1A1A]'">
               <span class="truncate">Basket</span>
             </button>
 
             <button type="button"
                     @click="activeTab = 'staples'"
-                    class="flex min-h-[44px] items-center justify-center rounded-xl px-1.5 text-[12px] font-bold transition min-w-0 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/40"
+                    class="flex min-h-[44px] items-center justify-center px-1 text-[15px] font-bold transition min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A1A1A]"
                     :class="activeTab === 'staples'
-                      ? 'bg-[#166534] text-white shadow-sm'
-                      : 'text-[#52525B] hover:bg-[#F6F7F2] hover:text-[#18181B]'">
+                      ? 'marker-lime text-[#1A1A1A]'
+                      : 'bg-[#FFFDF8] text-[#4A463F] hover:bg-[#FAF7F0] hover:text-[#1A1A1A]'">
               <span class="truncate">Staples</span>
             </button>
 
             <button type="button"
                     @click="activeTab = 'top'"
-                    class="flex min-h-[44px] items-center justify-center rounded-xl px-1.5 text-[12px] font-bold transition min-w-0 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/40"
+                    class="flex min-h-[44px] items-center justify-center px-1 text-[15px] font-bold transition min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A1A1A]"
                     :class="activeTab === 'top'
-                      ? 'bg-[#166534] text-white shadow-sm'
-                      : 'text-[#52525B] hover:bg-[#F6F7F2] hover:text-[#18181B]'">
+                      ? 'marker-lime text-[#1A1A1A]'
+                      : 'bg-[#FFFDF8] text-[#4A463F] hover:bg-[#FAF7F0] hover:text-[#1A1A1A]'">
               <span class="truncate">Top Deals</span>
             </button>
 
             <button type="button"
                     @click="activeTab = 'stores'"
-                    class="flex min-h-[44px] items-center justify-center rounded-xl px-1.5 text-[12px] font-bold transition min-w-0 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/40"
+                    class="flex min-h-[44px] items-center justify-center px-1 text-[15px] font-bold transition min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A1A1A]"
                     :class="activeTab === 'stores'
-                      ? 'bg-[#166534] text-white shadow-sm'
-                      : 'text-[#52525B] hover:bg-[#F6F7F2] hover:text-[#18181B]'">
+                      ? 'marker-lime text-[#1A1A1A]'
+                      : 'bg-[#FFFDF8] text-[#4A463F] hover:bg-[#FAF7F0] hover:text-[#1A1A1A]'">
               <span class="truncate">By Store</span>
             </button>
           </nav>
@@ -878,38 +1207,38 @@
           <!-- TAB 1: BASKET OPTIMIZER (DEFAULT HOME VIEW)              -->
           <!-- Kept mounted via x-show so <textarea> never loses focus  -->
           <!-- ======================================================== -->
-          <div x-show="activeTab === 'basket'" class="space-y-3" aria-label="Basket optimizer">
+          <div x-show="activeTab === 'basket'" class="space-y-3.5" aria-label="Basket optimizer">
 
-            <!-- Input Card + Quick-Tap Staple Chips -->
-            <section class="rounded-2xl border border-[#E3E7DD] bg-white p-3.5 space-y-3 shadow-[0_1px_3px_rgba(24,24,27,0.05)]">
-              <div class="flex items-center justify-between gap-2 min-w-0 min-h-[28px]">
+            <!-- Input Notepad Card + Quick-Tap Staple Chips -->
+            <section class="sketch-card p-3.5 space-y-3">
+              <div class="flex items-center justify-between gap-2 min-w-0 min-h-[36px]">
                 <div class="flex items-center gap-2 min-w-0">
-                  <label for="basket-input" class="text-[13px] font-extrabold text-[#18181B] tracking-tight whitespace-nowrap">
+                  <label for="basket-input" class="font-signage text-[20px] uppercase text-[#1A1A1A] leading-none whitespace-nowrap">
                     Friday Grocery List
                   </label>
                   <span x-show="isUpdatingBasket"
                         aria-live="polite"
-                        class="inline-flex h-5 items-center rounded-full bg-[#ECFDF5] border border-[#BBF7D0] px-2 text-[10px] font-semibold text-[#166534] leading-none">
+                        class="sketch-badge-ink inline-flex h-5 items-center bg-[#D9F99D] px-2 text-[11px] font-bold text-[#1A1A1A] leading-none">
                     Updating…
                   </span>
                 </div>
-                <div class="flex items-center gap-1 shrink-0">
+                <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button"
                           x-show="!hasBasketText"
                           @click="loadSampleBasket()"
-                          class="inline-flex min-h-[44px] items-center rounded-xl px-2.5 text-[12px] font-bold text-[#15803D] hover:bg-[#ECFDF5] active:scale-95">
+                          class="sketch-btn inline-flex min-h-[44px] items-center bg-[#FEF08A] px-3 text-[14px] font-bold text-[#1A1A1A]">
                     Try sample
                   </button>
                   <button type="button"
                           x-show="hasBasketText"
                           @click="clearBasket()"
-                          class="inline-flex min-h-[44px] items-center rounded-xl px-2.5 text-[12px] font-semibold text-[#52525B] hover:bg-[#FEF2F2] hover:text-[#DC2626] active:scale-95">
+                          class="sketch-btn inline-flex min-h-[44px] items-center bg-[#FFFDF8] px-3 text-[14px] font-bold text-[#B91C1C]">
                     Clear
                   </button>
                 </div>
               </div>
 
-              <!-- Decoupled uncontrolled textarea: NEVER mutated by Alpine reactivity while typing -->
+              <!-- Decoupled uncontrolled textarea styled as a ruled notebook pad -->
               <textarea id="basket-input"
                         x-ref="basketInput"
                         x-init="$el.value = basketText"
@@ -917,29 +1246,35 @@
                         rows="3"
                         spellcheck="false"
                         placeholder="2kg lal atta, 5L soybean oil, 1 dozen eggs, 5kg miniket rice"
-                        class="w-full resize-none rounded-xl border border-[#D4D9CC] bg-[#FAFAF7] px-3.5 py-2.5 text-[15px] leading-snug text-[#18181B] placeholder-[#71717A] outline-none transition focus:border-[#15803D] focus:bg-white focus:ring-2 focus:ring-[#DCFCE7]"></textarea>
+                        class="notepad-textarea w-full resize-none"></textarea>
 
               <!-- Quick-Tap Staple Chips -->
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
+                  <span class="font-signage text-[15px] uppercase text-[#4A463F] tracking-wide">
                     Quick-tap staples
                   </span>
                   <button type="button"
                           x-show="hiddenChipCount > 0"
                           @click="showAllChips = !showAllChips"
-                          class="inline-flex min-h-[44px] items-center rounded-xl px-2 text-[11px] font-bold text-[#15803D] hover:bg-[#ECFDF5] active:scale-95"
+                          class="inline-flex min-h-[44px] items-center px-2 text-[14px] font-bold text-[#1A1A1A] underline decoration-2 underline-offset-2"
                           x-text="showAllChips ? 'Show less' : `+${hiddenChipCount} more`"></button>
                 </div>
-                <div class="flex flex-wrap gap-1.5">
+                <div class="flex flex-wrap gap-2">
                   <template x-for="chip in watchlistChips" :key="chip.id">
                     <button type="button"
                             @click="quickAddStaple(chip)"
-                            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] font-semibold transition active:scale-95"
+                            class="sketch-pill inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 text-[14px] font-bold"
                             :class="isStapleInBasket(chip.id)
-                              ? 'border-[#86EFAC] bg-[#DCFCE7] text-[#166534]'
-                              : 'border-[#E3E7DD] bg-[#F6F7F2] text-[#18181B] hover:border-[#BBF7D0] hover:bg-[#ECFDF5] hover:text-[#166534]'">
-                      <span class="font-bold" x-text="isStapleInBasket(chip.id) ? '✓' : '+'"></span>
+                              ? 'bg-[#D9F99D] text-[#1A1A1A]'
+                              : 'bg-[#FFFDF8] text-[#1A1A1A] hover:bg-[#FAF7F0]'">
+                      <svg x-show="isStapleInBasket(chip.id)"
+                           xmlns="http://www.w3.org/2000/svg"
+                           class="h-4 w-4 shrink-0"
+                           fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4.5 12.5l5 5 10-11" />
+                      </svg>
+                      <span x-show="!isStapleInBasket(chip.id)" class="font-num text-[14px] font-bold leading-none">+</span>
                       <span x-text="chip.chipLabel"></span>
                     </button>
                   </template>
@@ -947,31 +1282,31 @@
               </div>
 
               <!-- Compact Hassle Buffer Toggle / Input -->
-              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#E3E7DD] pt-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-[#1A1A1A]/35 pt-3">
                 <div class="min-w-0">
-                  <span class="text-[12px] font-medium text-[#52525B]">
+                  <span class="text-[14px] text-[#4A463F]">
                     Trip hassle buffer:
-                    <strong class="font-extrabold text-[#18181B] tabular-nums" x-text="formatBDT(effectiveHassleBuffer)"></strong>
+                    <strong class="font-num text-[14px] font-bold text-[#1A1A1A]" x-text="formatBDT(effectiveHassleBuffer)"></strong>
                   </span>
-                  <p class="text-[11px] text-[#71717A] leading-tight mt-0.5">
-                    Online wins unless a trip saves ≥ <span class="tabular-nums" x-text="formatBDT(effectiveHassleBuffer)"></span>
+                  <p class="text-[12px] text-[#4A463F] leading-tight mt-0.5">
+                    Online wins unless a trip saves ≥ <span class="font-num font-semibold text-[#1A1A1A]" x-text="formatBDT(effectiveHassleBuffer)"></span>
                   </p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button"
                           @click="setHassleBuffer(0)"
-                          class="min-h-[44px] min-w-[44px] rounded-xl border px-2.5 text-[12px] font-bold tabular-nums transition active:scale-95"
+                          class="sketch-btn font-num min-h-[44px] min-w-[46px] px-2.5 text-[13px] font-bold"
                           :class="effectiveHassleBuffer === 0
-                            ? 'border-[#166534] bg-[#ECFDF5] text-[#166534]'
-                            : 'border-[#E3E7DD] bg-[#F6F7F2] text-[#52525B] hover:text-[#18181B]'">
+                            ? 'bg-[#FEF08A] text-[#1A1A1A]'
+                            : 'bg-[#FFFDF8] text-[#4A463F]'">
                     ৳0
                   </button>
                   <button type="button"
                           @click="setHassleBuffer(150)"
-                          class="min-h-[44px] min-w-[52px] rounded-xl border px-2.5 text-[12px] font-bold tabular-nums transition active:scale-95"
+                          class="sketch-btn font-num min-h-[44px] min-w-[54px] px-2.5 text-[13px] font-bold"
                           :class="effectiveHassleBuffer === 150
-                            ? 'border-[#166534] bg-[#ECFDF5] text-[#166534]'
-                            : 'border-[#E3E7DD] bg-[#F6F7F2] text-[#52525B] hover:text-[#18181B]'">
+                            ? 'bg-[#FEF08A] text-[#1A1A1A]'
+                            : 'bg-[#FFFDF8] text-[#4A463F]'">
                     ৳150
                   </button>
                   <input type="number"
@@ -982,160 +1317,184 @@
                          x-ref="hassleInput"
                          x-init="$el.value = hassleBufferBdt"
                          @input="handleHassleInput($event.target.value)"
-                         class="min-h-[44px] w-16 rounded-xl border border-[#D4D9CC] bg-[#FAFAF7] px-2 text-right text-[12px] font-bold text-[#18181B] tabular-nums outline-none focus:border-[#15803D] focus:bg-white focus:ring-2 focus:ring-[#DCFCE7]" />
+                         class="sketch-input font-num min-h-[44px] w-16 px-2 text-right text-[13px] font-bold" />
                 </div>
               </div>
             </section>
 
             <!-- Empty Basket Prompt -->
             <section x-show="basketResult.parsedItems.length === 0"
-                     class="rounded-2xl border border-dashed border-[#CBD2C2] bg-white px-4 py-7 text-center space-y-3 shadow-[0_1px_2px_rgba(24,24,27,0.03)]">
-              <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#ECFDF5] text-[#166534]">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h13m-9 0a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z" />
+                     class="sketch-dashed px-4 py-7 text-center space-y-3">
+              <div class="sketch-pill mx-auto flex h-12 w-12 items-center justify-center bg-[#D9F99D] text-[#1A1A1A]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 10h14l-1.5 9h-11L5 10z" />
+                  <path d="M8.5 10l2.5-5" />
+                  <path d="M15.5 10l-2.5-5" />
+                  <path d="M9.5 13.5v3" />
+                  <path d="M14.5 13.5v3" />
                 </svg>
               </div>
               <div class="space-y-1">
-                <p class="text-[15px] font-extrabold text-[#18181B]">
-                  Build your weekly basket
+                <p class="font-signage text-[22px] uppercase text-[#1A1A1A] leading-tight">
+                  Scribble your weekly basket
                 </p>
-                <p class="text-xs text-[#52525B] leading-relaxed">
-                  Type comma- or line-separated items above, or tap the staple chips. Your list stays saved on this device for next Friday.
+                <p class="text-[15px] text-[#4A463F] leading-snug">
+                  Type comma- or line-separated items above, or tap the staple chips. Your pad stays saved on this phone for next Friday.
                 </p>
               </div>
               <button type="button"
                       @click="loadSampleBasket()"
-                      class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#166534] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#15803D] active:scale-95">
+                      class="sketch-btn marker-lime inline-flex min-h-[44px] items-center justify-center px-5 py-2 text-[16px] font-bold text-[#1A1A1A]">
                 Load sample 4-item basket
               </button>
             </section>
 
             <!-- Parsed Basket With Zero Matches -->
             <section x-show="basketResult.parsedItems.length > 0 && !basketResult.winner"
-                     class="rounded-2xl border border-amber-300/80 bg-[#FEF3C7] px-4 py-5 text-center space-y-1.5">
-              <p class="text-sm font-extrabold text-[#B45309]">No in-stock matches found</p>
-              <p class="text-xs text-[#92400E]">
+                     class="sketch-card marker-amber px-4 py-5 text-center space-y-1.5">
+              <div class="flex items-center justify-center gap-1.5 text-[#1A1A1A]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="#FFFDF8" stroke="#1A1A1A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3.5L2.8 19.5h18.4L12 3.5z" />
+                  <path d="M12 10v4.2" />
+                  <circle cx="12" cy="17.2" r="0.7" fill="#1A1A1A" />
+                </svg>
+                <p class="font-signage text-[20px] uppercase">No in-stock matches found</p>
+              </div>
+              <p class="text-[14px] text-[#1A1A1A]">
                 Check item names or try common staples like lal atta, soybean oil, eggs, or miniket rice.
               </p>
             </section>
 
             <!-- ==================================================== -->
-            <!-- DOMINANT WINNER CARD                                 -->
+            <!-- DOMINANT WINNER CARD (Marker-Hatch Hero + Red Stamp) -->
             <!-- ==================================================== -->
             <template x-if="basketResult.winner">
               <section aria-label="Best basket recommendation"
-                       class="rounded-2xl border p-4 space-y-3 shadow-[0_2px_8px_rgba(24,24,27,0.06)]"
-                       :class="basketResult.winner.isPromoOnly
-                         ? 'border-amber-300 bg-[#FFFBEB]'
-                         : 'border-[#86EFAC] bg-[#ECFDF5]'">
+                       class="sketch-hero p-4 space-y-3"
+                       :class="basketResult.winner.isPromoOnly ? 'marker-amber' : 'marker-lime'">
 
-                <!-- Row 1: Recommendation Eyebrow & Coverage Pill -->
+                <!-- Row 1: Recommendation Stamp & Coverage Pill -->
                 <div class="flex items-center justify-between gap-2 min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                    <span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider leading-none"
-                          :class="basketResult.winner.isPromoOnly
-                            ? 'bg-[#FEF3C7] text-[#B45309] border border-amber-300'
-                            : 'bg-[#166534] text-white'"
+                    <span class="signage-stamp inline-flex items-center px-2.5 py-1 text-[13px] leading-none"
                           x-text="basketResult.winner.isPromoOnly
                             ? 'Promo-Only Match'
                             : (basketResult.winner.mode === 'online' ? 'Best Online Verdict' : 'Best Trip Verdict')"></span>
 
                     <span x-show="basketResult.winner.mode === 'physical' && basketResult.winner.supportsFreePickup"
-                          class="rounded-full border border-[#86EFAC] bg-white px-2 py-0.5 text-[10px] font-bold text-[#166534] leading-none">
+                          class="sketch-badge-ink bg-[#FFFDF8] px-2.5 py-1 text-[11px] font-bold text-[#1A1A1A] leading-none">
                       Order Online + Free Pickup
                     </span>
                   </div>
 
-                  <span class="shrink-0 rounded-full border border-[#E3E7DD] bg-white px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-[#18181B] leading-none"
+                  <span class="sketch-badge-ink font-num shrink-0 bg-[#FFFDF8] px-2.5 py-1 text-[11px] font-bold text-[#1A1A1A] leading-none"
                         x-text="`${basketResult.winner.coverageMatched}/${basketResult.winner.coverageTotal} items`"></span>
                 </div>
 
-                <!-- Row 2: Dominant Headline + Total Cash -->
+                <!-- Row 2: Hand-Painted Headline + Crisp Space Grotesk Total -->
                 <div class="flex items-end justify-between gap-3 min-w-0">
-                  <div class="min-w-0">
-                    <h2 class="text-[19px] font-black tracking-tight text-[#18181B] leading-tight"
+                  <div class="min-w-0 space-y-1.5">
+                    <h2 class="font-signage text-[26px] uppercase text-[#1A1A1A] leading-[1.03]"
                         x-text="basketResult.winner.headline"></h2>
-                    <p class="mt-1 text-[12px] font-bold"
-                       :class="basketResult.winner.isPromoOnly
-                         ? 'text-[#B45309]'
-                         : 'text-[#15803D]'">
+
+                    <div>
                       <template x-if="basketResult.winner.isPromoOnly">
-                        <span>Promo-only match (regular price unknown)</span>
+                        <span class="sketch-badge-ink inline-block bg-[#FFFDF8] px-2.5 py-0.5 text-[12px] font-bold text-[#B91C1C]">
+                          Promo-only match (regular price unknown)
+                        </span>
                       </template>
                       <template x-if="!basketResult.winner.isPromoOnly && !basketResult.winner.isSoleCompleteStore && basketResult.winner.savingsVsRunnerUp > 0">
-                        <span>
-                          Saves <strong class="tabular-nums" x-text="formatBDT(basketResult.winner.savingsVsRunnerUp)"></strong>
-                          vs <span x-text="basketResult.winner.runnerUpStoreName"></span>
+                        <span class="signage-stamp inline-flex items-center gap-1 px-2.5 py-1 text-[14px] leading-none -rotate-1">
+                          <span>Saves</span>
+                          <span class="font-num font-bold tracking-normal" x-text="formatBDT(basketResult.winner.savingsVsRunnerUp)"></span>
+                          <span class="font-sketch font-normal normal-case text-[13px] opacity-95">vs <span x-text="basketResult.winner.runnerUpStoreName"></span></span>
                         </span>
                       </template>
                       <template x-if="!basketResult.winner.isPromoOnly && !basketResult.winner.isSoleCompleteStore && basketResult.winner.savingsVsRunnerUp === 0">
-                        <span>
+                        <span class="sketch-badge-ink inline-block bg-[#FFFDF8] px-2.5 py-0.5 text-[12px] font-bold text-[#1A1A1A]">
                           Tied with <span x-text="basketResult.winner.runnerUpStoreName"></span> on price
                         </span>
                       </template>
                       <template x-if="!basketResult.winner.isPromoOnly && basketResult.winner.isSoleCompleteStore">
-                        <span>
-                          Only store with <span class="tabular-nums" x-text="`${basketResult.winner.coverageMatched}/${basketResult.winner.coverageTotal}`"></span> items in stock
+                        <span class="sketch-badge-ink inline-block bg-[#FFFDF8] px-2.5 py-0.5 text-[12px] font-bold text-[#1A1A1A]">
+                          Only store with <span class="font-num" x-text="`${basketResult.winner.coverageMatched}/${basketResult.winner.coverageTotal}`"></span> items in stock
                         </span>
                       </template>
-                    </p>
+                    </div>
                   </div>
 
                   <div class="text-right shrink-0">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#52525B]">Cash Total</p>
-                    <p class="text-[26px] font-black tracking-tight tabular-nums leading-none mt-0.5"
-                       :class="basketResult.winner.isPromoOnly ? 'text-[#B45309]' : 'text-[#166534]'"
+                    <p class="font-signage text-[13px] uppercase text-[#1A1A1A]/80 leading-none">Cash Total</p>
+                    <p class="font-num text-[28px] font-bold tracking-tight leading-none mt-1 text-[#1A1A1A]"
                        x-text="formatBDT(basketResult.winner.cashTotal)"></p>
                   </div>
                 </div>
 
-                <!-- Row 3: Subtotal / Fee Breakdown -->
-                <div class="rounded-xl border border-black/5 bg-white px-3.5 py-2.5 text-[12px] space-y-1 shadow-[0_1px_2px_rgba(24,24,27,0.03)]">
+                <!-- Row 3: Receipt-Style Breakdown Slip -->
+                <div class="sketch-slip px-3.5 py-2.5 space-y-1.5">
                   <template x-if="!basketResult.winner.isPromoOnly">
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-[#52525B] tabular-nums">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[14px] text-[#4A463F]">
                       <span>
-                        Basket subtotal: <strong class="text-[#18181B]" x-text="formatBDT(basketResult.winner.matchedSubtotal)"></strong>
+                        Subtotal: <strong class="font-num font-bold text-[#1A1A1A]" x-text="formatBDT(basketResult.winner.matchedSubtotal)"></strong>
                       </span>
-                      <span>
-                        <span x-text="basketResult.winner.feeLabel"></span>:
-                        <strong :class="basketResult.winner.fee === 0 ? 'text-[#15803D]' : 'text-[#18181B]'"
-                                x-text="basketResult.winner.fee === 0 ? 'FREE' : formatBDT(basketResult.winner.fee)"></strong>
+                      <span class="inline-flex items-center gap-1.5">
+                        <span x-text="`${basketResult.winner.feeLabel}:`"></span>
+                        <template x-if="basketResult.winner.fee === 0">
+                          <span class="signage-stamp px-2 py-0.5 text-[12px] leading-none">FREE</span>
+                        </template>
+                        <template x-if="basketResult.winner.fee !== 0">
+                          <strong class="font-num font-bold text-[#1A1A1A]" x-text="formatBDT(basketResult.winner.fee)"></strong>
+                        </template>
                       </span>
                     </div>
                   </template>
 
-                  <p class="text-[12px] font-bold"
-                     :class="basketResult.winner.deliveryNote === 'Free delivery unlocked'
-                       ? 'text-[#15803D]'
-                       : (basketResult.winner.isPromoOnly ? 'text-[#B45309]' : 'text-[#52525B]')"
-                     x-text="basketResult.winner.deliveryNote"></p>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <template x-if="basketResult.winner.deliveryNote === 'Free delivery unlocked'">
+                      <span class="signage-stamp inline-flex items-center gap-1 px-2.5 py-0.5 text-[13px] leading-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M4.5 12.5l5 5 10-11" />
+                        </svg>
+                        FREE DELIVERY
+                      </span>
+                    </template>
+                    <template x-if="basketResult.winner.deliveryNote !== 'Free delivery unlocked'">
+                      <p class="text-[14px] font-bold"
+                         :class="basketResult.winner.isPromoOnly ? 'text-[#B91C1C]' : 'text-[#1A1A1A]'"
+                         x-text="basketResult.winner.deliveryNote"></p>
+                    </template>
+                  </div>
 
                   <template x-if="!basketResult.winner.isPromoOnly && basketResult.winner.mode === 'physical' && basketResult.winner.bestOnlineStoreId !== basketResult.winner.storeId">
-                    <p class="text-[11px] font-medium text-[#166534] tabular-nums">
-                      Saves <strong x-text="formatBDT(basketResult.winner.savingsVsBestOnline)"></strong> cash vs online at
+                    <p class="text-[13px] text-[#1A1A1A]">
+                      Saves <strong class="font-num font-bold" x-text="formatBDT(basketResult.winner.savingsVsBestOnline)"></strong> cash vs online at
                       <span x-text="basketResult.winner.bestOnlineStoreName"></span>
-                      (<span x-text="formatBDT(basketResult.winner.bestOnlineTotal)"></span>)
+                      (<span class="font-num font-semibold" x-text="formatBDT(basketResult.winner.bestOnlineTotal)"></span>)
                     </p>
                   </template>
 
                   <template x-if="!basketResult.winner.isPromoOnly && basketResult.winner.mode === 'online' && basketResult.winner.physicalCashSavings > 0 && basketResult.winner.physicalCashSavings < effectiveHassleBuffer">
-                    <p class="text-[11px] text-[#52525B] tabular-nums">
-                      A trip only saves <span class="font-semibold text-[#18181B]" x-text="formatBDT(basketResult.winner.physicalCashSavings)"></span>
-                      (below your <span x-text="formatBDT(effectiveHassleBuffer)"></span> hassle buffer)
+                    <p class="text-[13px] text-[#4A463F]">
+                      A trip only saves <span class="font-num font-bold text-[#1A1A1A]" x-text="formatBDT(basketResult.winner.physicalCashSavings)"></span>
+                      (below your <span class="font-num font-semibold" x-text="formatBDT(effectiveHassleBuffer)"></span> hassle buffer)
                     </p>
                   </template>
                 </div>
 
                 <!-- Branch Pinned Warning -->
                 <div x-show="basketResult.winner.branchWarning"
-                     class="flex items-start gap-2 rounded-xl border border-amber-300/80 bg-[#FEF3C7] px-3 py-2 text-[11px] font-medium text-[#B45309]">
-                  <span class="shrink-0 leading-tight">⚠</span>
+                     class="sketch-slip flex items-start gap-2 bg-[#FEF08A] px-3 py-2 text-[13px] font-bold text-[#1A1A1A]">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="#FFFDF8" stroke="#1A1A1A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3.5L2.8 19.5h18.4L12 3.5z" />
+                    <path d="M12 10v4.2" />
+                    <circle cx="12" cy="17.2" r="0.7" fill="#1A1A1A" />
+                  </svg>
                   <span class="leading-tight" x-text="basketResult.winner.branchWarning"></span>
                 </div>
 
                 <!-- Missing Items Warning -->
                 <div x-show="basketResult.winner.missingItems && basketResult.winner.missingItems.length > 0"
-                     class="rounded-xl border border-red-200 bg-[#FEF2F2] px-3 py-2 text-[11px] text-[#DC2626]">
+                     class="sketch-slip marker-red-soft px-3 py-2 text-[13px] text-[#B91C1C]">
                   <span class="font-bold">Missing:</span>
                   <span x-text="basketResult.winner.missingItems.map(i => formatMissingLabel(i)).join(', ')"></span>
                 </div>
@@ -1143,85 +1502,91 @@
             </template>
 
             <!-- ==================================================== -->
-            <!-- COMPACT 4-STORE COMPARISON LIST                      -->
+            <!-- 4-STORE PASTEL MARKER COMPARISON CARDS               -->
             <!-- ==================================================== -->
             <section x-show="basketResult.parsedItems.length > 0 && basketResult.stores.length > 0"
                      aria-label="4-store basket comparison"
-                     class="space-y-2">
+                     class="space-y-2.5">
               <div class="flex items-center justify-between gap-2 px-0.5">
-                <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
-                  All 4 Stores (tap to inspect)
+                <h3 class="font-signage text-[17px] uppercase text-[#1A1A1A]">
+                  All 4 Stores <span class="font-sketch text-[14px] normal-case text-[#4A463F]">(tap to inspect)</span>
                 </h3>
-                <span class="text-[11px] text-[#71717A]">Coverage first</span>
+                <span class="text-[13px] font-bold text-[#4A463F]">Coverage first</span>
               </div>
 
-              <div class="space-y-2">
+              <div class="space-y-2.5">
                 <template x-for="st in basketResult.stores" :key="'cmp-' + st.storeId">
                   <button type="button"
                           @click="inspectStore(st.storeId)"
-                          class="w-full min-h-[44px] rounded-2xl border bg-white p-3 text-left transition active:scale-[0.99] space-y-2 shadow-[0_1px_3px_rgba(24,24,27,0.04)]"
+                          class="sketch-card sketch-press w-full min-h-[44px] p-3 text-left space-y-2"
                           :class="[
+                            getStoreMeta(st.storeId).cardClass,
                             inspectedStore && inspectedStore.storeId === st.storeId
-                              ? 'border-[#166534] ring-2 ring-[#DCFCE7]'
-                              : 'border-[#E3E7DD] hover:border-[#CBD2C2]'
+                              ? 'sketch-selected-ring'
+                              : ''
                           ]">
                     <!-- Store Row Header -->
                     <div class="flex items-center justify-between gap-2 min-w-0">
                       <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="h-2.5 w-2.5 shrink-0 rounded-full"
+                        <span class="h-3 w-3 shrink-0 rounded-full"
                               :class="getStoreMeta(st.storeId).dotClass"></span>
-                        <span class="truncate text-[13px] font-extrabold text-[#18181B]"
+                        <span class="font-signage truncate text-[19px] uppercase text-[#1A1A1A] leading-none"
                               x-text="st.displayName"></span>
                         <span x-show="basketResult.winner && basketResult.winner.storeId === st.storeId"
-                              class="shrink-0 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#166534] leading-none">
+                              class="signage-stamp shrink-0 px-2 py-0.5 text-[11px] leading-none">
                           Winner
                         </span>
                         <span x-show="inspectedStore && inspectedStore.storeId === st.storeId && !(basketResult.winner && basketResult.winner.storeId === st.storeId)"
-                              class="shrink-0 rounded-full border border-[#E5E7EB] bg-[#F6F7F2] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#52525B] leading-none">
+                              class="sketch-badge-ink shrink-0 bg-[#FFFDF8] px-2 py-0.5 text-[11px] font-bold text-[#1A1A1A] leading-none">
                           Viewing
                         </span>
                         <span x-show="!st.branchPinned"
                               title="Online catalog — Mirpur shelf stock/price may vary"
-                              class="shrink-0 text-[11px] text-[#B45309]">⚠</span>
+                              class="shrink-0 inline-flex items-center">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="#FEF08A" stroke="#1A1A1A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3.5L2.8 19.5h18.4L12 3.5z" />
+                            <path d="M12 10v4.2" />
+                            <circle cx="12" cy="17.2" r="0.7" fill="#1A1A1A" />
+                          </svg>
+                        </span>
                       </div>
 
                       <div class="flex items-center gap-1.5 shrink-0">
                         <span x-show="st.swapCount > 0"
-                              class="rounded-full bg-[#ECFDF5] border border-[#BBF7D0] px-2 py-0.5 text-[10px] font-bold text-[#166534] leading-none tabular-nums"
+                              class="sketch-badge-ink font-num bg-[#D9F99D] px-2 py-0.5 text-[10px] font-bold text-[#1A1A1A] leading-none"
                               x-text="`${st.swapCount} swap`"></span>
-                        <span class="rounded-full border px-2 py-0.5 text-[11px] font-bold tabular-nums leading-none"
+                        <span class="sketch-badge-ink font-num px-2 py-0.5 text-[11px] font-bold leading-none"
                               :class="st.totalWatchlistCount > 0 && st.matchedWatchlistCount === st.totalWatchlistCount
-                                ? 'border-[#86EFAC] bg-[#ECFDF5] text-[#166534]'
-                                : 'border-amber-300 bg-[#FEF3C7] text-[#B45309]'"
+                                ? 'bg-[#FFFDF8] text-[#1A1A1A]'
+                                : 'bg-[#FEF08A] text-[#B91C1C]'"
                               x-text="st.totalWatchlistCount > 0
                                 ? `${st.matchedWatchlistCount}/${st.totalWatchlistCount}`
                                 : `${st.promoOnlyItems.length}/${basketResult.unlistedItemsCount} promo`"></span>
                       </div>
                     </div>
 
-                    <!-- Online vs Physical 2-Column Strip -->
+                    <!-- Online vs Physical 2-Column Cream Slips -->
                     <template x-if="st.totalWatchlistCount > 0">
-                      <div class="grid grid-cols-2 gap-2 text-[12px] tabular-nums">
-                        <div class="rounded-xl border border-[#E5E7EB] bg-[#F6F7F2] px-2.5 py-2 min-w-0">
+                      <div class="grid grid-cols-2 gap-2">
+                        <div class="sketch-slip px-2.5 py-2 min-w-0">
                           <div class="flex items-center justify-between gap-1">
-                            <span class="text-[11px] font-medium text-[#52525B]">Online</span>
-                            <span class="font-extrabold text-[#18181B]"
+                            <span class="text-[13px] font-bold text-[#4A463F]">Online</span>
+                            <span class="font-num text-[14px] font-bold text-[#1A1A1A]"
                                   x-text="st.matchedWatchlistCount > 0 ? formatBDT(st.onlineTotal) : '—'"></span>
                           </div>
-                          <p class="truncate text-[10px] font-semibold mt-0.5"
-                             :class="st.delivery.freeDeliveryUnlocked ? 'text-[#15803D]' : 'text-[#71717A]'"
+                          <p class="truncate text-[12px] font-bold mt-0.5"
+                             :class="st.delivery.freeDeliveryUnlocked ? 'text-[#B91C1C]' : 'text-[#4A463F]'"
                              x-text="st.matchedWatchlistCount > 0 ? st.delivery.note : 'No matches'"></p>
                         </div>
 
-                        <div class="rounded-xl border border-[#E5E7EB] bg-[#F6F7F2] px-2.5 py-2 min-w-0">
+                        <div class="sketch-slip px-2.5 py-2 min-w-0">
                           <div class="flex items-center justify-between gap-1">
-                            <span class="truncate text-[11px] font-medium"
-                                  :class="st.supportsFreePickup ? 'text-[#166534] font-semibold' : 'text-[#52525B]'"
+                            <span class="truncate text-[13px] font-bold text-[#4A463F]"
                                   x-text="st.supportsFreePickup ? 'Free Pickup' : 'Trip'"></span>
-                            <span class="font-extrabold text-[#18181B]"
+                            <span class="font-num text-[14px] font-bold text-[#1A1A1A]"
                                   x-text="st.matchedWatchlistCount > 0 ? formatBDT(st.physicalTotal) : '—'"></span>
                           </div>
-                          <p class="truncate text-[10px] text-[#71717A] mt-0.5"
+                          <p class="truncate text-[12px] text-[#4A463F] mt-0.5"
                              x-text="st.matchedWatchlistCount > 0
                                ? (st.supportsFreePickup ? `Order+Pickup · RT ${formatBDT(st.physicalTripFee)}` : `Rickshaw RT ${formatBDT(st.physicalTripFee)}`)
                                : 'No matches'"></p>
@@ -1231,15 +1596,15 @@
 
                     <!-- Pure Promo-Only Comparison Strip -->
                     <template x-if="st.totalWatchlistCount === 0 && st.promoOnlyItems.length > 0">
-                      <div class="flex items-center justify-between rounded-xl bg-[#FEF3C7] border border-amber-300/70 px-3 py-2 text-[11px] font-semibold text-[#B45309] tabular-nums">
+                      <div class="sketch-slip flex items-center justify-between px-3 py-2 text-[13px] font-bold text-[#B91C1C]">
                         <span>Promo-only subtotal (regular price unknown)</span>
-                        <span class="font-extrabold" x-text="formatBDT(st.promoOnlySubtotal)"></span>
+                        <span class="font-num font-bold" x-text="formatBDT(st.promoOnlySubtotal)"></span>
                       </div>
                     </template>
 
                     <!-- Missing Items Hint -->
                     <p x-show="st.missingWatchlistItems.length > 0"
-                       class="truncate text-[11px] font-medium text-[#DC2626]">
+                       class="sketch-slip truncate px-2.5 py-1 text-[12px] font-bold text-[#B91C1C]">
                       Missing: <span x-text="st.missingWatchlistItems.map(i => formatMissingLabel(i)).join(', ')"></span>
                     </p>
                   </button>
@@ -1252,23 +1617,23 @@
             <!-- ==================================================== -->
             <template x-if="basketResult.parsedItems.length > 0 && inspectedStore">
               <section id="basket-itemized-list"
-                       class="scroll-mt-20 rounded-2xl border border-[#E3E7DD] bg-white p-3.5 space-y-3 shadow-[0_1px_3px_rgba(24,24,27,0.05)]"
+                       class="sketch-card-alt scroll-mt-20 p-3.5 space-y-3"
                        aria-label="Itemized shopping list">
 
                 <!-- Header -->
-                <div class="flex items-start justify-between gap-2 min-w-0">
+                <div class="flex items-start justify-between gap-2 min-w-0 border-b-2 border-dashed border-[#1A1A1A]/30 pb-2.5">
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <h3 class="text-[14px] font-extrabold text-[#18181B]"
+                      <h3 class="font-signage text-[21px] uppercase text-[#1A1A1A] leading-none"
                           x-text="`${inspectedStore.displayName} Shopping List`"></h3>
                       <span x-show="isInspectingWinner"
-                            class="rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#166534] leading-none">
+                            class="sketch-badge-ink bg-[#D9F99D] px-2 py-0.5 text-[11px] font-bold text-[#1A1A1A] leading-none">
                         Recommended
                       </span>
                     </div>
-                    <p class="mt-0.5 text-[11px] font-medium text-[#52525B]">
+                    <p class="mt-1 text-[13px] text-[#4A463F]">
                       <span x-text="inspectedStore.location"></span>
-                      <span class="mx-1 text-zinc-300">·</span>
+                      <span class="mx-1 opacity-50">·</span>
                       <span x-text="inspectedStore.supportsFreePickup ? 'Order Online + Free Pickup available' : `Rickshaw RT ${formatBDT(inspectedStore.rickshawRoundTripBdt)}`"></span>
                     </p>
                   </div>
@@ -1277,13 +1642,13 @@
                     <button type="button"
                             x-show="inspectedStore.swapCount > 0"
                             @click="resetStoreSwaps(inspectedStore.storeId)"
-                            class="min-h-[44px] rounded-xl px-2 text-[11px] font-bold text-[#15803D] hover:bg-[#ECFDF5]">
+                            class="sketch-btn min-h-[44px] bg-[#FFFDF8] px-2.5 text-[13px] font-bold text-[#B91C1C]">
                       Reset swaps
                     </button>
                     <button type="button"
                             x-show="basketResult.winner && !isInspectingWinner"
                             @click="backToWinner()"
-                            class="min-h-[44px] rounded-xl border border-[#86EFAC] bg-[#ECFDF5] px-3 text-[11px] font-bold text-[#166534]">
+                            class="sketch-btn min-h-[44px] bg-[#D9F99D] px-3 text-[13px] font-bold text-[#1A1A1A]">
                       Winner
                     </button>
                   </div>
@@ -1291,82 +1656,93 @@
 
                 <!-- Branch Unpinned Amber Banner -->
                 <div x-show="inspectedStore.branchWarning"
-                     class="flex items-start gap-2 rounded-xl border border-amber-300/80 bg-[#FEF3C7] px-3 py-2 text-[11px] font-medium text-[#B45309]">
-                  <span class="shrink-0">⚠</span>
+                     class="sketch-slip flex items-start gap-2 bg-[#FEF08A] px-3 py-2 text-[13px] font-bold text-[#1A1A1A]">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="#FFFDF8" stroke="#1A1A1A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3.5L2.8 19.5h18.4L12 3.5z" />
+                    <path d="M12 10v4.2" />
+                    <circle cx="12" cy="17.2" r="0.7" fill="#1A1A1A" />
+                  </svg>
                   <span x-text="inspectedStore.branchWarning"></span>
                 </div>
 
                 <!-- Matched Watchlist Items -->
                 <div class="space-y-2.5">
                   <template x-for="line in inspectedStore.matchedWatchlistItems" :key="inspectedStore.storeId + '-' + line.lineId">
-                    <article class="rounded-2xl border border-[#E5E7EB] bg-[#FAFAF7] p-3 space-y-2">
-                      <!-- Row 1: Request & Badges -->
+                    <article class="sketch-item p-3 space-y-2">
+                      <!-- Row 1: Request & Pointed Price-Tag Badge -->
                       <div class="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
-                        <span class="truncate text-[10px] font-bold uppercase tracking-wide text-[#52525B]">
-                          Need <span class="text-[#18181B]" x-text="formatRequested(line.requestedQty, line.requestedUnit)"></span>
+                        <span class="truncate text-[13px] font-bold text-[#4A463F]">
+                          Need <span class="font-num text-[#1A1A1A]" x-text="formatRequested(line.requestedQty, line.requestedUnit)"></span>
                           <span x-text="line.watchlistName"></span>
                         </span>
 
-                        <div class="flex items-center gap-1 shrink-0">
+                        <div class="flex items-center gap-1.5 shrink-0">
                           <span x-show="line.checkExpiryWarning"
-                                class="rounded-full border border-amber-300 bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#B45309] leading-none">
-                            Check expiry / terms
+                                class="sketch-badge-ink inline-flex items-center gap-1 bg-[#FEF08A] px-2 py-0.5 text-[11px] font-bold text-[#1A1A1A] leading-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="#FFFDF8" stroke="#1A1A1A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M12 3.5L2.8 19.5h18.4L12 3.5z" />
+                              <path d="M12 10v4.2" />
+                              <circle cx="12" cy="17.2" r="0.7" fill="#1A1A1A" />
+                            </svg>
+                            Check expiry
                           </span>
-                          <span class="rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase leading-none tabular-nums"
-                                :class="line.isPromo
-                                  ? 'border-[#86EFAC] bg-[#DCFCE7] text-[#166534]'
-                                  : 'border-[#E5E7EB] bg-white text-[#52525B]'"
+                          <span class="price-tag font-num text-[10px] font-bold leading-none uppercase"
+                                :class="line.isPromo ? 'price-tag-lime' : 'price-tag-cream'"
                                 x-text="line.isPromo ? `PROMO -${formatPct(line.discountPct)}` : 'REG'"></span>
                         </div>
                       </div>
 
-                      <!-- Row 2: Product Name Link + Subtotal -->
+                      <!-- Row 2: Product Name Link + Space Grotesk Subtotal -->
                       <div class="flex items-start justify-between gap-2.5 min-w-0">
                         <div class="min-w-0 flex-1">
                           <a :href="line.url"
                              target="_blank"
                              rel="noopener noreferrer"
-                             class="inline text-[13px] font-bold leading-snug text-[#18181B] underline decoration-[#CBD2C2] underline-offset-2 hover:text-[#166534] hover:decoration-[#166534]"
+                             class="inline text-[16px] font-bold leading-snug text-[#1A1A1A] underline decoration-[#1A1A1A]/40 decoration-2 underline-offset-2 hover:decoration-[#B91C1C] hover:text-[#B91C1C]"
                              x-text="line.name"></a>
 
-                          <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-[#52525B] tabular-nums">
+                          <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12px] text-[#4A463F]">
                             <span>
-                              Pack: <strong class="text-[#18181B]" x-text="formatPack(line.packQty, line.packUnit)"></strong>
+                              Pack: <strong class="font-num font-bold text-[#1A1A1A]" x-text="formatPack(line.packQty, line.packUnit)"></strong>
                             </span>
                             <span x-show="line.packsNeeded > 1"
-                                  class="rounded-md border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#18181B] leading-none"
+                                  class="sketch-badge-ink font-num bg-[#FFFDF8] px-1.5 py-0.5 text-[10px] font-bold text-[#1A1A1A] leading-none"
                                   x-text="`${line.packsNeeded} × ${formatBDT(line.currentPrice)}`"></span>
                             <span x-show="line.isPromo && line.originalPrice > line.currentPrice"
-                                  class="line-through text-[#71717A] text-[11px]"
+                                  class="font-num line-through text-[#7A7366] text-[12px]"
                                   x-text="formatBDT(line.originalPrice)"></span>
                             <span x-show="formatLineUnitPrice(line)"
-                                  class="rounded-md border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#52525B] leading-none"
+                                  class="sketch-badge-ink font-num bg-[#FFFDF8] px-1.5 py-0.5 text-[10px] font-bold text-[#4A463F] leading-none"
                                   x-text="formatLineUnitPrice(line)"></span>
                           </div>
                         </div>
 
-                        <div class="text-right shrink-0 tabular-nums">
-                          <p class="text-[15px] font-black text-[#18181B]"
+                        <div class="text-right shrink-0">
+                          <p class="font-num text-[17px] font-bold text-[#1A1A1A] leading-tight"
                              x-text="formatBDT(line.lineSubtotal)"></p>
                           <p x-show="line.packsNeeded === 1"
-                             class="text-[10px] font-medium text-[#71717A]">1 pack</p>
+                             class="text-[12px] text-[#4A463F]">1 pack</p>
                           <p x-show="line.packsNeeded > 1"
-                             class="text-[10px] font-semibold text-[#52525B]"
+                             class="font-num text-[11px] font-bold text-[#4A463F]"
                              x-text="`${line.packsNeeded} packs`"></p>
                         </div>
                       </div>
 
-                      <!-- Row 3: 1-Tap Brand/Pack Swap Selector -->
+                      <!-- Row 3: 1-Tap Brand/Pack Swap Selector with Hand-Drawn Swap Arrows -->
                       <div x-show="line.swapOptions && line.swapOptions.length > 1"
-                           class="flex items-center gap-2 border-t border-[#E5E7EB] pt-2 min-w-0">
+                           class="flex items-center gap-2 border-t-2 border-dashed border-[#1A1A1A]/25 pt-2.5 min-w-0">
                         <label :for="`swap-${inspectedStore.storeId}-${line.lineId}`"
-                               class="shrink-0 text-[11px] font-bold text-[#52525B]">
-                          Swap:
+                               class="shrink-0 inline-flex items-center gap-1 text-[13px] font-bold text-[#1A1A1A]">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 8h15l-3.5-3.5" />
+                            <path d="M20 16H5l3.5 3.5" />
+                          </svg>
+                          Swap
                         </label>
                         <select :id="`swap-${inspectedStore.storeId}-${line.lineId}`"
                                 :value="line.externalId"
                                 @change="swapSku(inspectedStore.storeId, line.lineId, $event.target.value)"
-                                class="w-full min-w-0 flex-1 truncate rounded-xl border border-[#D4D9CC] bg-white px-3 py-3.5 text-[12px] font-semibold leading-4 text-[#18181B] outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#DCFCE7]">
+                                class="sketch-select min-h-[44px] w-full min-w-0 flex-1 pl-3 py-2 text-[12px] font-bold">
                           <template x-for="opt in line.swapOptions" :key="opt.externalId">
                             <option :value="opt.externalId"
                                     :selected="opt.externalId === line.externalId"
@@ -1380,61 +1756,60 @@
 
                 <!-- Store Delivery / Trip Footer Totals -->
                 <div x-show="inspectedStore.matchedWatchlistCount > 0"
-                     class="rounded-xl border border-[#E3E7DD] bg-[#F6F7F2] px-3.5 py-2.5 text-[12px] space-y-1.5 tabular-nums">
-                  <div class="flex items-center justify-between gap-2 text-[#52525B]">
+                     class="sketch-slip marker-lime px-3.5 py-2.5 text-[14px] space-y-1.5">
+                  <div class="flex items-center justify-between gap-2 text-[#1A1A1A]">
                     <span>Matched regular/promo subtotal</span>
-                    <span class="font-extrabold text-[#18181B]" x-text="formatBDT(inspectedStore.matchedSubtotal)"></span>
+                    <span class="font-num font-bold" x-text="formatBDT(inspectedStore.matchedSubtotal)"></span>
                   </div>
-                  <div class="flex items-center justify-between gap-2 text-[#52525B]">
+                  <div class="flex items-center justify-between gap-2 text-[#1A1A1A]">
                     <span class="min-w-0">
                       Online delivery
-                      <span class="text-[11px] font-semibold"
-                            :class="inspectedStore.delivery.freeDeliveryUnlocked ? 'text-[#15803D]' : 'text-[#71717A]'"
+                      <span class="text-[12px] font-bold"
+                            :class="inspectedStore.delivery.freeDeliveryUnlocked ? 'text-[#B91C1C]' : 'text-[#4A463F]'"
                             x-text="`(${inspectedStore.delivery.note})`"></span>
                     </span>
-                    <span class="shrink-0 font-extrabold"
-                          :class="inspectedStore.delivery.fee === 0 ? 'text-[#15803D]' : 'text-[#18181B]'"
+                    <span class="font-num shrink-0 font-bold"
                           x-text="formatBDT(inspectedStore.onlineTotal)"></span>
                   </div>
-                  <div class="flex items-center justify-between gap-2 text-[#52525B]">
+                  <div class="flex items-center justify-between gap-2 text-[#1A1A1A]">
                     <span x-text="`${inspectedStore.physicalLabel} (+${formatBDT(inspectedStore.physicalTripFee)} RT)`"></span>
-                    <span class="shrink-0 font-extrabold text-[#18181B]" x-text="formatBDT(inspectedStore.physicalTotal)"></span>
+                    <span class="font-num shrink-0 font-bold" x-text="formatBDT(inspectedStore.physicalTotal)"></span>
                   </div>
                 </div>
 
                 <!-- Missing Watchlist Items -->
                 <div x-show="inspectedStore.missingWatchlistItems.length > 0"
-                     class="rounded-xl border border-red-200 bg-[#FEF2F2] px-3 py-2 text-[11px] text-[#DC2626]">
+                     class="sketch-slip marker-red-soft px-3 py-2 text-[13px] text-[#B91C1C]">
                   <span class="font-bold">Missing watchlist items:</span>
                   <span x-text="inspectedStore.missingWatchlistItems.map(i => formatMissingLabel(i)).join(', ')"></span>
                 </div>
 
                 <!-- Unlisted Promo-Only Fallback Matches (Kept Separate From Regular Totals) -->
                 <div x-show="inspectedStore.promoOnlyItems.length > 0"
-                     class="space-y-2 border-t border-[#E3E7DD] pt-2.5">
+                     class="space-y-2 border-t-2 border-dashed border-[#1A1A1A]/30 pt-2.5">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#B45309]">
+                    <span class="font-signage text-[14px] uppercase text-[#B91C1C]">
                       Promo-only match (regular price unknown)
                     </span>
-                    <span class="text-[11px] font-bold text-[#B45309] tabular-nums shrink-0"
+                    <span class="font-num text-[12px] font-bold text-[#B91C1C] shrink-0"
                           x-text="`Separate: ${formatBDT(inspectedStore.promoOnlySubtotal)}`"></span>
                   </div>
-                  <p class="text-[11px] text-[#52525B] leading-tight">
+                  <p class="text-[13px] text-[#4A463F] leading-tight">
                     Not in the 18-item watchlist — excluded from regular-price totals and delivery thresholds above.
                   </p>
 
                   <template x-for="pm in inspectedStore.promoOnlyItems" :key="'promo-' + inspectedStore.storeId + '-' + pm.lineId">
-                    <article class="rounded-xl border border-amber-300/70 bg-[#FEF3C7]/60 p-3 space-y-1.5">
+                    <article class="sketch-slip marker-amber p-3 space-y-1.5">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="rounded-full border border-amber-300 bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#B45309] leading-none">
+                        <span class="sketch-badge-ink bg-[#FFFDF8] px-2 py-0.5 text-[11px] font-bold text-[#B91C1C] leading-none">
                           Promo-only match
                         </span>
-                        <div class="flex items-center gap-1">
+                        <div class="flex items-center gap-1.5">
                           <span x-show="pm.checkExpiryWarning"
-                                class="rounded-full border border-amber-300 bg-white px-2 py-0.5 text-[10px] font-bold text-[#B45309] leading-none">
-                            Check expiry / terms
+                                class="sketch-badge-ink bg-[#FFFDF8] px-2 py-0.5 text-[11px] font-bold text-[#1A1A1A] leading-none">
+                            Check expiry
                           </span>
-                          <span class="rounded-full border border-[#86EFAC] bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-extrabold text-[#166534] leading-none tabular-nums"
+                          <span class="price-tag price-tag-red font-num text-[10px] font-bold leading-none"
                                 x-text="`-${formatPct(pm.discountPct)}`"></span>
                         </div>
                       </div>
@@ -1442,9 +1817,9 @@
                         <a :href="pm.url"
                            target="_blank"
                            rel="noopener noreferrer"
-                           class="text-[13px] font-bold text-[#18181B] underline decoration-amber-400 underline-offset-2 hover:text-[#B45309] min-w-0"
+                           class="text-[15px] font-bold text-[#1A1A1A] underline decoration-2 underline-offset-2 hover:text-[#B91C1C] min-w-0"
                            x-text="pm.name"></a>
-                        <span class="shrink-0 text-[13px] font-black text-[#B45309] tabular-nums"
+                        <span class="font-num shrink-0 text-[15px] font-bold text-[#B91C1C]"
                               x-text="formatBDT(pm.lineSubtotal)"></span>
                       </div>
                     </article>
@@ -1453,8 +1828,8 @@
 
                 <!-- Missing Unlisted Items -->
                 <div x-show="inspectedStore.missingUnlistedItems.length > 0"
-                     class="rounded-xl border border-[#E5E7EB] bg-[#F6F7F2] px-3 py-2 text-[11px] text-[#52525B]">
-                  <span class="font-bold text-[#18181B]">No promo match for:</span>
+                     class="sketch-item px-3 py-2 text-[13px] text-[#4A463F]">
+                  <span class="font-bold text-[#1A1A1A]">No promo match for:</span>
                   <span x-text="inspectedStore.missingUnlistedItems.map(i => i.rawText).join(', ')"></span>
                 </div>
               </section>
@@ -1466,76 +1841,74 @@
           <!-- completely free of 280+ hidden deal cards during typing) -->
           <!-- ======================================================== -->
           <template x-if="activeTab !== 'basket'">
-            <div class="space-y-3">
+            <div class="space-y-3.5">
 
-              <!-- Compact Net Landed Verdict Deck -->
+              <!-- Compact Net Landed Verdict Deck (Pastel Marker Cards) -->
               <section aria-label="Net Landed Store Verdicts">
-                <div class="mb-1.5 flex items-center justify-between gap-2 px-0.5">
-                  <h2 class="text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
+                <div class="mb-2 flex items-center justify-between gap-2 px-0.5">
+                  <h2 class="font-signage text-[17px] uppercase text-[#1A1A1A]">
                     Net Landed Verdict
                   </h2>
-                  <span class="text-[11px] font-semibold text-[#71717A] tabular-nums">
+                  <span class="font-num text-[12px] font-bold text-[#4A463F]">
                     <span x-text="okStoreCount"></span>/<span x-text="storeSummaries.length"></span> live
                   </span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-2 gap-2.5">
                   <template x-for="store in orderedStoreSummaries" :key="store.store_id">
                     <button type="button"
                             @click="handleVerdictTileClick(store)"
-                            class="flex min-h-[44px] flex-col justify-between rounded-2xl border bg-white p-3 text-left transition active:scale-[0.98] min-w-0 shadow-[0_1px_3px_rgba(24,24,27,0.04)]"
+                            class="sketch-card sketch-press flex min-h-[44px] flex-col justify-between p-3 text-left min-w-0"
                             :class="[
-                              store.status === 'ok' && store.worth_the_trip
-                                ? 'border-[#BBF7D0] hover:border-[#86EFAC]'
-                                : store.status === 'ok'
-                                  ? 'border-amber-200 hover:border-amber-300'
-                                  : 'border-red-200 bg-[#FEF2F2]/60 hover:border-red-300',
+                              store.status === 'failed'
+                                ? 'marker-red-soft'
+                                : getStoreMeta(store.store_id).cardClass,
                               selectedStore === store.store_id && activeTab !== 'stores'
-                                ? 'ring-2 ring-[#166534] ring-offset-1 ring-offset-[#F6F7F2]'
+                                ? 'sketch-selected-ring'
                                 : ''
                             ]">
                       <!-- Tile Row 1: Store Name & Verdict Badge -->
                       <div class="flex items-center justify-between gap-1 w-full min-w-0">
-                        <span class="truncate text-[12px] font-extrabold text-[#18181B] leading-tight"
+                        <span class="font-signage truncate text-[16px] uppercase text-[#1A1A1A] leading-tight"
                               x-text="getStoreMeta(store.store_id).name"></span>
 
                         <span x-show="store.status === 'ok' && store.worth_the_trip"
-                              class="shrink-0 whitespace-nowrap rounded-full bg-[#DCFCE7] px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wide text-[#166534] leading-none">
+                              class="sketch-badge-ink shrink-0 whitespace-nowrap bg-[#D9F99D] px-1.5 py-0.5 text-[10px] font-bold text-[#1A1A1A] leading-none">
                           Worth it
                         </span>
                         <span x-show="store.status === 'ok' && !store.worth_the_trip"
-                              class="shrink-0 whitespace-nowrap rounded-full bg-[#FEF3C7] px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wide text-[#B45309] leading-none">
+                              class="sketch-badge-ink shrink-0 whitespace-nowrap bg-[#FFFDF8] px-1.5 py-0.5 text-[10px] font-bold text-[#1A1A1A] leading-none">
                           Skip
                         </span>
                         <span x-show="store.status === 'failed'"
-                              class="shrink-0 whitespace-nowrap rounded-full bg-[#FEF2F2] border border-red-200 px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wide text-[#DC2626] leading-none">
+                              class="signage-stamp shrink-0 whitespace-nowrap px-1.5 py-0.5 text-[10px] leading-none">
                           Failed
                         </span>
                       </div>
 
-                      <!-- Tile Row 2: Net Value -->
+                      <!-- Tile Row 2: Crisp Space Grotesk Net Value -->
                       <div class="mt-2 flex items-baseline justify-between gap-1 w-full min-w-0">
-                        <span class="text-[17px] font-black tracking-tight tabular-nums leading-none"
-                              :class="store.net_trip_value > 0 ? 'text-[#166534]' : (store.status === 'failed' ? 'text-[#DC2626]' : 'text-[#B45309]')"
+                        <span class="font-num text-[19px] font-bold tracking-tight leading-none"
+                              :class="store.status === 'failed' ? 'text-[#B91C1C]' : 'text-[#1A1A1A]'"
                               x-text="formatSignedBDT(store.net_trip_value)"></span>
-                        <span class="text-[10px] font-semibold text-[#71717A] shrink-0"
+                        <span class="text-[12px] font-bold text-[#4A463F] shrink-0"
                               x-text="store.status === 'failed' ? 'Skip' : 'net'"></span>
                       </div>
 
                       <!-- Tile Row 3: Savings vs Transport / Error -->
                       <div class="mt-1.5 w-full min-w-0">
                         <template x-if="store.status === 'ok'">
-                          <p class="truncate text-[11px] text-[#52525B] tabular-nums">
-                            Save <span class="font-bold text-[#18181B]" x-text="formatBDT(store.staple_savings_total)"></span>
+                          <p class="truncate text-[12px] text-[#1A1A1A]">
+                            Save <span class="font-num font-bold" x-text="formatBDT(store.staple_savings_total)"></span>
                             · <span x-text="getStoreMeta(store.store_id).transportLabel"></span>
-                            <span class="font-semibold text-[#18181B]" x-text="formatBDT(store.transport_cost)"></span>
+                            <span class="font-num font-bold" x-text="formatBDT(store.transport_cost)"></span>
                           </p>
                         </template>
                         <template x-if="store.status === 'failed'">
-                          <p class="flex items-center gap-1 text-[11px] font-medium text-[#DC2626] min-w-0">
+                          <p class="flex items-center gap-1 text-[12px] font-bold text-[#B91C1C] min-w-0">
                             <span class="truncate min-w-0" x-text="store.error_message || 'Scrape failed'"></span>
-                            <span class="shrink-0 text-red-300">·</span>
-                            <span class="shrink-0 tabular-nums" x-text="formatBDT(store.transport_cost)"></span>
+                            <span class="shrink-0">·</span>
+                            <span class="font-num shrink-0" x-text="formatBDT(store.transport_cost)"></span>
                           </p>
                         </template>
                       </div>
@@ -1551,48 +1924,49 @@
                   <section class="space-y-2.5" aria-label="Search and filter deals">
                     <div class="relative">
                       <svg xmlns="http://www.w3.org/2000/svg"
-                           class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#71717A]"
-                           fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                           class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1A1A1A]"
+                           fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="6.8" />
+                        <path d="M16.2 16.2L20.5 20.5" />
                       </svg>
                       <input type="search"
                              x-model.debounce.150ms="searchQuery"
                              placeholder="Search rice, atta, oil, dal, potato…"
                              aria-label="Search deals"
-                             class="min-h-[44px] w-full rounded-2xl border border-[#E3E7DD] bg-white py-2.5 pl-10 pr-11 text-[14px] text-[#18181B] placeholder-[#71717A] outline-none transition shadow-[0_1px_2px_rgba(24,24,27,0.03)] focus:border-[#15803D] focus:ring-2 focus:ring-[#DCFCE7]" />
+                             class="sketch-input min-h-[44px] w-full py-2.5 pl-10 pr-11 text-[15px]" />
                       <button type="button"
                               x-show="searchQuery.length > 0"
                               @click="searchQuery = ''"
                               aria-label="Clear search"
-                              class="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#F6F7F2] text-base font-bold text-[#52525B] hover:bg-[#E3E7DD] hover:text-[#18181B]">
+                              class="sketch-badge-ink absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center bg-[#FAF7F0] text-[16px] font-bold text-[#1A1A1A]">
                         ×
                       </button>
                     </div>
 
-                    <!-- Store Filter Chips -->
-                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <!-- Chunky Ink-Outlined Pill Store Filter Chips -->
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 pt-0.5 px-0.5">
                       <button type="button"
                               @click="selectedStore = 'all'"
-                              class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-bold transition active:scale-95"
+                              class="sketch-pill inline-flex min-h-[44px] shrink-0 items-center gap-1.5 px-3.5 text-[14px] font-bold"
                               :class="selectedStore === 'all'
-                                ? 'border-[#166534] bg-[#166534] text-white'
-                                : 'border-[#E3E7DD] bg-white text-[#52525B] hover:text-[#18181B]'">
+                                ? 'bg-[#D9F99D] text-[#1A1A1A]'
+                                : 'bg-[#FFFDF8] text-[#4A463F]'">
                         All
-                        <span class="text-[11px] opacity-85 tabular-nums" x-text="activeTabDeals.length"></span>
+                        <span class="font-num text-[12px] font-bold" x-text="activeTabDeals.length"></span>
                       </button>
 
                       <template x-for="store in orderedStoreSummaries" :key="'chip-' + store.store_id">
                         <button type="button"
                                 @click="selectedStore = store.store_id"
-                                class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-bold transition active:scale-95"
+                                class="sketch-pill inline-flex min-h-[44px] shrink-0 items-center gap-1.5 px-3.5 text-[14px] font-bold"
                                 :class="selectedStore === store.store_id
-                                  ? 'border-[#166534] bg-[#166534] text-white'
+                                  ? 'bg-[#D9F99D] text-[#1A1A1A]'
                                   : store.status === 'failed'
-                                    ? 'border-red-200 bg-[#FEF2F2] text-[#DC2626]'
-                                    : 'border-[#E3E7DD] bg-white text-[#52525B] hover:text-[#18181B]'">
-                          <span x-show="store.status === 'failed'" class="h-1.5 w-1.5 rounded-full bg-[#DC2626]"></span>
+                                    ? 'bg-[#FEE2E2] text-[#B91C1C]'
+                                    : 'bg-[#FFFDF8] text-[#1A1A1A]'">
+                          <span x-show="store.status === 'failed'" class="h-2 w-2 rounded-full bg-[#B91C1C] border border-[#1A1A1A]"></span>
                           <span x-text="getStoreMeta(store.store_id).name"></span>
-                          <span class="text-[11px] opacity-80 tabular-nums" x-text="storeDealCountInTab(store.store_id)"></span>
+                          <span class="font-num text-[12px] font-bold opacity-80" x-text="storeDealCountInTab(store.store_id)"></span>
                         </button>
                       </template>
                     </div>
@@ -1600,14 +1974,14 @@
                     <!-- Sort & Results Count Row -->
                     <div class="flex items-center justify-between gap-2 min-w-0">
                       <div class="flex items-center gap-2 min-w-0">
-                        <p class="truncate text-[12px] text-[#52525B] tabular-nums">
-                          Showing <span class="font-extrabold text-[#18181B]" x-text="filteredDeals.length"></span>
-                          of <span x-text="activeTabDeals.length"></span> deals
+                        <p class="truncate text-[14px] text-[#4A463F]">
+                          Showing <span class="font-num font-bold text-[#1A1A1A]" x-text="filteredDeals.length"></span>
+                          of <span class="font-num" x-text="activeTabDeals.length"></span> deals
                         </p>
                         <button type="button"
                                 x-show="hasActiveFilters"
                                 @click="resetFilters()"
-                                class="shrink-0 min-h-[36px] px-1.5 text-[12px] font-bold text-[#15803D] hover:underline">
+                                class="shrink-0 min-h-[36px] px-1.5 text-[14px] font-bold text-[#B91C1C] underline decoration-2 underline-offset-2">
                           Reset
                         </button>
                       </div>
@@ -1615,7 +1989,7 @@
                       <label class="flex items-center shrink-0">
                         <span class="sr-only">Sort deals</span>
                         <select x-model="sortBy"
-                                class="rounded-xl border border-[#E3E7DD] bg-white px-3 py-3.5 text-[12px] font-bold leading-4 text-[#18181B] outline-none shadow-[0_1px_2px_rgba(24,24,27,0.03)] focus:border-[#15803D] focus:ring-2 focus:ring-[#DCFCE7]">
+                                class="sketch-select min-h-[44px] pl-3 py-2 text-[14px] font-bold">
                           <option value="discount_pct">Best % Off</option>
                           <option value="discount_amount">Biggest ৳ Off</option>
                           <option value="sale_price">Lowest Price</option>
@@ -1631,10 +2005,10 @@
                       <a :href="deal.url"
                          target="_blank"
                          rel="noopener noreferrer"
-                         class="flex items-start gap-3 rounded-2xl border border-[#E3E7DD] bg-white p-3 transition hover:border-[#86EFAC] active:scale-[0.99] min-w-0 shadow-[0_1px_3px_rgba(24,24,27,0.04)]">
+                         class="sketch-card sketch-press flex items-start gap-3 p-3 min-w-0">
 
                         <!-- Product Thumbnail -->
-                        <div class="relative flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E5E7EB] bg-white">
+                        <div class="sketch-slip relative flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden">
                           <template x-if="deal.image_url && !brokenImages[dealKey(deal)]">
                             <img :src="deal.image_url"
                                  :alt="deal.name"
@@ -1644,9 +2018,11 @@
                                  class="h-full w-full object-contain p-1" />
                           </template>
                           <template x-if="!deal.image_url || brokenImages[dealKey(deal)]">
-                            <div class="flex h-full w-full items-center justify-center bg-[#F6F7F2] text-[#71717A]">
-                              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h13m-9 0a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z" />
+                            <div class="flex h-full w-full items-center justify-center bg-[#FAF7F0] text-[#4A463F]">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 10h14l-1.5 9h-11L5 10z" />
+                                <path d="M8.5 10l2.5-5" />
+                                <path d="M15.5 10l-2.5-5" />
                               </svg>
                             </div>
                           </template>
@@ -1654,42 +2030,40 @@
 
                         <!-- Card Body -->
                         <div class="flex flex-1 flex-col gap-1.5 min-w-0">
-                          <!-- Row 1: Badges + % OFF -->
+                          <!-- Row 1: Store Pill + Pointed Price-Tag % OFF -->
                           <div class="flex items-center justify-between gap-1.5 min-w-0">
-                            <div class="flex items-center gap-1 min-w-0">
-                              <span class="inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 text-[10px] font-bold leading-none"
+                            <div class="flex items-center gap-1.5 min-w-0">
+                              <span class="sketch-badge-ink inline-flex shrink-0 items-center px-2 py-0.5 text-[11px] font-bold leading-none"
                                     :class="getStoreMeta(deal.store_id).badgeClass"
                                     x-text="getStoreMeta(deal.store_id).name"></span>
                               <span x-show="activeTab === 'top' && deal.is_staple"
-                                    class="inline-flex shrink-0 items-center rounded-md border border-[#BBF7D0] bg-[#ECFDF5] px-1.5 py-0.5 text-[10px] font-bold text-[#166534] leading-none">
+                                    class="sketch-badge-ink inline-flex shrink-0 items-center bg-[#D9F99D] px-2 py-0.5 text-[11px] font-bold text-[#1A1A1A] leading-none">
                                 Staple
                               </span>
                             </div>
 
-                            <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-none tabular-nums"
-                                  :class="deal.discount_pct > 25
-                                    ? 'bg-[#FEF3C7] border border-amber-300 text-[#B45309]'
-                                    : 'bg-[#DCFCE7] border border-[#86EFAC] text-[#166534]'"
+                            <span class="price-tag font-num shrink-0 text-[11px] font-bold leading-none"
+                                  :class="deal.discount_pct > 25 ? 'price-tag-red' : 'price-tag-lime'"
                                   x-text="`-${formatPct(deal.discount_pct)}`"></span>
                           </div>
 
                           <!-- Row 2: Product Name -->
-                          <h3 class="line-clamp-2 text-[13px] font-bold leading-snug text-[#18181B]"
+                          <h3 class="line-clamp-2 text-[15px] font-bold leading-snug text-[#1A1A1A]"
                               x-text="deal.name"></h3>
 
-                          <!-- Row 3: Price + Savings + Unit Price -->
+                          <!-- Row 3: Space Grotesk Price + Savings + Unit Price -->
                           <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
                             <div class="flex items-baseline gap-1.5 min-w-0">
-                              <span class="text-[15px] font-black text-[#18181B] tabular-nums"
+                              <span class="font-num text-[16px] font-bold text-[#1A1A1A]"
                                     x-text="formatBDT(deal.sale_price)"></span>
-                              <span class="text-[11px] text-[#71717A] line-through tabular-nums"
+                              <span class="font-num text-[12px] text-[#7A7366] line-through"
                                     x-text="formatBDT(deal.regular_price)"></span>
-                              <span class="text-[11px] font-bold text-[#15803D] tabular-nums"
+                              <span class="font-num text-[12px] font-bold text-[#B91C1C]"
                                     x-text="`Save ${formatBDT(deal.discount_amount)}`"></span>
                             </div>
 
                             <span x-show="formatUnitPrice(deal)"
-                                  class="shrink-0 rounded-md border border-[#E5E7EB] bg-[#F6F7F2] px-1.5 py-0.5 text-[10px] font-bold text-[#52525B] tabular-nums leading-none"
+                                  class="sketch-badge-ink font-num shrink-0 bg-[#FAF7F0] px-1.5 py-0.5 text-[10px] font-bold text-[#1A1A1A] leading-none"
                                   x-text="formatUnitPrice(deal)"></span>
                           </div>
                         </div>
@@ -1698,13 +2072,13 @@
 
                     <!-- Empty State -->
                     <div x-show="filteredDeals.length === 0"
-                         class="rounded-2xl border border-[#E3E7DD] bg-white px-4 py-8 text-center">
-                      <p class="text-sm font-extrabold text-[#18181B]">No matching deals</p>
-                      <p class="mt-1 text-xs text-[#52525B]">
+                         class="sketch-dashed px-4 py-8 text-center">
+                      <p class="font-signage text-[20px] uppercase text-[#1A1A1A]">No matching deals</p>
+                      <p class="mt-1 text-[14px] text-[#4A463F]">
                         <template x-if="selectedStore !== 'all' && storeSummaries.find(s => s.store_id === selectedStore)?.status === 'failed'">
                           <span>
                             <span x-text="getStoreMeta(selectedStore).name"></span> failed during the last scrape:
-                            <span class="font-semibold text-[#DC2626]" x-text="storeSummaries.find(s => s.store_id === selectedStore)?.error_message || 'Unavailable'"></span>
+                            <span class="font-bold text-[#B91C1C]" x-text="storeSummaries.find(s => s.store_id === selectedStore)?.error_message || 'Unavailable'"></span>
                           </span>
                         </template>
                         <template x-if="!(selectedStore !== 'all' && storeSummaries.find(s => s.store_id === selectedStore)?.status === 'failed')">
@@ -1714,7 +2088,7 @@
                       <button type="button"
                               x-show="hasActiveFilters"
                               @click="resetFilters()"
-                              class="mt-3 min-h-[44px] rounded-xl bg-[#166534] px-4 py-2 text-xs font-bold text-white hover:bg-[#15803D]">
+                              class="sketch-btn marker-lime mt-3 min-h-[44px] px-4 py-2 text-[14px] font-bold text-[#1A1A1A]">
                         Reset Filters
                       </button>
                     </div>
@@ -1722,112 +2096,112 @@
                 </div>
               </template>
 
-              <!-- By Store Tab: Full Verdict Breakdown -->
+              <!-- By Store Tab: Full Verdict Breakdown with Pen-Hatched Progress Bars -->
               <template x-if="activeTab === 'stores'">
                 <section class="space-y-3" aria-label="Store verdicts and break-even details">
                   <template x-for="store in orderedStoreSummaries" :key="'card-' + store.store_id">
-                    <article class="rounded-2xl border bg-white p-4 space-y-3 shadow-[0_1px_3px_rgba(24,24,27,0.05)]"
-                             :class="store.status === 'ok' && store.worth_the_trip
-                               ? 'border-[#BBF7D0]'
-                               : store.status === 'ok'
-                                 ? 'border-amber-200'
-                                 : 'border-red-200'">
-
-                      <!-- Store Header -->
-                      <div class="flex items-start justify-between gap-2 min-w-0">
+                    <article class="sketch-card overflow-hidden">
+                      <!-- Pastel Marker Header Band -->
+                      <div class="flex items-start justify-between gap-2 min-w-0 px-4 py-3 border-b-2 border-[#1A1A1A]"
+                           :class="store.status === 'failed' ? 'marker-red-soft' : getStoreMeta(store.store_id).cardClass">
                         <div class="min-w-0">
                           <div class="flex items-center gap-2 min-w-0">
-                            <span class="h-2.5 w-2.5 shrink-0 rounded-full"
+                            <span class="h-3 w-3 shrink-0 rounded-full"
                                   :class="getStoreMeta(store.store_id).dotClass"></span>
-                            <h3 class="truncate text-[15px] font-extrabold text-[#18181B]"
+                            <h3 class="font-signage truncate text-[21px] uppercase text-[#1A1A1A] leading-none"
                                 x-text="getStoreMeta(store.store_id).name"></h3>
                           </div>
-                          <p class="mt-0.5 text-[11px] font-medium text-[#52525B]">
+                          <p class="mt-1 text-[13px] text-[#1A1A1A]/80 leading-tight">
                             <span x-text="getStoreMeta(store.store_id).location"></span>
-                            <span class="mx-1 text-zinc-300">·</span>
+                            <span class="mx-1 opacity-50">·</span>
                             <span x-text="getStoreMeta(store.store_id).transportFull"></span>
                           </p>
                         </div>
 
                         <div class="flex flex-col items-end gap-1 shrink-0">
                           <span x-show="store.status === 'ok' && store.worth_the_trip"
-                                class="rounded-full bg-[#DCFCE7] border border-[#86EFAC] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#166534] leading-none">
+                                class="sketch-badge-ink bg-[#D9F99D] px-2.5 py-1 text-[11px] font-bold text-[#1A1A1A] leading-none">
                             Worth It
                           </span>
                           <span x-show="store.status === 'ok' && !store.worth_the_trip"
-                                class="rounded-full bg-[#FEF3C7] border border-amber-300 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#B45309] leading-none">
+                                class="sketch-badge-ink bg-[#FFFDF8] px-2.5 py-1 text-[11px] font-bold text-[#1A1A1A] leading-none">
                             Skip
                           </span>
                           <span x-show="store.status === 'failed'"
-                                class="rounded-full bg-[#FEF2F2] border border-red-200 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#DC2626] leading-none">
+                                class="signage-stamp px-2.5 py-1 text-[11px] leading-none">
                             Failed · Skip
                           </span>
                         </div>
                       </div>
 
-                      <!-- Failed Status Detail -->
-                      <div x-show="store.status === 'failed'"
-                           class="flex items-start gap-2 rounded-xl border border-red-200 bg-[#FEF2F2] px-3 py-2 text-[11px] text-[#DC2626]">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="mt-0.5 h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
-                        </svg>
-                        <div class="min-w-0">
-                          <span class="font-bold">Scraper error:</span>
-                          <span class="break-words" x-text="store.error_message || 'Unknown error'"></span>
+                      <!-- Card Body -->
+                      <div class="p-4 space-y-3">
+                        <!-- Failed Status Detail -->
+                        <div x-show="store.status === 'failed'"
+                             class="sketch-slip marker-red-soft flex items-start gap-2 px-3 py-2 text-[13px] text-[#B91C1C]">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="#FEF08A" stroke="#1A1A1A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3.5L2.8 19.5h18.4L12 3.5z" />
+                            <path d="M12 10v4.2" />
+                            <circle cx="12" cy="17.2" r="0.7" fill="#1A1A1A" />
+                          </svg>
+                          <div class="min-w-0">
+                            <span class="font-bold">Scraper error:</span>
+                            <span class="break-words" x-text="store.error_message || 'Unknown error'"></span>
+                          </div>
                         </div>
-                      </div>
 
-                      <!-- 3-Column Metrics Strip -->
-                      <div class="grid grid-cols-3 gap-1.5 rounded-xl border border-[#E3E7DD] bg-[#F6F7F2] p-2.5 text-center">
-                        <div class="min-w-0">
-                          <p class="truncate text-[10px] font-semibold text-[#52525B]">Staple Savings</p>
-                          <p class="mt-0.5 text-[13px] font-extrabold text-[#18181B] tabular-nums"
-                             x-text="formatBDT(store.staple_savings_total)"></p>
+                        <!-- 3-Column Metrics Strip -->
+                        <div class="sketch-item grid grid-cols-3 divide-x-2 divide-[#1A1A1A] p-2.5 text-center">
+                          <div class="min-w-0 px-1">
+                            <p class="truncate text-[12px] font-bold text-[#4A463F]">Staple Savings</p>
+                            <p class="font-num mt-0.5 text-[14px] font-bold text-[#1A1A1A]"
+                               x-text="formatBDT(store.staple_savings_total)"></p>
+                          </div>
+                          <div class="min-w-0 px-1">
+                            <p class="truncate text-[12px] font-bold text-[#4A463F]"
+                               x-text="getStoreMeta(store.store_id).transportLabel"></p>
+                            <p class="font-num mt-0.5 text-[14px] font-bold text-[#4A463F]"
+                               x-text="`-${formatBDT(store.transport_cost)}`"></p>
+                          </div>
+                          <div class="min-w-0 px-1">
+                            <p class="truncate text-[12px] font-bold text-[#4A463F]">Net Landed</p>
+                            <p class="font-num mt-0.5 text-[14px] font-bold"
+                               :class="store.net_trip_value > 0 ? 'text-[#1A1A1A]' : 'text-[#B91C1C]'"
+                               x-text="formatSignedBDT(store.net_trip_value)"></p>
+                          </div>
                         </div>
-                        <div class="min-w-0 border-x border-[#E3E7DD] px-1">
-                          <p class="truncate text-[10px] font-semibold text-[#52525B]"
-                             x-text="getStoreMeta(store.store_id).transportLabel"></p>
-                          <p class="mt-0.5 text-[13px] font-extrabold text-[#52525B] tabular-nums"
-                             x-text="`-${formatBDT(store.transport_cost)}`"></p>
-                        </div>
-                        <div class="min-w-0">
-                          <p class="truncate text-[10px] font-semibold text-[#52525B]">Net Landed</p>
-                          <p class="mt-0.5 text-[13px] font-black tabular-nums"
-                             :class="store.net_trip_value > 0 ? 'text-[#166534]' : (store.status === 'failed' ? 'text-[#DC2626]' : 'text-[#B45309]')"
-                             x-text="formatSignedBDT(store.net_trip_value)"></p>
-                        </div>
-                      </div>
 
-                      <!-- Break-even Bar -->
-                      <div class="space-y-1.5">
-                        <div class="h-2 w-full overflow-hidden rounded-full bg-[#E5E7EB]">
-                          <div class="h-full rounded-full transition-all duration-300"
-                               :class="store.status === 'ok' && store.worth_the_trip
-                                 ? 'bg-[#15803D]'
-                                 : store.status === 'ok'
-                                   ? 'bg-[#D97706]'
-                                   : 'bg-[#DC2626]/40'"
-                               :style="`width: ${breakEvenPct(store)}%`"></div>
+                        <!-- Hand-Drawn Pen-Hatched Break-Even Progress Bar -->
+                        <div class="space-y-1.5">
+                          <div class="h-4 w-full overflow-hidden rounded-full border-2 border-[#1A1A1A] bg-[#FAF7F0]">
+                            <div class="marker-hatch-bar h-full transition-all duration-300 border-r-2 border-[#1A1A1A]"
+                                 :class="store.status === 'ok' && store.worth_the_trip
+                                   ? 'bg-[#D9F99D]'
+                                   : store.status === 'ok'
+                                     ? 'bg-[#FEF08A]'
+                                     : 'bg-[#FCA5A5]'"
+                                 :style="`width: ${breakEvenPct(store)}%`"></div>
+                          </div>
+                          <p class="text-[13px] font-bold text-[#4A463F]" x-text="breakEvenNote(store)"></p>
                         </div>
-                        <p class="text-[11px] font-medium text-[#52525B]" x-text="breakEvenNote(store)"></p>
-                      </div>
 
-                      <!-- Footer -->
-                      <div class="flex items-center justify-between gap-2 border-t border-[#E3E7DD] pt-3">
-                        <p class="text-[12px] text-[#52525B] tabular-nums">
-                          <span class="font-extrabold text-[#18181B]" x-text="store.deal_count"></span> deals
-                          <span class="mx-1 text-zinc-300">·</span>
-                          <span class="font-extrabold text-[#18181B]" x-text="storeStapleCount(store.store_id)"></span> staples
-                        </p>
-                        <button type="button"
-                                @click="browseStoreDeals(store)"
-                                :disabled="store.deal_count === 0"
-                                class="min-h-[44px] rounded-xl px-4 text-[12px] font-bold transition active:scale-95"
-                                :class="store.deal_count > 0
-                                  ? 'bg-[#166534] text-white hover:bg-[#15803D]'
-                                  : 'cursor-not-allowed border border-[#E5E7EB] bg-[#F6F7F2] text-[#71717A]'">
-                          <span x-text="store.deal_count > 0 ? 'Browse deals →' : 'No deals'"></span>
-                        </button>
+                        <!-- Footer -->
+                        <div class="flex items-center justify-between gap-2 border-t-2 border-dashed border-[#1A1A1A]/25 pt-3">
+                          <p class="text-[14px] text-[#4A463F]">
+                            <span class="font-num font-bold text-[#1A1A1A]" x-text="store.deal_count"></span> deals
+                            <span class="mx-1 opacity-50">·</span>
+                            <span class="font-num font-bold text-[#1A1A1A]" x-text="storeStapleCount(store.store_id)"></span> staples
+                          </p>
+                          <button type="button"
+                                  @click="browseStoreDeals(store)"
+                                  :disabled="store.deal_count === 0"
+                                  class="sketch-btn min-h-[44px] px-4 text-[14px] font-bold"
+                                  :class="store.deal_count > 0
+                                    ? 'bg-[#D9F99D] text-[#1A1A1A]'
+                                    : 'cursor-not-allowed bg-[#FAF7F0] text-[#7A7366] shadow-none'">
+                            <span x-text="store.deal_count > 0 ? 'Browse deals →' : 'No deals'"></span>
+                          </button>
+                        </div>
                       </div>
                     </article>
                   </template>

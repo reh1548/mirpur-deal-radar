@@ -1,4 +1,4 @@
-const SHELL_CACHE = "mirpur-deal-radar-shell-v3";
+const SHELL_CACHE = "mirpur-deal-radar-shell-v4";
 const DATA_CACHE = "mirpur-deal-radar-data-v1";
 const SHELL_ASSETS = [
   "./",
@@ -10,21 +10,24 @@ const SHELL_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_ASSETS))
+    caches.open(SHELL_CACHE)
+      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   const allowed = new Set([SHELL_CACHE, DATA_CACHE]);
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => !allowed.has(key))
-          .map((key) => caches.delete(key))
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => !allowed.has(key))
+            .map((key) => caches.delete(key))
+        )
       )
-    ).then(() => self.clients.claim())
+      .then(() => self.clients.claim())
   );
 });
 
@@ -36,7 +39,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Do not intercept cross-origin requests (CDNs, product thumbnails)
+  // Do not intercept cross-origin requests (CDNs, fonts, product thumbnails)
   if (url.origin !== self.location.origin) {
     return;
   }
@@ -53,33 +56,34 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(() =>
-          caches.open(DATA_CACHE).then((cache) => cache.match(request))
+          caches.open(DATA_CACHE)
+            .then((cache) => cache.match(request))
             .then((cached) => cached || caches.match(request))
         )
     );
     return;
   }
 
-  // Cache-first for same-origin app shell assets
+  // Network-first for same-origin app shell assets so UI updates appear immediately
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) {
-        return cached;
-      }
-      return fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => {
-          if (request.mode === "navigate") {
-            return caches.match("./index.html");
-          }
-          return undefined;
-        });
-    })
+    fetch(request)
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(SHELL_CACHE).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.open(SHELL_CACHE)
+          .then((cache) => cache.match(request))
+          .then((cached) => {
+            if (cached) return cached;
+            if (request.mode === "navigate") {
+              return caches.match("./index.html").then((idx) => idx || caches.match("./"));
+            }
+            return caches.match(request);
+          })
+      )
   );
 });

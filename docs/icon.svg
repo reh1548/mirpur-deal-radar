@@ -1,40 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="basilBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#15803d"/>
-      <stop offset="100%" stop-color="#166534"/>
-    </linearGradient>
-    <linearGradient id="sweep" x1="50%" y1="50%" x2="88%" y2="16%">
-      <stop offset="0%" stop-color="#bbf7d0" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#dcfce7" stop-opacity="0"/>
-    </linearGradient>
+    <clipPath id="radarClip">
+      <circle cx="256" cy="256" r="172"/>
+    </clipPath>
+    <pattern id="markerHatch" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="28" stroke="#FFFDF8" stroke-width="8" stroke-opacity="0.5"/>
+    </pattern>
   </defs>
 
-  <rect width="512" height="512" rx="112" fill="url(#basilBg)"/>
-  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#dcfce7" stroke-opacity="0.22" stroke-width="5"/>
+  <!-- Outer cream sticker with hard offset ink shadow -->
+  <rect x="26" y="28" width="468" height="468" rx="108" fill="#1A1A1A"/>
+  <rect x="16" y="16" width="468" height="468" rx="106" fill="#FAF7F0" stroke="#1A1A1A" stroke-width="18" stroke-linejoin="round"/>
 
-  <!-- Radar Rings -->
-  <circle cx="256" cy="256" r="174" fill="none" stroke="#dcfce7" stroke-opacity="0.28" stroke-width="6"/>
-  <circle cx="256" cy="256" r="124" fill="none" stroke="#dcfce7" stroke-opacity="0.44" stroke-width="6"/>
-  <circle cx="256" cy="256" r="76" fill="#ecfdf5" fill-opacity="0.18" stroke="#bbf7d0" stroke-opacity="0.8" stroke-width="6"/>
+  <!-- Highlighter lime radar badge shadow & fill -->
+  <circle cx="262" cy="264" r="172" fill="#1A1A1A"/>
+  <circle cx="256" cy="256" r="172" fill="#D9F99D"/>
 
-  <!-- Crosshairs -->
-  <line x1="256" y1="68" x2="256" y2="444" stroke="#dcfce7" stroke-opacity="0.18" stroke-width="3"/>
-  <line x1="68" y1="256" x2="444" y2="256" stroke="#dcfce7" stroke-opacity="0.18" stroke-width="3"/>
+  <!-- Clipped marker stripes & sweep wedge -->
+  <g clip-path="url(#radarClip)">
+    <rect x="80" y="80" width="352" height="352" fill="url(#markerHatch)"/>
+    <path d="M256 256 L256 76 A180 180 0 0 1 404 148 Z" fill="#FEF08A" stroke="#1A1A1A" stroke-width="8" stroke-linejoin="round"/>
+  </g>
 
-  <!-- Radar Sweep -->
-  <path d="M256 256 L256 82 A174 174 0 0 1 396 154 Z" fill="url(#sweep)"/>
-  <line x1="256" y1="256" x2="380" y2="132" stroke="#dcfce7" stroke-width="5" stroke-linecap="round"/>
+  <!-- Hand-inked outer radar border -->
+  <path d="M256 83 C352 81, 429 156, 428 256 C427 355, 351 430, 254 429 C158 428, 82 352, 84 254 C86 157, 160 85, 256 83 Z"
+        fill="none" stroke="#1A1A1A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Detected Deal Blip -->
-  <circle cx="348" cy="166" r="13" fill="#fef3c7"/>
-  <circle cx="348" cy="166" r="22" fill="none" stroke="#fef3c7" stroke-opacity="0.48" stroke-width="4"/>
+  <!-- Dashed crosshairs -->
+  <line x1="256" y1="88" x2="256" y2="424" stroke="#1A1A1A" stroke-width="6" stroke-dasharray="14 14" stroke-linecap="round" opacity="0.45"/>
+  <line x1="88" y1="256" x2="424" y2="256" stroke="#1A1A1A" stroke-width="6" stroke-dasharray="14 14" stroke-linecap="round" opacity="0.45"/>
 
-  <!-- Taka Emblem -->
-  <text x="256" y="294"
+  <!-- Organic inner radar rings -->
+  <path d="M256 132 C325 131, 381 186, 380 256 C379 326, 323 381, 255 380 C186 379, 131 324, 132 255 C133 187, 187 133, 256 132 Z"
+        fill="none" stroke="#1A1A1A" stroke-width="9" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Cream sticker center disc -->
+  <circle cx="256" cy="256" r="84" fill="#FFFDF8" stroke="#1A1A1A" stroke-width="12"/>
+
+  <!-- Radar sweep arm -->
+  <line x1="256" y1="256" x2="378" y2="138" stroke="#1A1A1A" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Terracotta deal blip -->
+  <circle cx="346" cy="166" r="24" fill="#B91C1C" stroke="#1A1A1A" stroke-width="10"/>
+  <circle cx="340" cy="159" r="6" fill="#FFFDF8"/>
+
+  <!-- Bold inked Taka emblem -->
+  <text x="256" y="302"
         text-anchor="middle"
-        font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-        font-size="112"
+        font-family="'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+        font-size="126"
         font-weight="800"
-        fill="#ffffff">৳</text>
+        fill="#1A1A1A">৳</text>
 </svg>
