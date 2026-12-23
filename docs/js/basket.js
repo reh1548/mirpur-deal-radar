@@ -488,6 +488,10 @@
     }
   ];
 
+  const DEFAULT_SHOP_URLS = Object.freeze(
+    Object.fromEntries(DEFAULT_STORES.map((s) => [s.store_id, s.shop_url]))
+  );
+
   const UNIT_TYPE_TO_BASE = {
     weight: "kg",
     volume: "l",
@@ -1701,7 +1705,7 @@
     return {
       storeId,
       displayName: storeConfig.display_name || storeId,
-      shopUrl: storeConfig.shop_url || null,
+      shopUrl: storeConfig.shop_url || DEFAULT_SHOP_URLS[storeId] || null,
       location: storeConfig.location || "Mirpur",
       status,
       errorMessage,
@@ -1812,6 +1816,8 @@
         winner = {
           storeId: topStore.storeId,
           displayName: topStore.displayName,
+          shopUrl: topStore.shopUrl,
+          onlineOnly: topStore.onlineOnly,
           mode: "online",
           headline: `Promo-only match at ${topStore.displayName}`,
           cashTotal: topStore.promoOnlySubtotal,
@@ -1948,6 +1954,7 @@
     BRANCH_WARNING_TEXT,
     WATCHLIST_CATALOG,
     DEFAULT_STORES,
+    DEFAULT_SHOP_URLS,
     parseBasketText,
     resolveProductPack,
     computePackFit,

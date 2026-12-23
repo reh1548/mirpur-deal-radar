@@ -489,3 +489,65 @@ test("performance: pre-indexed 6-item basket evaluates in under 25ms and matches
   assert.ok(elapsed6Ms < 25, `expected 6-item pre-indexed eval < 25ms, got ${elapsed6Ms.toFixed(2)}ms`);
   assert.ok(elapsedPartialMs < 25, `expected partial-token pre-indexed eval < 25ms, got ${elapsedPartialMs.toFixed(2)}ms`);
 });
+
+test("shopUrl is populated on all stores, standard winners, promo-only winners, and falls back when omitted", () => {
+  // All 6 default stores, DEFAULT_SHOP_URLS, and live deals.json entries have https:// URLs
+  assert.equal(BasketEngine.DEFAULT_STORES.length, 6);
+  for (const s of BasketEngine.DEFAULT_STORES) {
+    assert.ok(typeof s.shop_url === "string" && s.shop_url.startsWith("https://"), `invalid default shop_url for ${s.store_id}`);
+    assert.equal(BasketEngine.DEFAULT_SHOP_URLS[s.store_id], s.shop_url);
+  }
+  assert.equal(LIVE_DEALS.stores.length, 6);
+  for (const s of LIVE_DEALS.stores) {
+    assert.ok(typeof s.shop_url === "string" && s.shop_url.startsWith("https://"), `invalid live shop_url for ${s.store_id}`);
+  }
+
+  // Standard winner & all store results carry shopUrl
+  const stdRes = BasketEngine.evaluateBasket("2kg lal atta, 5L soybean oil", LIVE_DEALS);
+  assert.ok(stdRes.winner && stdRes.winner.shopUrl.startsWith("https://"));
+  for (const st of stdRes.stores) {
+    assert.equal(st.shopUrl, BasketEngine.DEFAULT_SHOP_URLS[st.storeId]);
+  }
+
+  // Promo-only winner carries shopUrl and onlineOnly
+  const promoPayload = makePayload({
+    top_deals: [
+      {
+        store_id: "agora",
+        external_id: "d-choc",
+        name: "Dairy Milk Chocolate 100g",
+        regular_price: 200,
+        sale_price: 120,
+        in_stock: true,
+        url: "https://agorasuperstores.com/choc",
+        image_url: null,
+        discount_amount: 80,
+        discount_pct: 40,
+        unit_qty: 0.1,
+        unit_type: "kg",
+        unit_price: 1200,
+        is_staple: false
+      }
+    ]
+  });
+  const promoRes = BasketEngine.evaluateBasket("dairy milk chocolate", promoPayload);
+  assert.equal(promoRes.isPromoOnlyBasket, true);
+  assert.equal(promoRes.winner.storeId, "agora");
+  assert.equal(promoRes.winner.shopUrl, "https://agorasuperstores.com");
+  assert.equal(promoRes.winner.onlineOnly, false);
+
+  // Fallback when payload.stores omits shop_url
+  const noShopUrlPayload = makePayload({
+    stores: BasketEngine.DEFAULT_STORES.map(({ shop_url, ...rest }) => rest),
+    watchlist_products: [
+      makeSku({ store_id: "princebazar", external_id: "p-1", watchlist_id: "sugar", name: "Sugar 1kg", current_price: 110 })
+    ]
+  });
+  const fallbackRes = BasketEngine.evaluateBasket("1kg sugar", noShopUrlPayload);
+  assert.equal(fallbackRes.winner.storeId, "princebazar");
+  assert.equal(fallbackRes.winner.shopUrl, "https://princebazarbd.com");
+  for (const st of fallbackRes.stores) {
+    assert.equal(st.shopUrl, BasketEngine.DEFAULT_SHOP_URLS[st.storeId]);
+  }
+});
+

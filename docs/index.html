@@ -385,6 +385,20 @@
       border: 1.5px solid #1A1A1A;
       border-radius: 9999px;
     }
+
+    .sketch-check-box {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #1A1A1A;
+      border-radius: 6px 8px 5px 7px / 7px 5px 8px 6px;
+      background-color: #FFFDF8;
+      box-shadow: 2px 2px 0 #1A1A1A;
+      transition: transform 80ms ease, box-shadow 80ms ease, background-color 80ms ease;
+    }
+    .sketch-check-box-checked {
+      background-color: #D9F99D;
+      box-shadow: 1px 1px 0 #1A1A1A;
+    }
   </style>
 
   <script src="./js/basket.js"></script>
@@ -392,6 +406,10 @@
     const BASKET_STORAGE_KEY = "mirpur_deal_radar_basket_v1";
     const HASSLE_STORAGE_KEY = "mirpur_deal_radar_hassle_v1";
     const SWAPS_STORAGE_KEY = "mirpur_deal_radar_swaps_v1";
+    const IN_CART_STORAGE_KEY = "mirpur_deal_radar_in_cart_v1";
+    const ACTIVE_TAB_STORAGE_KEY = "mirpur_deal_radar_active_tab_v1";
+    const INSPECTED_STORE_STORAGE_KEY = "mirpur_deal_radar_inspected_store_v1";
+    const VALID_TABS = new Set(["basket", "staples", "top", "stores"]);
     const SAMPLE_BASKET = "2kg lal atta, 5L soybean oil, 1 dozen eggs, 5kg miniket rice";
     const BASKET_DEBOUNCE_MS = 250;
     const HASSLE_DEBOUNCE_MS = 200;
@@ -427,6 +445,7 @@
     const STORE_META = {
       shwapno: {
         name: "Shwapno",
+        shopUrl: "https://www.shwapno.com",
         location: "Mirpur 10 / 11 (Bata)",
         transportLabel: "Trip",
         transportFull: "Rickshaw RT · Free Delivery ≥ ৳1,500",
@@ -436,6 +455,7 @@
       },
       meenabazar: {
         name: "Meena Bazar",
+        shopUrl: "https://meenabazaronline.com",
         location: "Mirpur 10 / 12",
         transportLabel: "Trip",
         transportFull: "Rickshaw RT · Free Pickup · Free Delivery ≥ ৳1,500",
@@ -445,6 +465,7 @@
       },
       agora: {
         name: "Agora",
+        shopUrl: "https://agorasuperstores.com",
         location: "ECB Chattar",
         transportLabel: "Trip",
         transportFull: "Rickshaw RT · Flat Delivery ৳60",
@@ -454,6 +475,7 @@
       },
       princebazar: {
         name: "Prince Bazar",
+        shopUrl: "https://princebazarbd.com",
         location: "Mirpur Block-B",
         onlineOnly: false,
         transportLabel: "Trip",
@@ -464,6 +486,7 @@
       },
       unimart: {
         name: "Unimart Online",
+        shopUrl: "https://www.unimart.online",
         location: "Dhaka Online (Gulshan-2 Hub)",
         onlineOnly: true,
         transportLabel: "Delivery",
@@ -474,6 +497,7 @@
       },
       krishibidbazaar: {
         name: "Krishibid Bazaar",
+        shopUrl: "https://krishibidbazaar.com",
         location: "Kazipara, Mirpur (Online Warehouse)",
         onlineOnly: true,
         transportLabel: "Delivery",
@@ -501,6 +525,31 @@
       }
     }
 
+    function safeSessionGet(key, fallback) {
+      try {
+        const val = window.sessionStorage.getItem(key);
+        return val === null ? fallback : val;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function safeSessionSet(key, value) {
+      try {
+        window.sessionStorage.setItem(key, value);
+      } catch {
+        // Ignore storage quota or privacy-mode errors.
+      }
+    }
+
+    function safeSessionRemove(key) {
+      try {
+        window.sessionStorage.removeItem(key);
+      } catch {
+        // Ignore storage quota or privacy-mode errors.
+      }
+    }
+
     function buildParsedWatchlistMap(result) {
       const map = Object.create(null);
       if (result && Array.isArray(result.parsedItems)) {
@@ -518,6 +567,11 @@
       const parsedHassle = Number(savedHassleRaw);
       const initialHassle = Number.isFinite(parsedHassle) && parsedHassle >= 0 ? parsedHassle : 150;
 
+      const rawActiveTab = safeSessionGet(ACTIVE_TAB_STORAGE_KEY, "basket");
+      const initialActiveTab = VALID_TABS.has(rawActiveTab) ? rawActiveTab : "basket";
+      const rawInspectedStoreId = safeSessionGet(INSPECTED_STORE_STORAGE_KEY, "").trim();
+      const initialInspectedStoreId = rawInspectedStoreId || null;
+
       let initialSwaps = {};
       try {
         const rawSwaps = safeStorageGet(SWAPS_STORAGE_KEY, "{}");
@@ -527,6 +581,17 @@
         }
       } catch {
         initialSwaps = {};
+      }
+
+      let initialInCart = {};
+      try {
+        const rawInCart = safeStorageGet(IN_CART_STORAGE_KEY, "{}");
+        const parsedInCart = JSON.parse(rawInCart);
+        if (parsedInCart && typeof parsedInCart === "object" && !Array.isArray(parsedInCart)) {
+          initialInCart = parsedInCart;
+        }
+      } catch {
+        initialInCart = {};
       }
 
       // Non-reactive closure variables: NEVER wrapped in Alpine's Proxy!
@@ -540,11 +605,12 @@
         refreshing: false,
         error: null,
         isOnline: navigator.onLine,
-        activeTab: "basket",
+        activeTab: initialActiveTab,
         selectedStore: "all",
         searchQuery: "",
         sortBy: "discount_pct",
         generatedAt: null,
+        storesById: {},
         storeSummaries: [],
         topDeals: [],
         stapleDeals: [],
@@ -556,12 +622,14 @@
         isUpdatingBasket: false,
         hassleBufferBdt: initialHassle,
         skuOverrides: initialSwaps,
-        inspectedStoreId: null,
+        inCartMap: initialInCart,
+        inspectedStoreId: initialInspectedStoreId,
         showAllChips: false,
 
         // Pre-computed reactive snapshot (replaces uncached getters!)
         basketResult: EMPTY_BASKET_RESULT,
         inspectedStore: null,
+        inspectedCartStats: { checkedCount: 0, totalCount: 0, checkedSubtotal: 0 },
         isInspectingWinner: false,
         parsedWatchlistMap: Object.create(null),
 
@@ -580,6 +648,8 @@
             safeStorageSet(BASKET_STORAGE_KEY, pendingBasketText || "");
             safeStorageSet(HASSLE_STORAGE_KEY, String(this.effectiveHassleBuffer));
             safeStorageSet(SWAPS_STORAGE_KEY, JSON.stringify(this.skuOverrides || {}));
+            safeStorageSet(IN_CART_STORAGE_KEY, JSON.stringify(this.inCartMap || {}));
+            this.persistNavState();
           });
 
           this.loadDeals(false);
@@ -605,6 +675,16 @@
             }
             const data = await response.json();
             this.generatedAt = data.generated_at || null;
+            const nextStoresById = {};
+            if (Array.isArray(data.stores)) {
+              for (let i = 0; i < data.stores.length; i++) {
+                const st = data.stores[i];
+                if (st && st.store_id) {
+                  nextStoresById[st.store_id] = st;
+                }
+              }
+            }
+            this.storesById = nextStoresById;
             this.storeSummaries = Array.isArray(data.store_summaries) ? data.store_summaries : [];
             this.topDeals = Array.isArray(data.top_deals) ? data.top_deals : [];
             this.stapleDeals = Array.isArray(data.staple_deals) ? data.staple_deals : [];
@@ -623,6 +703,111 @@
           }
         },
 
+        // --- Navigation & In-Cart Checklist Persistence ---
+
+        persistNavState() {
+          const tab = VALID_TABS.has(this.activeTab) ? this.activeTab : "basket";
+          safeSessionSet(ACTIVE_TAB_STORAGE_KEY, tab);
+          if (this.inspectedStoreId) {
+            safeSessionSet(INSPECTED_STORE_STORAGE_KEY, this.inspectedStoreId);
+          } else {
+            safeSessionRemove(INSPECTED_STORE_STORAGE_KEY);
+          }
+          safeStorageSet(BASKET_STORAGE_KEY, pendingBasketText || "");
+          safeStorageSet(IN_CART_STORAGE_KEY, JSON.stringify(this.inCartMap || {}));
+        },
+
+        setActiveTab(tab) {
+          if (!VALID_TABS.has(tab)) return;
+          this.activeTab = tab;
+          safeSessionSet(ACTIVE_TAB_STORAGE_KEY, tab);
+        },
+
+        setInspectedStoreId(storeId) {
+          this.inspectedStoreId = storeId || null;
+          if (this.inspectedStoreId) {
+            safeSessionSet(INSPECTED_STORE_STORAGE_KEY, this.inspectedStoreId);
+          } else {
+            safeSessionRemove(INSPECTED_STORE_STORAGE_KEY);
+          }
+        },
+
+        getStoreShopUrl(storeId) {
+          const liveUrl = this.storesById && this.storesById[storeId] && this.storesById[storeId].shop_url;
+          const engineUrl = window.BasketEngine && window.BasketEngine.DEFAULT_SHOP_URLS && window.BasketEngine.DEFAULT_SHOP_URLS[storeId];
+          const metaUrl = STORE_META[storeId] && STORE_META[storeId].shopUrl;
+          const candidate = liveUrl || engineUrl || metaUrl || null;
+          return typeof candidate === "string" && /^https?:\/\//i.test(candidate) ? candidate : null;
+        },
+
+        cartItemKey(line) {
+          return `${line.lineId}::${line.externalId || ""}`;
+        },
+
+        isItemInCart(storeId, line) {
+          if (!storeId || !line) return false;
+          const storeBucket = this.inCartMap && this.inCartMap[storeId];
+          return Boolean(storeBucket && storeBucket[this.cartItemKey(line)]);
+        },
+
+        toggleItemInCart(storeId, line) {
+          if (!storeId || !line) return;
+          const key = this.cartItemKey(line);
+          const nextMap = { ...(this.inCartMap || {}) };
+          const nextStoreBucket = { ...(nextMap[storeId] || {}) };
+          if (nextStoreBucket[key]) {
+            delete nextStoreBucket[key];
+          } else {
+            nextStoreBucket[key] = true;
+          }
+          if (Object.keys(nextStoreBucket).length > 0) {
+            nextMap[storeId] = nextStoreBucket;
+          } else {
+            delete nextMap[storeId];
+          }
+          this.inCartMap = nextMap;
+          safeStorageSet(IN_CART_STORAGE_KEY, JSON.stringify(nextMap));
+          this.syncInspectedCartStats();
+        },
+
+        syncInspectedCartStats() {
+          const st = this.inspectedStore;
+          if (!st) {
+            this.inspectedCartStats = { checkedCount: 0, totalCount: 0, checkedSubtotal: 0 };
+            return;
+          }
+          const storeBucket = (this.inCartMap && this.inCartMap[st.storeId]) || null;
+          let checkedCount = 0;
+          let totalCount = 0;
+          let checkedSubtotal = 0;
+
+          const matched = Array.isArray(st.matchedWatchlistItems) ? st.matchedWatchlistItems : [];
+          for (let i = 0; i < matched.length; i++) {
+            const line = matched[i];
+            totalCount++;
+            if (storeBucket && storeBucket[this.cartItemKey(line)]) {
+              checkedCount++;
+              checkedSubtotal += Number(line.lineSubtotal) || 0;
+            }
+          }
+
+          const promos = Array.isArray(st.promoOnlyItems) ? st.promoOnlyItems : [];
+          for (let i = 0; i < promos.length; i++) {
+            const pm = promos[i];
+            totalCount++;
+            if (storeBucket && storeBucket[this.cartItemKey(pm)]) {
+              checkedCount++;
+              checkedSubtotal += Number(pm.lineSubtotal) || 0;
+            }
+          }
+
+          this.inspectedCartStats = {
+            checkedCount,
+            totalCount,
+            checkedSubtotal: Math.round((checkedSubtotal + Number.EPSILON) * 100) / 100
+          };
+        },
+
         // --- Basket Optimizer Evaluation & Debounced Input ---
 
         syncDerivedBasketState(res) {
@@ -630,6 +815,9 @@
           if (res && Array.isArray(res.stores) && res.stores.length > 0) {
             if (this.inspectedStoreId) {
               inspected = res.stores.find((s) => s.storeId === this.inspectedStoreId) || null;
+              if (!inspected) {
+                this.setInspectedStoreId(null);
+              }
             }
             if (!inspected && res.winner) {
               inspected = res.stores.find((s) => s.storeId === res.winner.storeId) || null;
@@ -640,6 +828,7 @@
           }
           this.inspectedStore = inspected;
           this.isInspectingWinner = Boolean(res && res.winner && inspected && res.winner.storeId === inspected.storeId);
+          this.syncInspectedCartStats();
         },
 
         recomputeBasket(textOverride) {
@@ -774,14 +963,16 @@
         },
 
         loadSampleBasket() {
-          this.inspectedStoreId = null;
+          this.setInspectedStoreId(null);
           this.setBasketTextAndSyncInput(SAMPLE_BASKET);
         },
 
         clearBasket() {
           this.skuOverrides = {};
           safeStorageSet(SWAPS_STORAGE_KEY, "{}");
-          this.inspectedStoreId = null;
+          this.inCartMap = {};
+          safeStorageSet(IN_CART_STORAGE_KEY, "{}");
+          this.setInspectedStoreId(null);
           this.setBasketTextAndSyncInput("");
         },
 
@@ -807,7 +998,7 @@
         },
 
         inspectStore(storeId) {
-          this.inspectedStoreId = storeId;
+          this.setInspectedStoreId(storeId);
           this.syncDerivedBasketState(this.basketResult);
           const el = document.getElementById("basket-itemized-list");
           if (el) {
@@ -816,7 +1007,7 @@
         },
 
         backToWinner() {
-          this.inspectedStoreId = null;
+          this.setInspectedStoreId(null);
           this.syncDerivedBasketState(this.basketResult);
         },
 
@@ -999,7 +1190,7 @@
 
         handleVerdictTileClick(store) {
           if (store.status === "failed") {
-            this.activeTab = "stores";
+            this.setActiveTab("stores");
             return;
           }
           if (this.selectedStore === store.store_id && this.activeTab !== "stores") {
@@ -1007,7 +1198,7 @@
           } else {
             this.selectedStore = store.store_id;
             if (this.activeTab === "stores") {
-              this.activeTab = this.storeStapleCount(store.store_id) > 0 ? "staples" : "top";
+              this.setActiveTab(this.storeStapleCount(store.store_id) > 0 ? "staples" : "top");
             }
           }
         },
@@ -1016,7 +1207,7 @@
           if (!store.deal_count) return;
           this.selectedStore = store.store_id;
           this.searchQuery = "";
-          this.activeTab = this.storeStapleCount(store.store_id) > 0 ? "staples" : "top";
+          this.setActiveTab(this.storeStapleCount(store.store_id) > 0 ? "staples" : "top");
           window.scrollTo({ top: 0, behavior: "smooth" });
         },
 
@@ -1173,7 +1364,7 @@
           </template>
         </div>
         <button type="button"
-                @click="activeTab = 'stores'"
+                @click="setActiveTab('stores')"
                 class="shrink-0 min-h-[32px] px-1 text-[13px] font-bold text-[#B91C1C] underline decoration-2 underline-offset-2">
           Details
         </button>
@@ -1211,7 +1402,7 @@
           <nav aria-label="Views"
                class="sketch-tab-bar grid grid-cols-4 divide-x-2 divide-[#1A1A1A]">
             <button type="button"
-                    @click="activeTab = 'basket'"
+                    @click="setActiveTab('basket')"
                     class="flex min-h-[44px] items-center justify-center px-1 text-[15px] font-bold transition min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A1A1A]"
                     :class="activeTab === 'basket'
                       ? 'marker-lime text-[#1A1A1A]'
@@ -1220,7 +1411,7 @@
             </button>
 
             <button type="button"
-                    @click="activeTab = 'staples'"
+                    @click="setActiveTab('staples')"
                     class="flex min-h-[44px] items-center justify-center px-1 text-[15px] font-bold transition min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A1A1A]"
                     :class="activeTab === 'staples'
                       ? 'marker-lime text-[#1A1A1A]'
@@ -1229,7 +1420,7 @@
             </button>
 
             <button type="button"
-                    @click="activeTab = 'top'"
+                    @click="setActiveTab('top')"
                     class="flex min-h-[44px] items-center justify-center px-1 text-[15px] font-bold transition min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A1A1A]"
                     :class="activeTab === 'top'
                       ? 'marker-lime text-[#1A1A1A]'
@@ -1238,7 +1429,7 @@
             </button>
 
             <button type="button"
-                    @click="activeTab = 'stores'"
+                    @click="setActiveTab('stores')"
                     class="flex min-h-[44px] items-center justify-center px-1 text-[15px] font-bold transition min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A1A1A]"
                     :class="activeTab === 'stores'
                       ? 'marker-lime text-[#1A1A1A]'
@@ -1542,6 +1733,15 @@
                   <span class="font-bold">Missing:</span>
                   <span x-text="basketResult.winner.missingItems.map(i => formatMissingLabel(i)).join(', ')"></span>
                 </div>
+
+                <!-- Direct Shop Homepage Link (same-tab) -->
+                <a x-show="basketResult.winner.shopUrl || getStoreShopUrl(basketResult.winner.storeId)"
+                   :href="basketResult.winner.shopUrl || getStoreShopUrl(basketResult.winner.storeId)"
+                   @click="persistNavState()"
+                   data-shop-link="winner"
+                   class="sketch-btn inline-flex min-h-[44px] w-full items-center justify-center bg-[#FFFDF8] px-4 text-[15px] font-bold text-[#1A1A1A] hover:bg-[#FEF08A]">
+                  <span class="truncate" x-text="`Open ${basketResult.winner.displayName} Shop →`"></span>
+                </a>
               </section>
             </template>
 
@@ -1676,7 +1876,7 @@
                        aria-label="Itemized shopping list">
 
                 <!-- Header -->
-                <div class="flex items-start justify-between gap-2 min-w-0 border-b-2 border-dashed border-[#1A1A1A]/30 pb-2.5">
+                <div class="space-y-2.5 border-b-2 border-dashed border-[#1A1A1A]/30 pb-2.5">
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5">
                       <h3 class="font-signage text-[21px] uppercase text-[#1A1A1A] leading-none"
@@ -1695,18 +1895,25 @@
                     </p>
                   </div>
 
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button"
-                            x-show="inspectedStore.swapCount > 0"
-                            @click="resetStoreSwaps(inspectedStore.storeId)"
-                            class="sketch-btn min-h-[44px] bg-[#FFFDF8] px-2.5 text-[13px] font-bold text-[#B91C1C]">
-                      Reset swaps
-                    </button>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <a x-show="inspectedStore.shopUrl || getStoreShopUrl(inspectedStore.storeId)"
+                       :href="inspectedStore.shopUrl || getStoreShopUrl(inspectedStore.storeId)"
+                       @click="persistNavState()"
+                       data-shop-link="inspected"
+                       class="sketch-btn inline-flex min-h-[44px] items-center justify-center bg-[#FEF08A] px-3.5 text-[14px] font-bold text-[#1A1A1A]">
+                      Open Store →
+                    </a>
                     <button type="button"
                             x-show="basketResult.winner && !isInspectingWinner"
                             @click="backToWinner()"
                             class="sketch-btn min-h-[44px] bg-[#D9F99D] px-3 text-[13px] font-bold text-[#1A1A1A]">
                       Winner
+                    </button>
+                    <button type="button"
+                            x-show="inspectedStore.swapCount > 0"
+                            @click="resetStoreSwaps(inspectedStore.storeId)"
+                            class="sketch-btn min-h-[44px] bg-[#FFFDF8] px-2.5 text-[13px] font-bold text-[#B91C1C]">
+                      Reset swaps
                     </button>
                   </div>
                 </div>
@@ -1722,10 +1929,29 @@
                   <span x-text="inspectedStore.branchWarning"></span>
                 </div>
 
+                <!-- Compact In-Cart Checklist Subtotal Indicator -->
+                <div x-show="inspectedCartStats.totalCount > 0"
+                     data-in-cart-summary
+                     class="sketch-slip flex items-center justify-between gap-2 px-3 py-2 text-[13px]"
+                     :class="inspectedCartStats.checkedCount > 0 ? 'bg-[#D9F99D]/60' : 'bg-[#FAF7F0]'">
+                  <span class="inline-flex items-center gap-1.5 min-w-0 font-bold text-[#1A1A1A]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4.5 12.5l5 5 10-11" />
+                    </svg>
+                    <span>
+                      In cart:
+                      <strong class="font-num" x-text="`${inspectedCartStats.checkedCount}/${inspectedCartStats.totalCount}`"></strong>
+                    </span>
+                  </span>
+                  <span class="font-num shrink-0 font-bold text-[#1A1A1A]"
+                        x-text="`Checked: ${formatBDT(inspectedCartStats.checkedSubtotal)}`"></span>
+                </div>
+
                 <!-- Matched Watchlist Items -->
                 <div class="space-y-2.5">
                   <template x-for="line in inspectedStore.matchedWatchlistItems" :key="inspectedStore.storeId + '-' + line.lineId">
-                    <article class="sketch-item p-3 space-y-2">
+                    <article class="sketch-item p-3 space-y-2"
+                             :class="isItemInCart(inspectedStore.storeId, line) ? 'bg-[#F4FBE3]' : ''">
                       <!-- Row 1: Request & Pointed Price-Tag Badge -->
                       <div class="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
                         <span class="truncate text-[13px] font-bold text-[#4A463F]">
@@ -1749,13 +1975,33 @@
                         </div>
                       </div>
 
-                      <!-- Row 2: Product Name Link + Space Grotesk Subtotal -->
-                      <div class="flex items-start justify-between gap-2.5 min-w-0">
+                      <!-- Row 2: In-Cart Checkbox + Product Name Link + Space Grotesk Subtotal -->
+                      <div class="flex items-start justify-between gap-2 min-w-0">
+                        <label class="inline-flex min-h-[44px] w-11 -ml-1 flex-col items-center justify-center gap-0.5 cursor-pointer select-none shrink-0">
+                          <input type="checkbox"
+                                 class="sr-only"
+                                 data-in-cart-checkbox
+                                 :checked="isItemInCart(inspectedStore.storeId, line)"
+                                 @change="toggleItemInCart(inspectedStore.storeId, line)"
+                                 :aria-label="`Mark ${line.name} in cart`" />
+                          <span class="sketch-check-box inline-flex items-center justify-center"
+                                :class="isItemInCart(inspectedStore.storeId, line) ? 'sketch-check-box-checked' : ''">
+                            <svg x-show="isItemInCart(inspectedStore.storeId, line)"
+                                 xmlns="http://www.w3.org/2000/svg"
+                                 class="h-4 w-4 text-[#1A1A1A]"
+                                 fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M4.5 12.5l5 5 10-11" />
+                            </svg>
+                          </span>
+                          <span class="text-[10px] font-bold leading-none"
+                                :class="isItemInCart(inspectedStore.storeId, line) ? 'text-[#1A1A1A]' : 'text-[#4A463F]'">In cart</span>
+                        </label>
+
                         <div class="min-w-0 flex-1">
                           <a :href="line.url"
-                             target="_blank"
-                             rel="noopener noreferrer"
+                             @click="persistNavState()"
                              class="inline text-[16px] font-bold leading-snug text-[#1A1A1A] underline decoration-[#1A1A1A]/40 decoration-2 underline-offset-2 hover:decoration-[#B91C1C] hover:text-[#B91C1C]"
+                             :class="isItemInCart(inspectedStore.storeId, line) ? 'line-through opacity-70' : ''"
                              x-text="line.name"></a>
 
                           <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12px] text-[#4A463F]">
@@ -1857,7 +2103,8 @@
                   </p>
 
                   <template x-for="pm in inspectedStore.promoOnlyItems" :key="'promo-' + inspectedStore.storeId + '-' + pm.lineId">
-                    <article class="sketch-slip marker-amber p-3 space-y-1.5">
+                    <article class="sketch-slip marker-amber p-3 space-y-1.5"
+                             :class="isItemInCart(inspectedStore.storeId, pm) ? 'opacity-95' : ''">
                       <div class="flex items-center justify-between gap-2">
                         <span class="sketch-badge-ink bg-[#FFFDF8] px-2 py-0.5 text-[11px] font-bold text-[#B91C1C] leading-none">
                           Promo-only match
@@ -1872,10 +2119,29 @@
                         </div>
                       </div>
                       <div class="flex items-start justify-between gap-2 min-w-0">
+                        <label class="inline-flex min-h-[44px] w-11 -ml-1 flex-col items-center justify-center gap-0.5 cursor-pointer select-none shrink-0">
+                          <input type="checkbox"
+                                 class="sr-only"
+                                 data-in-cart-checkbox
+                                 :checked="isItemInCart(inspectedStore.storeId, pm)"
+                                 @change="toggleItemInCart(inspectedStore.storeId, pm)"
+                                 :aria-label="`Mark ${pm.name} in cart`" />
+                          <span class="sketch-check-box inline-flex items-center justify-center"
+                                :class="isItemInCart(inspectedStore.storeId, pm) ? 'sketch-check-box-checked' : ''">
+                            <svg x-show="isItemInCart(inspectedStore.storeId, pm)"
+                                 xmlns="http://www.w3.org/2000/svg"
+                                 class="h-4 w-4 text-[#1A1A1A]"
+                                 fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M4.5 12.5l5 5 10-11" />
+                            </svg>
+                          </span>
+                          <span class="text-[10px] font-bold leading-none"
+                                :class="isItemInCart(inspectedStore.storeId, pm) ? 'text-[#1A1A1A]' : 'text-[#4A463F]'">In cart</span>
+                        </label>
                         <a :href="pm.url"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="text-[15px] font-bold text-[#1A1A1A] underline decoration-2 underline-offset-2 hover:text-[#B91C1C] min-w-0"
+                           @click="persistNavState()"
+                           class="flex-1 text-[15px] font-bold text-[#1A1A1A] underline decoration-2 underline-offset-2 hover:text-[#B91C1C] min-w-0"
+                           :class="isItemInCart(inspectedStore.storeId, pm) ? 'line-through opacity-70' : ''"
                            x-text="pm.name"></a>
                         <span class="font-num shrink-0 text-[15px] font-bold text-[#B91C1C]"
                               x-text="formatBDT(pm.lineSubtotal)"></span>
@@ -2061,8 +2327,7 @@
                   <section class="space-y-2.5" aria-label="Deals list">
                     <template x-for="deal in filteredDeals" :key="dealKey(deal)">
                       <a :href="deal.url"
-                         target="_blank"
-                         rel="noopener noreferrer"
+                         @click="persistNavState()"
                          class="sketch-card sketch-press flex items-start gap-3 p-3 min-w-0">
 
                         <!-- Product Thumbnail -->
@@ -2244,21 +2509,33 @@
                         </div>
 
                         <!-- Footer -->
-                        <div class="flex items-center justify-between gap-2 border-t-2 border-dashed border-[#1A1A1A]/25 pt-3">
+                        <div class="space-y-2.5 border-t-2 border-dashed border-[#1A1A1A]/25 pt-3">
                           <p class="text-[14px] text-[#4A463F]">
                             <span class="font-num font-bold text-[#1A1A1A]" x-text="store.deal_count"></span> deals
                             <span class="mx-1 opacity-50">·</span>
                             <span class="font-num font-bold text-[#1A1A1A]" x-text="storeStapleCount(store.store_id)"></span> staples
                           </p>
-                          <button type="button"
-                                  @click="browseStoreDeals(store)"
-                                  :disabled="store.deal_count === 0"
-                                  class="sketch-btn min-h-[44px] px-4 text-[14px] font-bold"
-                                  :class="store.deal_count > 0
-                                    ? 'bg-[#D9F99D] text-[#1A1A1A]'
-                                    : 'cursor-not-allowed bg-[#FAF7F0] text-[#7A7366] shadow-none'">
-                            <span x-text="store.deal_count > 0 ? 'Browse deals →' : 'No deals'"></span>
-                          </button>
+                          <div class="grid grid-cols-2 gap-2">
+                            <a x-show="getStoreShopUrl(store.store_id)"
+                               :href="getStoreShopUrl(store.store_id)"
+                               @click="persistNavState()"
+                               data-shop-link="store-card"
+                               class="sketch-btn inline-flex min-h-[44px] items-center justify-center bg-[#FFFDF8] px-3 text-[14px] font-bold text-[#1A1A1A] hover:bg-[#FEF08A]">
+                              Open Store →
+                            </a>
+                            <button type="button"
+                                    @click="browseStoreDeals(store)"
+                                    :disabled="store.deal_count === 0"
+                                    class="sketch-btn inline-flex min-h-[44px] items-center justify-center px-3 text-[14px] font-bold"
+                                    :class="[
+                                      store.deal_count > 0
+                                        ? 'bg-[#D9F99D] text-[#1A1A1A]'
+                                        : 'cursor-not-allowed bg-[#FAF7F0] text-[#7A7366] shadow-none',
+                                      !getStoreShopUrl(store.store_id) ? 'col-span-2' : ''
+                                    ]">
+                              <span x-text="store.deal_count > 0 ? 'Browse deals →' : 'No deals'"></span>
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </article>

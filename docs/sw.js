@@ -1,4 +1,4 @@
-const SHELL_CACHE = "mirpur-deal-radar-shell-v5";
+const SHELL_CACHE = "mirpur-deal-radar-shell-v6";
 const DATA_CACHE = "mirpur-deal-radar-data-v1";
 const SHELL_ASSETS = [
   "./",

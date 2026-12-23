@@ -348,3 +348,28 @@ def test_score_deals_end_to_end_and_json_roundtrip(
 
     roundtripped = DealsPayload.model_validate_json(payload.model_dump_json())
     assert roundtripped == payload
+    assert {s.store_id: s.shop_url for s in roundtripped.stores} == {
+        store_id: cfg.shop_url for store_id, cfg in stores_config.items()
+    }
+
+
+def test_store_config_shop_url_optional_and_explicit() -> None:
+    default_store = StoreConfig(
+        store_id="shwapno",
+        display_name="Shwapno",
+        location="Mirpur",
+        transport_type="rickshaw_rt",
+        transport_cost=80.0,
+    )
+    assert default_store.shop_url is None
+
+    explicit_store = StoreConfig(
+        store_id="shwapno",
+        display_name="Shwapno",
+        location="Mirpur",
+        transport_type="rickshaw_rt",
+        transport_cost=80.0,
+        shop_url="https://www.shwapno.com",
+    )
+    assert explicit_store.shop_url == "https://www.shwapno.com"
+
